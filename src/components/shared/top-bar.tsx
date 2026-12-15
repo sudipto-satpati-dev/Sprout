@@ -13,6 +13,8 @@ const ROUTE_TITLES: [string, { title: string; subtitle?: string }][] = [
   ['/settings/preferences', { title: 'Units & theme' }],
   ['/settings', { title: 'Settings' }],
   ['/today', { title: 'Today', subtitle: 'Small steps count' }],
+  ['/water', { title: 'Water' }],
+  ['/food/add', { title: 'Add food' }],
   ['/food/custom', { title: 'Custom food' }],
   ['/food/', { title: 'Food details' }],
   ['/food', { title: 'Food' }],

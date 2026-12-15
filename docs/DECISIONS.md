@@ -78,3 +78,22 @@
 
 4. **Phase 2 Recents Storage:**
    - Because `meal_logs` / `meal_log_items` arrive in Phase 3, the `Recent` tab in `/food` stores up to 20 recently inspected foods per user in `localStorage` (`sprout_recent_foods_v1_<userId>`). Phase 3 will merge/backfill this with logged meal history.
+
+## 2026-12-16 — Phase 3 Food Logging & Today Dashboard Decisions
+
+1. **Migration Numbering (`0006_logs.sql`):**
+   - Placed Phase 3 logging tables (`meal_logs`, `meal_log_items`, `water_logs`, `weight_logs`), RLS policies, and the `daily_nutrition` (`security_invoker = true`) view in `supabase/migrations/0006_logs.sql`. Remaining `0004` tables (`body_measurements`, `progress_photos`, `daily_checkins`) remain deferred to Phase 5 per `06_DEVELOPMENT_PLAN.md`.
+   - Added `created_at timestamptz not null default now()` on `meal_log_items` and `weight_logs` for deterministic ordering, and enforced parent `meal_logs` ownership inside `meal_log_items` RLS policies so no user can insert items into another user's `meal_log_id`.
+
+2. **Food Tab Routing (`/food` Diary + `/food/add` Search & Parser):**
+   - `/food` serves as the daily Food Diary (`designs/food_diary`) with week-strip navigation, home-cooked vs. eating-out toggles, edit/delete item actions, and Copy Yesterday.
+   - `/food/add` serves as the Add Food screen (`designs/add_food_search_and_type`) with the meal slot selector, deterministic natural-language parser (`POST /api/food/resolve`), Search/Recent/Favorites/My foods tabs, staged tray, and `ReviewMealSheet` (`designs/review_parsed_meal`).
+   - `/water` serves as the dedicated Water Tracker screen (`designs/water_tracker`) linked from the Today dashboard Water card and the Quick Add menu, alongside the one-tap `+250 ml` button directly on Today.
+
+3. **Deterministic Food Engine v1 & Unmatched Fallback:**
+   - Implemented deterministic-only parsing, matching, unit lookup (`food_units` → `generic_units` → `default_serving_g` with `unit_assumed`), and nutrition math in `src/lib/food-engine/` without Gemini calls (`ai_calls: 0`).
+   - Items below the `0.35` match threshold return `source: 'manual'` with `unmatched: true` and `needs_confirmation: true` so the Review sheet lets the user enter nutrition manually or jump to `/food/custom`.
+
+4. **Idempotent Offline Mutation Queue & Local Favorites/Recents Cache:**
+   - Queued mutations (`add_meal`, `update_meal_item`, `delete_meal_item`, `toggle_home_cooked`, `add_water`, `delete_water`, `upsert_weight`) use client-generated UUIDs and idempotent `upsert` / `delete` operations stored in IndexedDB (`sprout_offline_v1`) with `localStorage` fallback.
+   - Favorites (with `food_units`) and Recents are mirrored in `localStorage` so users can still log meals while offline and sync automatically on reconnect, window focus, or tab visibility.

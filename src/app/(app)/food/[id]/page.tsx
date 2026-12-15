@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { FoodDetailView } from '@/features/food/components/food-detail-view';
 import { getFoodDetailById } from '@/features/food/server-queries';
 import { getCurrentProfile } from '@/features/profile/queries';
+import { getDefaultMealForTimezone, getUserLocalDate } from '@/lib/nutrition';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,10 +34,15 @@ export default async function FoodDetailPage(props: FoodDetailPageProps) {
     notFound();
   }
 
+  const todayIso = getUserLocalDate(profile.timezone);
+  const defaultMeal = getDefaultMealForTimezone(profile.timezone);
+
   return (
     <FoodDetailView
       userId={profile.id}
       hideCalories={Boolean(profile.hide_calories)}
+      todayIso={todayIso}
+      defaultMeal={defaultMeal}
       food={detail.food}
       units={detail.units}
       aliases={detail.aliases}

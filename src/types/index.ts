@@ -13,11 +13,23 @@ export type GenericUnit = Tables<'generic_units'>;
 export type FoodFavorite = Tables<'food_favorites'>;
 export type FoodReport = Tables<'food_reports'>;
 
+export type MealLog = Tables<'meal_logs'>;
+export type MealLogInsert = TablesInsert<'meal_logs'>;
+export type MealLogItem = Tables<'meal_log_items'>;
+export type MealLogItemInsert = TablesInsert<'meal_log_items'>;
+export type WaterLog = Tables<'water_logs'>;
+export type WaterLogInsert = TablesInsert<'water_logs'>;
+export type WeightLog = Tables<'weight_logs'>;
+export type WeightLogInsert = TablesInsert<'weight_logs'>;
+export type DailyNutrition = Tables<'daily_nutrition'>;
+
 export type SexEnum = Database['public']['Enums']['sex_t'];
 export type GoalEnum = Database['public']['Enums']['goal_t'];
 export type ActivityEnum = Database['public']['Enums']['activity_t'];
 export type DietEnum = Database['public']['Enums']['diet_t'];
 export type FoodSourceEnum = Database['public']['Enums']['food_source_t'];
+export type ItemSourceEnum = Database['public']['Enums']['item_source_t'];
+export type MealEnum = Database['public']['Enums']['meal_t'];
 export type UnitSystem = 'metric' | 'imperial';
 export type ThemePreference = 'light' | 'dark' | 'system';
 

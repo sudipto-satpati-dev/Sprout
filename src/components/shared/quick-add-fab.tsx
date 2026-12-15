@@ -1,31 +1,40 @@
 'use client';
 
 import { CheckCircle2, Droplets, Dumbbell, Plus, Scale, Utensils, X } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { WeightQuickLogSheet } from '@/features/today/components/weight-quick-log-sheet';
+import type { UnitSystem } from '@/types';
 
-const QUICK_ACTIONS = [
-  { label: 'Log food', detail: 'Phase 3', icon: Utensils },
-  { label: 'Add water', detail: 'Phase 3', icon: Droplets },
-  { label: 'Log weight', detail: 'Phase 3', icon: Scale },
-  { label: 'Start workout', detail: 'Phase 6', icon: Dumbbell },
-  { label: 'Check habit', detail: 'Phase 5', icon: CheckCircle2 },
-];
+interface QuickAddFabProps {
+  userContext: {
+    userId: string;
+    todayIso: string;
+    unitSystem: UnitSystem;
+    waterTargetMl: number;
+    startWeightKg: number | null;
+  } | null;
+}
 
-export function QuickAddFab() {
+export function QuickAddFab({ userContext }: QuickAddFabProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [weightOpen, setWeightOpen] = useState(false);
 
-  const showFab = pathname.startsWith('/today') || pathname.startsWith('/food');
+  const showFab =
+    pathname.startsWith('/today') ||
+    pathname === '/food' ||
+    pathname.startsWith('/water');
+
   if (!showFab) return null;
 
   return (
     <>
       {open ? (
         <div
-          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[1px]"
+          className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px]"
           onClick={() => setOpen(false)}
           aria-hidden="true"
         />
@@ -36,27 +45,76 @@ export function QuickAddFab() {
           <div
             role="dialog"
             aria-label="Quick add menu"
-            className="pointer-events-auto w-64 rounded-[20px] border border-border bg-card p-3 ambient-card"
+            className="pointer-events-auto w-full rounded-[24px] border border-border bg-card p-4 shadow-2xl ambient-card"
           >
-            <div className="mb-2 flex items-center justify-between px-1">
-              <span className="text-sm font-semibold text-foreground">Quick add</span>
-              <Badge variant="outline">Shell preview</Badge>
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-base font-bold text-foreground">Quick add</span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close quick add menu"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-            <div className="space-y-1">
-              {QUICK_ACTIONS.map(({ label, detail, icon: Icon }) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] w-full items-center justify-between rounded-[14px] px-3 py-2 text-left text-sm font-medium text-foreground hover:bg-muted transition-colors"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className="h-4 w-4 text-brand-text" strokeWidth={1.75} />
-                    {label}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{detail}</span>
-                </button>
-              ))}
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  const dateParam = userContext?.todayIso
+                    ? `?date=${userContext.todayIso}`
+                    : '';
+                  router.push(`/food/add${dateParam}`);
+                }}
+                className="flex min-h-[68px] flex-col items-start justify-center gap-1.5 rounded-[16px] border border-border/70 bg-background px-3.5 py-2.5 text-left hover:bg-muted transition-colors active:scale-98"
+              >
+                <Utensils className="h-5 w-5 text-brand-text" strokeWidth={1.9} />
+                <span className="text-sm font-semibold text-foreground">Log food</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  router.push('/water');
+                }}
+                className="flex min-h-[68px] flex-col items-start justify-center gap-1.5 rounded-[16px] border border-border/70 bg-background px-3.5 py-2.5 text-left hover:bg-muted transition-colors active:scale-98"
+              >
+                <Droplets className="h-5 w-5 text-sky" strokeWidth={1.9} />
+                <span className="text-sm font-semibold text-foreground">Add water</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={!userContext}
+                onClick={() => {
+                  setOpen(false);
+                  setWeightOpen(true);
+                }}
+                className="flex min-h-[68px] flex-col items-start justify-center gap-1.5 rounded-[16px] border border-border/70 bg-background px-3.5 py-2.5 text-left hover:bg-muted transition-colors active:scale-98 disabled:opacity-50"
+              >
+                <Scale className="h-5 w-5 text-macro-protein" strokeWidth={1.9} />
+                <span className="text-sm font-semibold text-foreground">Log weight</span>
+              </button>
+
+              <div className="flex min-h-[68px] flex-col items-start justify-center gap-1 rounded-[16px] border border-border/50 bg-muted/40 px-3.5 py-2.5 text-left opacity-65">
+                <Dumbbell className="h-5 w-5 text-macro-carbs" strokeWidth={1.9} />
+                <span className="text-xs font-semibold text-foreground">
+                  Workout{' '}
+                  <span className="text-[10px] text-muted-foreground">(Phase 6)</span>
+                </span>
+              </div>
+
+              <div className="col-span-2 flex min-h-[52px] items-center justify-between rounded-[16px] border border-border/50 bg-muted/40 px-3.5 py-2 text-left opacity-65">
+                <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                  <CheckCircle2 className="h-4 w-4 text-emerald" strokeWidth={1.9} />
+                  Check habit
+                </span>
+                <span className="text-[11px] text-muted-foreground">Phase 5</span>
+              </div>
             </div>
           </div>
         ) : null}
@@ -75,6 +133,17 @@ export function QuickAddFab() {
           )}
         </Button>
       </div>
+
+      {userContext ? (
+        <WeightQuickLogSheet
+          open={weightOpen}
+          onOpenChange={setWeightOpen}
+          userId={userContext.userId}
+          todayIso={userContext.todayIso}
+          unitSystem={userContext.unitSystem}
+          initialWeightKg={userContext.startWeightKg}
+        />
+      ) : null}
     </>
   );
 }

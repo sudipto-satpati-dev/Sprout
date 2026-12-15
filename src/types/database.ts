@@ -266,6 +266,119 @@ export type Database = {
         };
         Relationships: [];
       };
+      meal_log_items: {
+        Row: {
+          carbs_g: number;
+          created_at: string;
+          fat_g: number;
+          fiber_g: number;
+          food_id: string | null;
+          grams: number;
+          id: string;
+          kcal: number;
+          match_confidence: number | null;
+          meal_log_id: string;
+          name: string;
+          protein_g: number;
+          quantity: number;
+          source: Database['public']['Enums']['item_source_t'];
+          unit: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          carbs_g?: number;
+          created_at?: string;
+          fat_g?: number;
+          fiber_g?: number;
+          food_id?: string | null;
+          grams: number;
+          id?: string;
+          kcal: number;
+          match_confidence?: number | null;
+          meal_log_id: string;
+          name: string;
+          protein_g?: number;
+          quantity: number;
+          source?: Database['public']['Enums']['item_source_t'];
+          unit?: string;
+          user_id: string;
+        };
+        Update: {
+          carbs_g?: number;
+          created_at?: string;
+          fat_g?: number;
+          fiber_g?: number;
+          food_id?: string | null;
+          grams?: number;
+          id?: string;
+          kcal?: number;
+          match_confidence?: number | null;
+          meal_log_id?: string;
+          name?: string;
+          protein_g?: number;
+          quantity?: number;
+          source?: Database['public']['Enums']['item_source_t'];
+          unit?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'meal_log_items_food_id_fkey';
+            columns: ['food_id'];
+            isOneToOne: false;
+            referencedRelation: 'foods';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'meal_log_items_meal_log_id_fkey';
+            columns: ['meal_log_id'];
+            isOneToOne: false;
+            referencedRelation: 'meal_logs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      meal_logs: {
+        Row: {
+          created_at: string;
+          eaten_at: string;
+          id: string;
+          is_home_cooked: boolean;
+          log_date: string;
+          meal: Database['public']['Enums']['meal_t'];
+          note: string | null;
+          photo_path: string | null;
+          recipe_id: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          eaten_at?: string;
+          id?: string;
+          is_home_cooked?: boolean;
+          log_date: string;
+          meal: Database['public']['Enums']['meal_t'];
+          note?: string | null;
+          photo_path?: string | null;
+          recipe_id?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          eaten_at?: string;
+          id?: string;
+          is_home_cooked?: boolean;
+          log_date?: string;
+          meal?: Database['public']['Enums']['meal_t'];
+          note?: string | null;
+          photo_path?: string | null;
+          recipe_id?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           activity_level: Database['public']['Enums']['activity_t'] | null;
@@ -360,8 +473,74 @@ export type Database = {
         };
         Relationships: [];
       };
+      water_logs: {
+        Row: {
+          amount_ml: number;
+          created_at: string;
+          id: string;
+          log_date: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_ml: number;
+          created_at?: string;
+          id?: string;
+          log_date: string;
+          user_id: string;
+        };
+        Update: {
+          amount_ml?: number;
+          created_at?: string;
+          id?: string;
+          log_date?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      weight_logs: {
+        Row: {
+          created_at: string;
+          id: string;
+          log_date: string;
+          note: string | null;
+          user_id: string;
+          weight_kg: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          log_date: string;
+          note?: string | null;
+          user_id: string;
+          weight_kg: number;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          log_date?: string;
+          note?: string | null;
+          user_id?: string;
+          weight_kg?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: {
+      daily_nutrition: {
+        Row: {
+          carbs_g: number | null;
+          fat_g: number | null;
+          fiber_g: number | null;
+          kcal: number | null;
+          log_date: string | null;
+          protein_g: number | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
       public_profiles: {
         Row: {
           avatar_url: string | null;

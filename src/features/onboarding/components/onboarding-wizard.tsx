@@ -15,7 +15,12 @@ import {
   onboardingSubmitSchema,
   type OnboardingDraft,
 } from '@/features/onboarding/schemas';
-import { calculateAge, computeNutritionTargets, isAdult } from '@/lib/nutrition';
+import {
+  calculateAge,
+  computeNutritionTargets,
+  getUserLocalDate,
+  isAdult,
+} from '@/lib/nutrition';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils/cn';
 
@@ -272,7 +277,17 @@ function OnboardingWizardInner({ userId }: OnboardingWizardProps) {
         return;
       }
 
-      // TODO(Phase 3): insert initial weight_logs row from start_weight_kg once weight_logs table exists.
+      // Seed initial weight_logs row from onboarding start_weight_kg
+      const localDate = getUserLocalDate(parsed.data.timezone);
+      await supabase.from('weight_logs').upsert(
+        {
+          user_id: userId,
+          log_date: localDate,
+          weight_kg: parsed.data.startWeightKg,
+          note: 'Starting weight',
+        },
+        { onConflict: 'user_id,log_date' },
+      );
 
       try {
         window.sessionStorage.removeItem(`${DRAFT_STORAGE_KEY}.${userId}`);

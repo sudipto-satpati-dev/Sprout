@@ -1,0 +1,195 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/types/database';
+import { listQueuedMutations, removeQueuedMutation, updateQueuedMutation } from './queue';
+import type { QueuedMutation } from './types';
+
+export async function executeQueuedMutation(
+  supabase: SupabaseClient<Database>,
+  mutation: QueuedMutation,
+): Promise<void> {
+  switch (mutation.kind) {
+    case 'add_meal': {
+      const { mealLogId, logDate, meal, isHomeCooked, items } = mutation.payload;
+      const { error: logErr } = await supabase.from('meal_logs').upsert(
+        {
+          id: mealLogId,
+          user_id: mutation.userId,
+          log_date: logDate,
+          meal,
+          is_home_cooked: isHomeCooked,
+        },
+        { onConflict: 'id' },
+      );
+      if (logErr) throw new Error(logErr.message);
+
+      if (items.length > 0) {
+        const { error: itemsErr } = await supabase.from('meal_log_items').upsert(
+          items.map((item) => ({
+            id: item.id,
+            meal_log_id: mealLogId,
+            user_id: mutation.userId,
+            food_id: item.food_id,
+            name: item.name,
+            quantity: item.quantity,
+            unit: item.unit,
+            grams: item.grams,
+            kcal: item.kcal,
+            protein_g: item.protein_g,
+            carbs_g: item.carbs_g,
+            fat_g: item.fat_g,
+            fiber_g: item.fiber_g,
+            source: item.source,
+            match_confidence: item.match_confidence,
+          })),
+          { onConflict: 'id' },
+        );
+        if (itemsErr) throw new Error(itemsErr.message);
+      }
+      return;
+    }
+
+    case 'update_meal_item': {
+      const { itemId, quantity, unit, grams, kcal, protein_g, carbs_g, fat_g, fiber_g } =
+        mutation.payload;
+      const { error } = await supabase
+        .from('meal_log_items')
+        .update({
+          quantity,
+          unit,
+          grams,
+          kcal,
+          protein_g,
+          carbs_g,
+          fat_g,
+          fiber_g,
+        })
+        .eq('id', itemId)
+        .eq('user_id', mutation.userId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'delete_meal_item': {
+      const { error } = await supabase
+        .from('meal_log_items')
+        .delete()
+        .eq('id', mutation.payload.itemId)
+        .eq('user_id', mutation.userId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'toggle_home_cooked': {
+      const { logDate, meal, isHomeCooked } = mutation.payload;
+      const { error } = await supabase
+        .from('meal_logs')
+        .update({ is_home_cooked: isHomeCooked })
+        .eq('user_id', mutation.userId)
+        .eq('log_date', logDate)
+        .eq('meal', meal);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'add_water': {
+      const { id, logDate, amountMl, createdAt } = mutation.payload;
+      const { error } = await supabase.from('water_logs').upsert(
+        {
+          id,
+          user_id: mutation.userId,
+          log_date: logDate,
+          amount_ml: amountMl,
+          created_at: createdAt,
+        },
+        { onConflict: 'id' },
+      );
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'delete_water': {
+      const { error } = await supabase
+        .from('water_logs')
+        .delete()
+        .eq('id', mutation.payload.id)
+        .eq('user_id', mutation.userId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'upsert_weight': {
+      const { id, logDate, weightKg, note } = mutation.payload;
+      const { error } = await supabase.from('weight_logs').upsert(
+        {
+          id,
+          user_id: mutation.userId,
+          log_date: logDate,
+          weight_kg: weightKg,
+          note,
+        },
+        { onConflict: 'user_id,log_date' },
+      );
+      if (error) throw new Error(error.message);
+      return;
+    }
+  }
+}
+
+export interface FlushResult {
+  synced: number;
+  failed: number;
+  remaining: number;
+}
+
+export function isLikelyNetworkError(err: unknown): boolean {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return true;
+  }
+  const msg =
+    err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+  return (
+    msg.includes('failed to fetch') ||
+    msg.includes('network') ||
+    msg.includes('load failed') ||
+    msg.includes('fetch') ||
+    msg.includes('offline')
+  );
+}
+
+export async function flushOfflineQueue(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+): Promise<FlushResult> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    const pending = await listQueuedMutations(userId);
+    return { synced: 0, failed: 0, remaining: pending.length };
+  }
+
+  const queue = await listQueuedMutations(userId);
+  let synced = 0;
+  let failed = 0;
+
+  for (const mutation of queue) {
+    try {
+      await executeQueuedMutation(supabase, mutation);
+      await removeQueuedMutation(mutation.id);
+      synced++;
+    } catch (err) {
+      failed++;
+      const message = err instanceof Error ? err.message : 'Sync failed';
+      await updateQueuedMutation({
+        ...mutation,
+        retryCount: mutation.retryCount + 1,
+        lastError: message,
+      });
+
+      // Stop flushing further items if network dropped so FIFO order is preserved
+      if (isLikelyNetworkError(err)) {
+        break;
+      }
+    }
+  }
+
+  const remaining = (await listQueuedMutations(userId)).length;
+  return { synced, failed, remaining };
+}

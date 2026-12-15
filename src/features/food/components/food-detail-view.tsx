@@ -26,6 +26,8 @@ import {
   toggleFavoriteFoodClient,
 } from '@/features/food/client-queries';
 import { toFoodSummary } from '@/features/food/summary';
+import { ReviewMealSheet } from '@/features/food/components/review-meal-sheet';
+import type { ResolvedItem } from '@/lib/food-engine/types';
 import { computeMacrosForGrams, round1 } from '@/lib/nutrition';
 import { cn } from '@/lib/utils/cn';
 import type { Food, FoodAlias, FoodUnit, GenericUnit } from '@/types';
@@ -40,6 +42,8 @@ interface ServingOption {
 interface FoodDetailViewProps {
   userId: string;
   hideCalories: boolean;
+  todayIso: string;
+  defaultMeal: 'breakfast' | 'lunch' | 'dinner' | 'snack';
   food: Food;
   units: FoodUnit[];
   aliases: FoodAlias[];
@@ -54,6 +58,8 @@ const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
 export function FoodDetailView({
   userId,
   hideCalories,
+  todayIso,
+  defaultMeal,
   food,
   units,
   aliases,
@@ -136,6 +142,7 @@ export function FoodDetailView({
 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
 
   useEffect(() => {
     recordRecentFood(userId, toFoodSummary(food));
@@ -383,6 +390,15 @@ export function FoodDetailView({
             </button>
           </div>
         </div>
+
+        <Button
+          type="button"
+          onClick={() => setReviewOpen(true)}
+          className="w-full fab-shadow"
+        >
+          <Plus className="h-4 w-4" />
+          Log to meal
+        </Button>
       </Card>
 
       {/* Macronutrients Donut Card */}
@@ -617,6 +633,65 @@ export function FoodDetailView({
           </Card>
         ) : null}
       </div>
+
+      <ReviewMealSheet
+        open={reviewOpen}
+        onOpenChange={setReviewOpen}
+        userId={userId}
+        logDate={todayIso}
+        initialMeal={defaultMeal}
+        initialItems={[
+          {
+            input: food.name,
+            food_id: food.id,
+            name: food.name,
+            quantity: activeOption?.key === '__100g__' ? 100 * quantity : quantity,
+            unit:
+              activeOption?.key === '__100g__'
+                ? food.is_liquid
+                  ? 'ml'
+                  : 'g'
+                : activeOption?.key === '__default__'
+                  ? 'serving'
+                  : (activeOption?.key ?? 'serving'),
+            grams: totalGrams,
+            grams_per_unit:
+              activeOption?.key === '__100g__' ? 1 : (activeOption?.gramsPerUnit ?? 100),
+            kcal: macros.kcal,
+            protein_g: macros.protein_g,
+            carbs_g: macros.carbs_g,
+            fat_g: macros.fat_g,
+            fiber_g: macros.fiber_g,
+            kcal_100: Number(food.kcal_100),
+            protein_100: Number(food.protein_100),
+            carbs_100: Number(food.carbs_100),
+            fat_100: Number(food.fat_100),
+            fiber_100: Number(food.fiber_100),
+            source: 'db',
+            match_confidence: 1,
+            needs_confirmation: false,
+            unmatched: false,
+            unit_assumed: false,
+            alternatives: [],
+            available_units: servingOptions.map((o) => ({
+              unit:
+                o.key === '__100g__'
+                  ? food.is_liquid
+                    ? 'ml'
+                    : 'g'
+                  : o.key === '__default__'
+                    ? 'serving'
+                    : o.key,
+              grams: o.key === '__100g__' ? 1 : o.gramsPerUnit,
+            })),
+            assumptions: [],
+          } satisfies ResolvedItem,
+        ]}
+        hideCalories={hideCalories}
+        onSaved={() => {
+          router.push(`/food?date=${todayIso}`);
+        }}
+      />
     </div>
   );
 }
