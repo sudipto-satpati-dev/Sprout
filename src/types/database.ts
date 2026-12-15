@@ -34,6 +34,56 @@ export type Database = {
   };
   public: {
     Tables: {
+      ai_cache: {
+        Row: {
+          created_at: string;
+          feature: string;
+          key: string;
+          response: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          feature: string;
+          key: string;
+          response: NonNullable<Json>;
+        };
+        Update: {
+          created_at?: string;
+          feature?: string;
+          key?: string;
+          response?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
+      ai_usage: {
+        Row: {
+          created_at: string;
+          feature: string;
+          id: number;
+          latency_ms: number | null;
+          status: string;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          feature: string;
+          id?: never;
+          latency_ms?: number | null;
+          status: string;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          feature?: string;
+          id?: never;
+          latency_ms?: number | null;
+          status?: string;
+          user_id?: string | null;
+        };
+        Relationships: [];
+      };
       food_aliases: {
         Row: {
           alias: string;

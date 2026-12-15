@@ -1,3 +1,4 @@
+import { AI_LOW_CONFIDENCE_THRESHOLD } from '@/lib/ai/constants';
 import { computeMacrosForGrams, round1 } from '@/lib/nutrition';
 import {
   MATCH_CONFIDENT_THRESHOLD,
@@ -125,6 +126,17 @@ export function resolveParsedSegmentWithCandidates(params: {
   }
 
   const matched = top.candidate;
+  const isUnverifiedAiFood = matched.source === 'ai' && !matched.verified;
+  const itemSource: 'db' | 'ai' = isUnverifiedAiFood ? 'ai' : 'db';
+  const storedConfidence =
+    matched.confidence !== null && matched.confidence !== undefined
+      ? Number(matched.confidence)
+      : null;
+  const isLowConfidenceAi =
+    isUnverifiedAiFood &&
+    storedConfidence !== null &&
+    storedConfidence < AI_LOW_CONFIDENCE_THRESHOLD;
+
   const unitInfo = resolveGramsForUnit({
     quantity: segment.quantity,
     unit: segment.unit,
@@ -147,7 +159,7 @@ export function resolveParsedSegmentWithCandidates(params: {
     unitInfo.totalGrams,
   );
 
-  const needsConfirmation = top.score < MATCH_CONFIDENT_THRESHOLD;
+  const needsConfirmation = top.score < MATCH_CONFIDENT_THRESHOLD || isLowConfidenceAi;
   const alternatives = ranked
     .slice(1, 4)
     .map((r) => toAlternative(r.candidate, genericUnitOverrides));
@@ -156,7 +168,14 @@ export function resolveParsedSegmentWithCandidates(params: {
   if (unitInfo.assumptionNote) {
     assumptions.push(unitInfo.assumptionNote);
   }
-  if (needsConfirmation) {
+  if (isUnverifiedAiFood) {
+    assumptions.push(
+      isLowConfidenceAi
+        ? 'Rough estimate, please check'
+        : 'Estimated via AI and saved to database',
+    );
+  }
+  if (top.score < MATCH_CONFIDENT_THRESHOLD) {
     assumptions.push('Check match — similar options available');
   }
 
@@ -178,11 +197,16 @@ export function resolveParsedSegmentWithCandidates(params: {
     carbs_100: Number(matched.carbs_100),
     fat_100: Number(matched.fat_100),
     fiber_100: Number(matched.fiber_100),
-    source: 'db',
-    match_confidence: top.score,
+    source: itemSource,
+    match_confidence:
+      isUnverifiedAiFood && storedConfidence !== null
+        ? Math.min(top.score, storedConfidence)
+        : top.score,
     needs_confirmation: needsConfirmation,
     unmatched: false,
     unit_assumed: unitInfo.assumed,
+    low_confidence: isLowConfidenceAi,
+    food_verified: Boolean(matched.verified),
     alternatives,
     available_units: unitInfo.availableUnits,
     assumptions,

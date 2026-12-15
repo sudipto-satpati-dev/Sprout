@@ -15,6 +15,8 @@ export interface ParsedFoodSegment {
   explicitQuantity: boolean;
   /** Heuristic parser confidence in 0..1 */
   parseConfidence: number;
+  /** Optional preparation style extracted by parser (e.g. fried, boiled) */
+  preparation?: string | null;
 }
 
 export interface FoodUnitEntry {
@@ -38,6 +40,8 @@ export interface FoodCandidate {
   default_serving_label: string;
   source: FoodSourceEnum;
   verified: boolean;
+  /** Optional AI confidence in 0..1 when source === 'ai' */
+  confidence?: number | null;
   /** Optional DB search score (0..1) */
   score?: number;
   /** Optional aliases for pure-unit matching */
@@ -99,6 +103,8 @@ export interface ResolvedItem {
   needs_confirmation: boolean;
   unmatched: boolean;
   unit_assumed: boolean;
+  low_confidence?: boolean;
+  food_verified?: boolean;
   alternatives: ResolvedAlternative[];
   available_units: AvailableUnitOption[];
   assumptions: string[];
@@ -112,8 +118,13 @@ export interface ResolvedMealTotals {
   fiber_g: number;
 }
 
+export type AiResolutionStatus = 'ok' | 'quota' | 'unavailable';
+
 export interface ResolvedMeal {
   items: ResolvedItem[];
   totals: ResolvedMealTotals;
   ai_calls: number;
+  ai_status?: AiResolutionStatus;
+  ai_error_code?: 'AI_QUOTA' | 'AI_UNAVAILABLE';
+  ai_message?: string;
 }

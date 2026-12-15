@@ -5,10 +5,12 @@ import {
   AlertTriangle,
   BadgeCheck,
   ChefHat,
+  Info,
   Loader2,
   Minus,
   Pencil,
   Plus,
+  Sparkles,
   Store,
   Trash2,
   X,
@@ -27,8 +29,13 @@ import {
   saveMealLogWithOffline,
 } from '@/features/food/log-queries';
 import type { DiaryDayData, DiaryItemView } from '@/features/food/log-types';
+import { AI_LOW_CONFIDENCE_THRESHOLD } from '@/lib/ai/constants';
 import { sumResolvedTotals } from '@/lib/food-engine/resolver';
-import type { ResolvedAlternative, ResolvedItem } from '@/lib/food-engine/types';
+import type {
+  AiResolutionStatus,
+  ResolvedAlternative,
+  ResolvedItem,
+} from '@/lib/food-engine/types';
 import { computeMacrosForGrams, round1 } from '@/lib/nutrition';
 import { upsertOfflineCachedFood } from '@/lib/offline/queue';
 import { cn } from '@/lib/utils/cn';
@@ -52,6 +59,8 @@ interface ReviewMealSheetProps {
   existingMealLogIds?: Partial<Record<MealEnum, string | null>>;
   initialIsHomeCooked?: boolean;
   hideCalories: boolean;
+  aiStatus?: AiResolutionStatus;
+  aiMessage?: string | null;
   onSaved?: (meal: MealEnum, queued: boolean) => void;
 }
 
@@ -127,6 +136,8 @@ function ReviewMealSheetContent({
   existingMealLogIds,
   initialIsHomeCooked = true,
   hideCalories,
+  aiStatus,
+  aiMessage,
   onSaved,
 }: ReviewMealSheetProps) {
   const queryClient = useQueryClient();
@@ -258,8 +269,8 @@ function ReviewMealSheetContent({
             is_liquid: item.unit === 'ml' || item.unit === 'l',
             default_serving_g: item.grams_per_unit,
             default_serving_label: `1 ${item.unit} (${Math.round(item.grams_per_unit)} g)`,
-            source: 'seed' as const,
-            verified: true,
+            source: item.source === 'ai' ? ('ai' as const) : ('seed' as const),
+            verified: item.food_verified ?? item.source === 'db',
           };
           recordRecentFood(userId, summary);
           upsertOfflineCachedFood(userId, 'recent', {
@@ -312,6 +323,26 @@ function ReviewMealSheetContent({
 
         {/* Scrollable Items List */}
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-4 py-3 space-y-3">
+          {aiStatus && aiStatus !== 'ok' ? (
+            <div
+              role="status"
+              className="flex items-start gap-2.5 rounded-[14px] border border-macro-carbs/40 bg-macro-carbs/10 px-3.5 py-2.5 text-xs text-foreground"
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+              <div className="space-y-1">
+                <p className="font-semibold">
+                  {aiStatus === 'quota'
+                    ? 'Daily AI limit reached'
+                    : 'AI unavailable right now'}
+                </p>
+                <p className="text-muted-foreground">
+                  {aiMessage ??
+                    'Database matches still work, and you can enter missing items manually or search the DB.'}
+                </p>
+              </div>
+            </div>
+          ) : null}
+
           {items.length === 0 ? (
             <Card className="p-6 text-center">
               <p className="text-sm font-medium text-muted-foreground">
@@ -349,14 +380,28 @@ function ReviewMealSheetContent({
                             <BadgeCheck className="h-3 w-3" />
                             Database
                           </Badge>
-                        ) : (
+                        ) : item.source === 'ai' ? (
                           <Badge variant="amber" className="px-2 py-0.5 text-[10px]">
+                            <Sparkles className="h-3 w-3" />
+                            AI estimate
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="px-2 py-0.5 text-[10px]">
                             <AlertTriangle className="h-3 w-3" />
                             Manual entry
                           </Badge>
                         )}
+                        {item.source === 'ai' &&
+                        (item.low_confidence ||
+                          item.match_confidence < AI_LOW_CONFIDENCE_THRESHOLD) ? (
+                          <Badge variant="coral" className="px-2 py-0.5 text-[10px]">
+                            Rough estimate, please check
+                          </Badge>
+                        ) : null}
                       </div>
-                      {item.needs_confirmation && !item.unmatched ? (
+                      {item.needs_confirmation &&
+                      !item.unmatched &&
+                      item.alternatives.length > 0 ? (
                         <p className="mt-0.5 text-[11px] font-medium text-warning">
                           Check match — pick an option below if needed
                         </p>
@@ -561,6 +606,26 @@ function ReviewMealSheetContent({
                       )}
                     </div>
                   ) : null}
+
+                  {/* Additional assumption / sanity notes */}
+                  {(() => {
+                    const extraNotes = item.assumptions.filter(
+                      (note) =>
+                        !note.startsWith('Assumed 1 ') &&
+                        !note.startsWith('1 ') &&
+                        note !== 'Rough estimate, please check',
+                    );
+                    if (extraNotes.length === 0 || item.unmatched) return null;
+                    return (
+                      <div className="space-y-0.5">
+                        {extraNotes.map((note) => (
+                          <p key={note} className="text-[11px] text-muted-foreground">
+                            {note}
+                          </p>
+                        ))}
+                      </div>
+                    );
+                  })()}
 
                   {/* Unmatched Manual Nutrition Editor */}
                   {item.unmatched ? (

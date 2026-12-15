@@ -11,6 +11,7 @@ import {
   Loader2,
   Minus,
   Plus,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -28,6 +29,7 @@ import {
 import { toFoodSummary } from '@/features/food/summary';
 import { ReviewMealSheet } from '@/features/food/components/review-meal-sheet';
 import type { ResolvedItem } from '@/lib/food-engine/types';
+import { AI_LOW_CONFIDENCE_THRESHOLD } from '@/lib/ai/constants';
 import { computeMacrosForGrams, round1 } from '@/lib/nutrition';
 import { cn } from '@/lib/utils/cn';
 import type { Food, FoodAlias, FoodUnit, GenericUnit } from '@/types';
@@ -277,6 +279,17 @@ export function FoodDetailView({
               <BadgeCheck className="h-3.5 w-3.5" strokeWidth={2.2} />
               Verified
             </Badge>
+          ) : food.source === 'ai' ? (
+            <>
+              <Badge variant="amber">
+                <Sparkles className="h-3.5 w-3.5" />
+                AI estimate
+              </Badge>
+              {food.confidence !== null &&
+              Number(food.confidence) < AI_LOW_CONFIDENCE_THRESHOLD ? (
+                <Badge variant="coral">Rough estimate, please check</Badge>
+              ) : null}
+            </>
           ) : (
             <Badge variant="amber">
               {food.source === 'user' ? 'Custom food' : 'Unverified'}
@@ -667,11 +680,24 @@ export function FoodDetailView({
             carbs_100: Number(food.carbs_100),
             fat_100: Number(food.fat_100),
             fiber_100: Number(food.fiber_100),
-            source: 'db',
-            match_confidence: 1,
-            needs_confirmation: false,
+            source: food.source === 'ai' && !food.verified ? 'ai' : 'db',
+            match_confidence:
+              food.source === 'ai' && !food.verified && food.confidence !== null
+                ? Number(food.confidence)
+                : 1,
+            needs_confirmation:
+              food.source === 'ai' &&
+              !food.verified &&
+              food.confidence !== null &&
+              Number(food.confidence) < AI_LOW_CONFIDENCE_THRESHOLD,
             unmatched: false,
             unit_assumed: false,
+            low_confidence:
+              food.source === 'ai' &&
+              !food.verified &&
+              food.confidence !== null &&
+              Number(food.confidence) < AI_LOW_CONFIDENCE_THRESHOLD,
+            food_verified: food.verified,
             alternatives: [],
             available_units: servingOptions.map((o) => ({
               unit:

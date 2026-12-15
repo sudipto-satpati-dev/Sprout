@@ -86,6 +86,18 @@ const UNIT_ALIASES: Record<string, string> = {
 
 const FILLER_PREFIXES = /^(?:about|approx|approximately|around|roughly|some|just)\s+/i;
 
+const MESSY_CONVERSATIONAL_PATTERN =
+  /\b(?:i had|i ate|had|ate|for breakfast|for lunch|for dinner|for snack|something like|maybe)\b/i;
+
+function computeUnstructuredParseConfidence(phrase: string): number {
+  if (phrase.length < 2) return 0.4;
+  const wordCount = phrase.split(/\s+/).filter(Boolean).length;
+  if (MESSY_CONVERSATIONAL_PATTERN.test(phrase) || wordCount > 5 || /\d/.test(phrase)) {
+    return 0.45;
+  }
+  return 0.85;
+}
+
 const ATTACHED_UNIT_PATTERN = new RegExp(
   `^(\\d+(?:\\.\\d+)?)\\s*(${Object.keys(UNIT_ALIASES)
     .sort((a, b) => b.length - a.length)
@@ -370,6 +382,6 @@ export function parseFoodSegment(rawSegment: string): ParsedFoodSegment {
     phrase: cleanedPhrase,
     explicitUnit: false,
     explicitQuantity: false,
-    parseConfidence: cleanedPhrase.length >= 2 ? 0.85 : 0.4,
+    parseConfidence: computeUnstructuredParseConfidence(cleanedPhrase),
   };
 }

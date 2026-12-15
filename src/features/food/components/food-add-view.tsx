@@ -38,7 +38,11 @@ import {
   getCachedFavoriteFoodsWithUnits,
 } from '@/features/food/log-queries';
 import type { FoodSummary } from '@/features/food/summary';
-import type { ResolvedItem, ResolvedMeal } from '@/lib/food-engine/types';
+import type {
+  AiResolutionStatus,
+  ResolvedItem,
+  ResolvedMeal,
+} from '@/lib/food-engine/types';
 import { resolveGramsForUnit } from '@/lib/food-engine/units';
 import { computeMacrosForGrams } from '@/lib/nutrition';
 import { readOfflineCachedFoods, upsertOfflineCachedFood } from '@/lib/offline/queue';
@@ -103,11 +107,12 @@ function buildResolvedItemFromFood(
     carbs_100: food.carbs_100,
     fat_100: food.fat_100,
     fiber_100: food.fiber_100,
-    source: 'db',
+    source: food.source === 'ai' && !food.verified ? 'ai' : 'db',
     match_confidence: 1,
     needs_confirmation: false,
     unmatched: false,
     unit_assumed: unitInfo.assumed,
+    food_verified: food.verified,
     alternatives: [],
     available_units: unitInfo.availableUnits,
     assumptions: unitInfo.assumptionNote ? [unitInfo.assumptionNote] : [],
@@ -137,6 +142,8 @@ export function FoodAddView({
   const [mealText, setMealText] = useState('');
   const [resolving, setResolving] = useState(false);
   const [resolveError, setResolveError] = useState<string | null>(null);
+  const [aiStatus, setAiStatus] = useState<AiResolutionStatus>('ok');
+  const [aiMessage, setAiMessage] = useState<string | null>(null);
 
   // Staged foods from search/recents/favorites + Review sheet state
   const [stagedItems, setStagedItems] = useState<ResolvedItem[]>([]);
@@ -216,6 +223,8 @@ export function FoodAddView({
     const trimmed = mealText.trim();
     if (!trimmed || resolving || !isOnline) return;
     setResolveError(null);
+    setAiStatus('ok');
+    setAiMessage(null);
     setResolving(true);
 
     try {
@@ -241,6 +250,11 @@ export function FoodAddView({
       }
 
       const resolved = data as ResolvedMeal;
+      if (resolved.ai_status && resolved.ai_status !== 'ok') {
+        setAiStatus(resolved.ai_status);
+        setAiMessage(resolved.ai_message ?? null);
+      }
+
       if (!resolved.items || resolved.items.length === 0) {
         setResolveError('No food items detected. Try typing e.g. "2 roti, 1 bowl dal".');
         return;
@@ -418,6 +432,18 @@ export function FoodAddView({
             {resolveError}
           </p>
         ) : null}
+
+        {aiStatus !== 'ok' && !reviewOpen ? (
+          <p
+            role="status"
+            className="text-xs font-medium text-amber-700 dark:text-amber-300"
+          >
+            {aiMessage ??
+              (aiStatus === 'quota'
+                ? 'Daily AI limit reached — search DB or add manually below.'
+                : 'AI unavailable — search DB or add manually below.')}
+          </p>
+        ) : null}
       </Card>
 
       {/* Source Tabs */}
@@ -559,6 +585,11 @@ export function FoodAddView({
                         className="h-4 w-4 shrink-0 text-emerald"
                         strokeWidth={2.2}
                       />
+                    ) : food.source === 'ai' ? (
+                      <Badge variant="amber" className="shrink-0 px-2 py-0 text-[10px]">
+                        <Sparkles className="h-2.5 w-2.5" />
+                        AI estimate
+                      </Badge>
                     ) : null}
                   </div>
                   <p className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -668,6 +699,8 @@ export function FoodAddView({
                 type="button"
                 size="sm"
                 onClick={() => {
+                  setAiStatus('ok');
+                  setAiMessage(null);
                   setReviewItems(stagedItems);
                   setReviewOpen(true);
                 }}
@@ -689,9 +722,13 @@ export function FoodAddView({
         initialItems={reviewItems}
         existingMealLogIds={existingMealLogIds}
         hideCalories={hideCalories}
+        aiStatus={aiStatus}
+        aiMessage={aiMessage}
         onSaved={() => {
           setStagedItems([]);
           setMealText('');
+          setAiStatus('ok');
+          setAiMessage(null);
           router.push(`/food?date=${logDate}`);
         }}
       />

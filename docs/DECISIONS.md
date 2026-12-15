@@ -97,3 +97,18 @@
 4. **Idempotent Offline Mutation Queue & Local Favorites/Recents Cache:**
    - Queued mutations (`add_meal`, `update_meal_item`, `delete_meal_item`, `toggle_home_cooked`, `add_water`, `delete_water`, `upsert_weight`) use client-generated UUIDs and idempotent `upsert` / `delete` operations stored in IndexedDB (`sprout_offline_v1`) with `localStorage` fallback.
    - Favorites (with `food_units`) and Recents are mirrored in `localStorage` so users can still log meals while offline and sync automatically on reconnect, window focus, or tab visibility.
+
+## 2026-12-16 — Phase 4 Gemini Integration (Food) Decisions
+
+1. **Migration `0007_ai_system.sql` & RLS:**
+   - Added `ai_usage` and `ai_cache` in `supabase/migrations/0007_ai_system.sql`. Enabled RLS on both: authenticated users can read only their own `ai_usage` rows (admins can read all), while all inserts/updates to `ai_usage` and all access to `ai_cache` happen strictly server-side via the service role (`createAdminClient()`).
+
+2. **Hybrid DB + AI Resolution & Persistent `AI estimate` Attribution:**
+   - Unrecognized foods resolved via Gemini `food_estimate_v1` are sanity-checked, persisted into `foods` as `source = 'ai'`, `verified = false`, `confidence = adjustedConfidence` (plus `food_aliases` and inferred `food_units`).
+   - On subsequent lookups, `search_foods` hits the `foods` table directly with `ai_calls = 0`, while `resolveParsedSegmentWithCandidates` preserves `source = 'ai'` (until an admin verifies the food in Phase 9) so the UI continues displaying the honest `AI estimate` badge and low-confidence chip (`< 0.6`) without making extra Gemini calls.
+
+3. **Graceful Quota & Availability Degradation:**
+   - When `AI_DAILY_LIMIT_PER_USER` is reached (`ai_usage` count in the user's `profiles.timezone` local day, excluding `cache_hit` and `quota` rows) or Gemini is unavailable, `POST /api/food/resolve` still returns HTTP 200 with DB-matched items intact, `manual` fallback items for misses, and `ai_status` / `ai_error_code` (`AI_QUOTA` / `AI_UNAVAILABLE`) so the Review sheet can surface the notice and let users enter values manually or search the DB.
+
+4. **pnpm Build Script Policy for `@google/genai`:**
+   - Pinned `@google/genai` at `3.9.0` and set `protobufjs: false` under `allowBuilds` in `pnpm-workspace.yaml` so `pnpm install` runs deterministically without unapproved postinstall scripts.

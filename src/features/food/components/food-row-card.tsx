@@ -1,6 +1,6 @@
 'use client';
 
-import { BadgeCheck, ChevronRight, Heart } from 'lucide-react';
+import { BadgeCheck, ChevronRight, Heart, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import type { FoodSummary } from '@/features/food/summary';
@@ -43,6 +43,11 @@ export function FoodRowCard({
               className="h-4 w-4 shrink-0 text-emerald"
               strokeWidth={2.2}
             />
+          ) : food.source === 'ai' ? (
+            <Badge variant="amber" className="shrink-0 px-2 py-0 text-[10px]">
+              <Sparkles className="h-2.5 w-2.5" />
+              AI estimate
+            </Badge>
           ) : food.source === 'user' ? (
             <Badge variant="outline" className="shrink-0 px-2 py-0 text-[10px]">
               Custom

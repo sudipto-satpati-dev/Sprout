@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { resolveFoodRequestSchema } from '@/features/food/log-schemas';
-import { resolveMealTextDeterministic } from '@/lib/food-engine/server-resolver';
+import { resolveMealTextWithAI } from '@/lib/food-engine/server-resolver';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
@@ -52,7 +53,21 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const resolved = await resolveMealTextDeterministic(supabase, parsed.data.text);
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('timezone')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    const adminClient = createAdminClient();
+    const resolved = await resolveMealTextWithAI({
+      supabase,
+      adminClient,
+      userId: user.id,
+      timezone: profile?.timezone ?? 'UTC',
+      text: parsed.data.text,
+    });
+
     return NextResponse.json(resolved, { status: 200 });
   } catch (err) {
     const message =

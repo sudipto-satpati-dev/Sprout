@@ -3,4 +3,5 @@ overrides:
   vite: 7.3.8
 allowBuilds:
   esbuild: true
+  protobufjs: false
   sharp: true
