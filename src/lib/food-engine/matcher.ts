@@ -76,23 +76,32 @@ function scoreSingleText(
         targetTokens.some((tt) => tt.startsWith(qt) || qt.startsWith(tt))
       ) {
         matchedTokens += 0.75;
+      } else if (
+        qt.length >= 4 &&
+        targetTokens.some((tt) => tt.length >= 4 && trigramSimilarity(qt, tt) >= 0.45)
+      ) {
+        matchedTokens += 0.7;
       }
     }
 
     const recall = matchedTokens / queryTokens.length;
     const precision = matchedTokens / targetTokens.length;
 
-    if (recall === 1) {
+    if (recall >= 0.99) {
       // All query tokens appear in target, e.g. "boiled egg" -> "Egg, whole, boiled"
       return Math.min(0.92, 0.72 + 0.2 * precision);
     }
 
-    const tokenScore = 0.65 * recall + 0.2 * precision;
+    const tokenScore =
+      recall < 0.6 ? 0.4 * recall + 0.08 * precision : 0.65 * recall + 0.2 * precision;
     const trgm = Math.max(
       trigramSimilarity(queryNorm, targetNorm),
       trigramSimilarity(queryNorm, primarySegment),
     );
-    return Math.max(tokenScore, trgm);
+    // Avoid letting a partial-word trigram hit on a multi-word query (e.g. "sattu paratha" vs "plain wheat paratha")
+    // masquerade as a match when a key modifier token is missing.
+    const gatedTrgm = queryTokens.length >= 2 && recall < 0.6 ? trgm * 0.6 : trgm;
+    return Math.max(tokenScore, gatedTrgm);
   }
 
   return trigramSimilarity(queryNorm, targetNorm);
@@ -116,7 +125,17 @@ export function scoreCandidate(phrase: string, candidate: FoodCandidate): number
     // Combine DB search_foods rank with local token/alias precision so exact DB alias hits stay >= 0.95
     // while bogus substring noise doesn't outrank true matches.
     const dbScore = Math.max(0, Math.min(1, candidate.score));
-    best = Math.max(best, dbScore * 0.92);
+    const queryTokens = tokenize(querySing);
+    const targetTokens = tokenize(normalizeText(candidate.name));
+    const hasModifierGap =
+      queryTokens.length >= 2 &&
+      best < 0.35 &&
+      queryTokens.some(
+        (qt) => !targetTokens.some((tt) => tt === qt || singularizeFoodPhrase(tt) === qt),
+      ) &&
+      (!candidate.aliases || candidate.aliases.length === 0 || best < 0.35);
+    const scaledDbScore = hasModifierGap ? dbScore * 0.55 : dbScore * 0.92;
+    best = Math.max(best, scaledDbScore);
   }
 
   return Math.round(Math.min(1, Math.max(0, best)) * 100) / 100;

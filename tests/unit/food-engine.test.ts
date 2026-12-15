@@ -138,4 +138,30 @@ describe('Food Engine v1 core unit tests', () => {
     expect(ranked[0]?.candidate.id).toBe('2');
     expect(ranked[0]?.score).toBe(1);
   });
+
+  it('treats multi-word dishes with a missing modifier as a miss rather than matching generic aliases', () => {
+    const candidates: FoodCandidate[] = [
+      {
+        id: 'plain-paratha',
+        name: 'Plain wheat paratha',
+        brand: 'Homemade',
+        cuisine: 'Indian',
+        kcal_100: 326,
+        protein_100: 7.5,
+        carbs_100: 46,
+        fat_100: 12,
+        fiber_100: 3.5,
+        is_liquid: false,
+        default_serving_g: 65,
+        default_serving_label: '1 piece (65 g)',
+        source: 'seed',
+        verified: true,
+        score: 0.4,
+        aliases: ['paratha'],
+      },
+    ];
+
+    const ranked = rankCandidates('sattu paratha', candidates);
+    expect(ranked).toHaveLength(0);
+  });
 });
