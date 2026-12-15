@@ -54,6 +54,7 @@ import {
   computeHabitStreak,
   formatFriendlyDate,
   getShortWeekdayLabel,
+  getWeekDates,
   isHabitLogCompleted,
   parseHabitSchedule,
   shiftIsoDate,
@@ -82,10 +83,11 @@ export function HabitsView({
   const dateStripRef = useRef<HTMLDivElement | null>(null);
   const [selectedDate, setSelectedDate] = useState(todayIso);
 
-  const stripDates = useMemo(
-    () => Array.from({ length: 45 }, (_, idx) => shiftIsoDate(todayIso, idx - 44)),
-    [todayIso],
-  );
+  const stripDates = useMemo(() => {
+    const currentWeek = getWeekDates(todayIso);
+    const firstMonday = shiftIsoDate(currentWeek[0] ?? todayIso, -35); // 6 Mon-Sun weeks
+    return Array.from({ length: 42 }, (_, idx) => shiftIsoDate(firstMonday, idx));
+  }, [todayIso]);
 
   useEffect(() => {
     const el = dateStripRef.current;
@@ -146,10 +148,7 @@ export function HabitsView({
     return counts;
   }, [stripDates, data.habits, logsByHabitId]);
 
-  const trailingSevenDates = useMemo(
-    () => Array.from({ length: 7 }, (_, idx) => shiftIsoDate(selectedDate, idx - 6)),
-    [selectedDate],
-  );
+  const selectedWeekDates = useMemo(() => getWeekDates(selectedDate), [selectedDate]);
 
   const habitCards = useMemo(() => {
     return data.habits.map((habit) => {
@@ -162,7 +161,7 @@ export function HabitsView({
       const selectedLog = logs.find((l) => l.log_date === selectedDate) ?? null;
       const schedule = parseHabitSchedule(habit.schedule);
 
-      const weekDots = trailingSevenDates.map((d) => {
+      const weekDots = selectedWeekDates.map((d) => {
         const log = logs.find((l) => l.log_date === d);
         if (isHabitLogCompleted(habit, log)) {
           return { date: d, status: 'done' as const };
@@ -185,7 +184,7 @@ export function HabitsView({
     timezone,
     protectedSet,
     selectedDate,
-    trailingSevenDates,
+    selectedWeekDates,
   ]);
 
   async function toggleBooleanHabit(habit: Habit, existingLog: HabitLog | null) {
@@ -498,14 +497,15 @@ export function HabitsView({
         </div>
       </div>
 
-      {/* Free-flowing Horizontal Date Strip */}
+      {/* Free-flowing Week-Aligned Horizontal Date Strip */}
       <div
         ref={dateStripRef}
         aria-label="Habit date selector"
-        className="flex gap-2 overflow-x-auto pb-1 snap-x snap-proximity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-1.5 overflow-x-auto pb-1 snap-x snap-proximity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {stripDates.map((d) => {
           const isSelected = d === selectedDate;
+          const isFuture = d > todayIso;
           const stats = stripCompletionByDate.get(d);
           const hasAnyDone = (stats?.done ?? 0) > 0;
           const isProt = protectedSet.has(d);
@@ -515,9 +515,10 @@ export function HabitsView({
             <button
               key={d}
               type="button"
+              disabled={isFuture}
               onClick={() => setSelectedDate(d)}
               className={cn(
-                'flex min-h-[68px] min-w-[50px] shrink-0 snap-center flex-col items-center justify-center gap-1 rounded-[16px] px-2 py-2 transition-colors',
+                'flex min-h-[68px] w-[calc((100%-36px)/7)] shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-[16px] py-2 transition-colors disabled:opacity-45',
                 isSelected
                   ? 'bg-emerald text-[#043927] shadow-xs font-bold'
                   : 'bg-card border border-border/60 text-foreground hover:bg-muted',
