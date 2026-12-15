@@ -20,6 +20,7 @@ import {
   HABIT_ICONS,
   habitFormSchema,
   type HabitColorName,
+  type HabitFormInput,
   type HabitIconName,
 } from '@/features/habits/schemas';
 import type { HabitsOverviewData } from '@/features/habits/types';
@@ -42,6 +43,7 @@ interface HabitFormSheetProps {
   onOpenChange: (open: boolean) => void;
   userId: string;
   editingHabit?: Habit | null;
+  preset?: HabitFormInput | null;
   onSaved?: (habit: Habit) => void;
 }
 
@@ -54,31 +56,42 @@ function HabitFormSheetContent({
   onOpenChange,
   userId,
   editingHabit,
+  preset,
   onSaved,
 }: HabitFormSheetProps) {
   const queryClient = useQueryClient();
-  const initialSchedule = parseHabitSchedule(editingHabit?.schedule);
+  const initialSchedule = editingHabit
+    ? parseHabitSchedule(editingHabit.schedule)
+    : preset
+      ? preset.schedule
+      : parseHabitSchedule(null);
 
-  const [name, setName] = useState(editingHabit?.name ?? '');
+  const [name, setName] = useState(editingHabit?.name ?? preset?.name ?? '');
   const [icon, setIcon] = useState<HabitIconName>(() => {
-    const raw = editingHabit?.icon ?? 'check';
+    const raw = editingHabit?.icon ?? preset?.icon ?? 'check';
     return HABIT_ICONS.includes(raw as HabitIconName)
       ? (raw as HabitIconName)
       : 'check';
   });
   const [color, setColor] = useState<HabitColorName>(() => {
-    const raw = editingHabit?.color ?? 'green';
+    const raw = editingHabit?.color ?? preset?.color ?? 'green';
     return HABIT_COLORS.includes(raw as HabitColorName)
       ? (raw as HabitColorName)
       : 'green';
   });
   const [kind, setKind] = useState<'boolean' | 'numeric'>(
-    editingHabit?.kind === 'numeric' ? 'numeric' : 'boolean',
+    (editingHabit?.kind ?? preset?.kind) === 'numeric' ? 'numeric' : 'boolean',
   );
   const [targetValue, setTargetValue] = useState<string>(
-    editingHabit?.target_value ? String(editingHabit.target_value) : '8000',
+    editingHabit?.target_value
+      ? String(editingHabit.target_value)
+      : preset?.targetValue
+        ? String(preset.targetValue)
+        : '8000',
   );
-  const [unit, setUnit] = useState<string>(editingHabit?.unit ?? 'steps');
+  const [unit, setUnit] = useState<string>(
+    editingHabit?.unit ?? preset?.unit ?? 'steps',
+  );
   const [scheduleType, setScheduleType] = useState<
     'daily' | 'weekdays' | 'weekly_count'
   >(initialSchedule.type);
@@ -89,10 +102,12 @@ function HabitFormSheetContent({
     initialSchedule.type === 'weekly_count' ? initialSchedule.count : 4,
   );
   const [reminderEnabled, setReminderEnabled] = useState(
-    Boolean(editingHabit?.reminder_time),
+    Boolean(editingHabit?.reminder_time ?? preset?.reminderTime),
   );
   const [reminderTime, setReminderTime] = useState(
-    editingHabit?.reminder_time ? editingHabit.reminder_time.slice(0, 5) : '08:00',
+    editingHabit?.reminder_time
+      ? editingHabit.reminder_time.slice(0, 5)
+      : (preset?.reminderTime?.slice(0, 5) ?? '08:00'),
   );
 
   const [saving, setSaving] = useState(false);

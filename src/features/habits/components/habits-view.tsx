@@ -3,12 +3,19 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Check,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Flame,
+  HeartHandshake,
   Leaf,
+  Loader2,
   Plus,
   ShieldCheck,
+  Sparkles,
+  Target,
   Thermometer,
+  Users,
   X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -28,11 +35,20 @@ import {
   resolveHabitIcon,
 } from '@/features/habits/components/habit-icon';
 import {
+  createHabitClient,
   deleteHabitLogWithOffline,
   getHabitsOverviewClient,
   saveHabitsSnapshot,
   upsertHabitLogWithOffline,
 } from '@/features/habits/queries';
+import {
+  getGoalLabel,
+  getHabitRecommendations,
+  normalizeHabitNameKey,
+  type HabitRecommendation,
+  type HabitSuggestionCategory,
+} from '@/features/habits/recommendations';
+import type { HabitFormInput } from '@/features/habits/schemas';
 import type { HabitsOverviewData } from '@/features/habits/types';
 import {
   computeHabitStreak,
@@ -40,6 +56,7 @@ import {
   getWeekDates,
   isHabitLogCompleted,
   parseHabitSchedule,
+  type Goal,
 } from '@/lib/nutrition';
 import { cn } from '@/lib/utils/cn';
 import { generateUuid } from '@/lib/utils/uuid';
@@ -49,6 +66,7 @@ interface HabitsViewProps {
   userId: string;
   todayIso: string;
   timezone: string;
+  goal?: Goal | null;
   initialData: HabitsOverviewData;
 }
 
@@ -56,11 +74,20 @@ export function HabitsView({
   userId,
   todayIso,
   timezone,
+  goal = 'maintain',
   initialData,
 }: HabitsViewProps) {
   const queryClient = useQueryClient();
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [createOpen, setCreateOpen] = useState(false);
+  const [createPreset, setCreatePreset] = useState<HabitFormInput | null>(null);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(
+    initialData.habits.length === 0,
+  );
+  const [suggestionCategory, setSuggestionCategory] =
+    useState<HabitSuggestionCategory>('goal');
+  const [addingRecId, setAddingRecId] = useState<string | null>(null);
+  const [suggestionError, setSuggestionError] = useState<string | null>(null);
   const [numericHabit, setNumericHabit] = useState<Habit | null>(null);
   const [numericInput, setNumericInput] = useState('');
 
@@ -282,6 +309,42 @@ export function HabitsView({
     }
   }
 
+  const recommendations = useMemo(() => getHabitRecommendations(goal), [goal]);
+  const existingNameKeys = useMemo(
+    () => new Set(data.habits.map((h) => normalizeHabitNameKey(h.name))),
+    [data.habits],
+  );
+  const activeRecommendations: HabitRecommendation[] =
+    suggestionCategory === 'goal'
+      ? recommendations.forGoal
+      : suggestionCategory === 'healthy'
+        ? recommendations.healthy
+        : recommendations.community;
+
+  async function quickAddRecommendation(rec: HabitRecommendation) {
+    if (addingRecId) return;
+    setAddingRecId(rec.id);
+    setSuggestionError(null);
+    try {
+      const saved = await createHabitClient(userId, rec.template);
+      const queryKey = ['habits', userId];
+      const prev = queryClient.getQueryData<HabitsOverviewData>(queryKey) ?? data;
+      const nextData: HabitsOverviewData = {
+        ...prev,
+        habits: [...prev.habits, saved],
+      };
+      queryClient.setQueryData(queryKey, nextData);
+      saveHabitsSnapshot(userId, nextData);
+      void queryClient.invalidateQueries({ queryKey });
+    } catch (err) {
+      setSuggestionError(
+        err instanceof Error ? err.message : 'Could not add habit. Please try again.',
+      );
+    } finally {
+      setAddingRecId(null);
+    }
+  }
+
   async function toggleDayProtection(mode: 'rest' | 'sick') {
     const queryKey = ['habits', userId];
     const checkinsKey = ['checkins', userId];
@@ -383,7 +446,10 @@ export function HabitsView({
         <Button
           type="button"
           size="icon"
-          onClick={() => setCreateOpen(true)}
+          onClick={() => {
+            setCreatePreset(null);
+            setCreateOpen(true);
+          }}
           aria-label="Create new habit"
           className="h-11 w-11 rounded-full fab-shadow"
         >
@@ -602,6 +668,157 @@ export function HabitsView({
         </div>
       )}
 
+      {/* Recommended Habits Discovery Card */}
+      <Card className="overflow-hidden p-0">
+        <button
+          type="button"
+          aria-expanded={suggestionsOpen}
+          onClick={() => setSuggestionsOpen((v) => !v)}
+          className="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-muted/40"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-brand-text">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-foreground">Suggested habits</p>
+              <p className="truncate text-xs text-muted-foreground">
+                Tailored to {getGoalLabel(goal).toLowerCase()}, daily health &amp;
+                community picks
+              </p>
+            </div>
+          </div>
+          {suggestionsOpen ? (
+            <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+          )}
+        </button>
+
+        {suggestionsOpen ? (
+          <div className="border-t border-border/60 px-4 py-3 space-y-3">
+            <div
+              role="tablist"
+              aria-label="Habit suggestion categories"
+              className="grid grid-cols-3 gap-1.5"
+            >
+              {[
+                {
+                  id: 'goal' as const,
+                  label: 'Your goal',
+                  icon: Target,
+                },
+                {
+                  id: 'healthy' as const,
+                  label: 'Healthy',
+                  icon: HeartHandshake,
+                },
+                {
+                  id: 'community' as const,
+                  label: 'Community',
+                  icon: Users,
+                },
+              ].map((tab) => {
+                const TabIcon = tab.icon;
+                const active = suggestionCategory === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setSuggestionCategory(tab.id)}
+                    className={cn(
+                      'flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border px-2 text-xs font-semibold transition-colors',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-background text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    <TabIcon className="h-3.5 w-3.5 shrink-0" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {suggestionError ? (
+              <p role="alert" className="text-xs font-medium text-destructive">
+                {suggestionError}
+              </p>
+            ) : null}
+
+            <div className="space-y-2">
+              {activeRecommendations.map((rec) => {
+                const IconComp = resolveHabitIcon(rec.template.icon);
+                const colorStyle = resolveHabitColor(rec.template.color);
+                const alreadyAdded = existingNameKeys.has(
+                  normalizeHabitNameKey(rec.template.name),
+                );
+                const isAdding = addingRecId === rec.id;
+
+                return (
+                  <div
+                    key={rec.id}
+                    className="flex items-center justify-between gap-2.5 rounded-[16px] border border-border/70 bg-background/70 p-3"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCreatePreset(rec.template);
+                        setCreateOpen(true);
+                      }}
+                      className="flex min-w-0 flex-1 items-start gap-2.5 text-left"
+                    >
+                      <span
+                        className={cn(
+                          'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
+                          colorStyle.bg,
+                          colorStyle.text,
+                        )}
+                      >
+                        <IconComp className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-foreground">
+                          {rec.template.name}
+                        </span>
+                        <span className="block text-[11px] leading-snug text-muted-foreground">
+                          {rec.subtitle}
+                        </span>
+                      </span>
+                    </button>
+
+                    {alreadyAdded ? (
+                      <span className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full bg-primary-soft px-3 text-xs font-semibold text-brand-text">
+                        <Check className="h-3.5 w-3.5" />
+                        Added
+                      </span>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        disabled={Boolean(addingRecId)}
+                        onClick={() => void quickAddRecommendation(rec)}
+                        className="h-9 shrink-0 rounded-full px-3 text-xs font-bold"
+                      >
+                        {isAdding ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Plus className="h-3.5 w-3.5" />
+                        )}
+                        Add
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+      </Card>
+
       {/* Rest Day & Sick Day Protection Card */}
       <Card className="p-4 space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -724,8 +941,12 @@ export function HabitsView({
 
       <HabitFormSheet
         open={createOpen}
-        onOpenChange={setCreateOpen}
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open) setCreatePreset(null);
+        }}
         userId={userId}
+        preset={createPreset}
       />
     </div>
   );

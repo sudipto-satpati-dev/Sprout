@@ -25,6 +25,7 @@ export default async function HabitsPage() {
       userId={profile.id}
       todayIso={todayIso}
       timezone={profile.timezone}
+      goal={profile.goal ?? 'maintain'}
       initialData={initialData}
     />
   );
