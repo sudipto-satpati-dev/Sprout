@@ -9,6 +9,7 @@ import {
 import { getHabitsOverviewServer } from '@/features/habits/server-queries';
 import { getCurrentProfile } from '@/features/profile/queries';
 import { TodayDashboardView } from '@/features/today/components/today-dashboard-view';
+import { getWorkoutsOverviewServer } from '@/features/workouts/server-queries';
 import { getUserLocalDate } from '@/lib/nutrition';
 
 export const dynamic = 'force-dynamic';
@@ -27,15 +28,24 @@ export default async function TodayPage() {
   const waterTargetMl = profile.water_target_ml ?? 2500;
   const greetingName = profile.display_name?.trim() || `@${profile.username}`;
   const unitSystem = profile.unit_system === 'imperial' ? 'imperial' : 'metric';
+  const fallbackWeightKg =
+    profile.start_weight_kg !== null ? Number(profile.start_weight_kg) : null;
 
-  const [initialDiary, initialWater, initialWeight, initialHabits, initialCheckins] =
-    await Promise.all([
-      getDiaryDayServer(profile.id, todayIso),
-      getWaterDayServer(profile.id, todayIso, waterTargetMl),
-      getWeightSummaryServer(profile.id, todayIso),
-      getHabitsOverviewServer(profile.id, todayIso),
-      getCheckinsOverviewServer(profile.id, todayIso),
-    ]);
+  const [
+    initialDiary,
+    initialWater,
+    initialWeight,
+    initialHabits,
+    initialCheckins,
+    initialWorkouts,
+  ] = await Promise.all([
+    getDiaryDayServer(profile.id, todayIso),
+    getWaterDayServer(profile.id, todayIso, waterTargetMl),
+    getWeightSummaryServer(profile.id, todayIso),
+    getHabitsOverviewServer(profile.id, todayIso),
+    getCheckinsOverviewServer(profile.id, todayIso),
+    getWorkoutsOverviewServer(profile.id, todayIso, fallbackWeightKg),
+  ]);
 
   return (
     <TodayDashboardView
@@ -52,14 +62,13 @@ export default async function TodayPage() {
         fat: profile.fat_target_g ?? 65,
         waterMl: waterTargetMl,
       }}
-      fallbackStartWeightKg={
-        profile.start_weight_kg !== null ? Number(profile.start_weight_kg) : null
-      }
+      fallbackStartWeightKg={fallbackWeightKg}
       initialDiary={initialDiary}
       initialWater={initialWater}
       initialWeight={initialWeight}
       initialHabits={initialHabits}
       initialCheckins={initialCheckins}
+      initialWorkouts={initialWorkouts}
     />
   );
 }

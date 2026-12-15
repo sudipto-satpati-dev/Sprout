@@ -135,3 +135,19 @@
 
 5. **Offline Queue Coverage:**
    - Extended `QueuedMutation` and `executeQueuedMutation` with `upsert_body_measurement`, `delete_body_measurement`, `upsert_habit_log`, `delete_habit_log`, and `upsert_daily_checkin` using local snapshots so habit checks, rest/sick days, body measurements, and check-ins work offline and sync idempotently.
+
+## 2026-12-16 — Phase 6 Gym & Workouts Decisions
+
+1. **Migration Numbering (`0011_workouts.sql`) & Idempotent Exercise Seed:**
+   - Placed the Phase 6 schema (`exercises`, `workout_templates`, `workout_template_exercises`, `workout_sessions`, `workout_sets`) and RLS policies in `supabase/migrations/0011_workouts.sql`, continuing sequential migration numbering.
+   - Added a partial unique index `exercises_global_name_uidx` on `(lower(name)) where created_by is null` so `supabase/seed/import-exercises.mjs` can seed and update all 214 exercises idempotently.
+
+2. **Epley 1RM, PR Detection, and MET Burn Estimation:**
+   - `estimate1RM` uses the Epley formula (`weightKg * (1 + reps / 30)` for `reps > 1`, `weightKg` for `reps === 1`).
+   - Warm-up sets (`is_warmup = true`) are excluded from session volume, weekly muscle volume, and PR detection.
+   - First-ever logged sets establish a baseline (`is_pr = false`); subsequent non-warmup sets trigger Weight PR, Rep PR (more reps at or above a previously lifted weight), and/or Estimated 1RM PR against prior history, picking the single strongest PR set per exercise for summary celebration cards.
+   - `estimateWorkoutCaloriesBurned` uses ACSM MET math (`MET * bodyWeightKg * durationSec / 3600`), using explicit cardio set duration when provided and distributing remaining session duration proportionally across strength exercises.
+
+3. **Offline Active Workout Logger & Snapshot Cache:**
+   - In-progress workouts persist every set, timer state, and reorder change to `localStorage` (`sprout_active_workout_v1_<userId>`).
+   - `sprout_workouts_v1_<userId>` caches exercises, templates, sessions, and per-exercise previous performance so active workouts and summaries work offline, and `QueuedMutation` supports `save_workout_session`, `delete_workout_session`, `upsert_workout_template`, `delete_workout_template`, and `create_custom_exercise`.

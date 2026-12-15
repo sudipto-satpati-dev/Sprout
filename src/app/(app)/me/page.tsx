@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getHabitsOverviewServer } from '@/features/habits/server-queries';
 import { MeProfileHub } from '@/features/profile/components/me-profile-hub';
 import { getCurrentProfile } from '@/features/profile/queries';
+import { getWorkoutsCountThisMonthServer } from '@/features/workouts/server-queries';
 import { computeOverallHabitStreak, getUserLocalDate } from '@/lib/nutrition';
 import type { HabitLog } from '@/types';
 
@@ -20,7 +21,10 @@ export default async function MePage() {
   }
 
   const todayIso = getUserLocalDate(profile.timezone);
-  const habitsOverview = await getHabitsOverviewServer(profile.id, todayIso);
+  const [habitsOverview, workoutsThisMonth] = await Promise.all([
+    getHabitsOverviewServer(profile.id, todayIso),
+    getWorkoutsCountThisMonthServer(profile.id, todayIso),
+  ]);
   const logsByHabitId = new Map<string, HabitLog[]>();
   for (const l of habitsOverview.logs) {
     const list = logsByHabitId.get(l.habit_id) ?? [];
@@ -38,5 +42,11 @@ export default async function MePage() {
     },
   );
 
-  return <MeProfileHub profile={profile} currentStreak={currentStreak} />;
+  return (
+    <MeProfileHub
+      profile={profile}
+      currentStreak={currentStreak}
+      workoutsThisMonth={workoutsThisMonth}
+    />
+  );
 }

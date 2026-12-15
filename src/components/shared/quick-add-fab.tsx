@@ -111,13 +111,19 @@ export function QuickAddFab({ userContext }: QuickAddFabProps) {
                 <span className="text-sm font-semibold text-foreground">Log weight</span>
               </button>
 
-              <div className="flex min-h-[68px] flex-col items-start justify-center gap-1 rounded-[16px] border border-border/50 bg-muted/40 px-3.5 py-2.5 text-left opacity-65">
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  router.push('/workouts/active');
+                }}
+                className="flex min-h-[68px] flex-col items-start justify-center gap-1.5 rounded-[16px] border border-border/70 bg-background px-3.5 py-2.5 text-left hover:bg-muted transition-colors active:scale-98"
+              >
                 <Dumbbell className="h-5 w-5 text-macro-carbs" strokeWidth={1.9} />
-                <span className="text-xs font-semibold text-foreground">
-                  Workout{' '}
-                  <span className="text-[10px] text-muted-foreground">(Phase 6)</span>
+                <span className="text-sm font-semibold text-foreground">
+                  Start workout
                 </span>
-              </div>
+              </button>
 
               <button
                 type="button"

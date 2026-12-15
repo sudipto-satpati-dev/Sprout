@@ -34,6 +34,17 @@ export type HabitInsert = TablesInsert<'habits'>;
 export type HabitLog = Tables<'habit_logs'>;
 export type HabitLogInsert = TablesInsert<'habit_logs'>;
 
+export type Exercise = Tables<'exercises'>;
+export type ExerciseInsert = TablesInsert<'exercises'>;
+export type WorkoutTemplate = Tables<'workout_templates'>;
+export type WorkoutTemplateInsert = TablesInsert<'workout_templates'>;
+export type WorkoutTemplateExercise = Tables<'workout_template_exercises'>;
+export type WorkoutTemplateExerciseInsert = TablesInsert<'workout_template_exercises'>;
+export type WorkoutSession = Tables<'workout_sessions'>;
+export type WorkoutSessionInsert = TablesInsert<'workout_sessions'>;
+export type WorkoutSet = Tables<'workout_sets'>;
+export type WorkoutSetInsert = TablesInsert<'workout_sets'>;
+
 export type SexEnum = Database['public']['Enums']['sex_t'];
 export type GoalEnum = Database['public']['Enums']['goal_t'];
 export type ActivityEnum = Database['public']['Enums']['activity_t'];

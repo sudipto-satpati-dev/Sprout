@@ -92,6 +92,7 @@ export function OfflineSyncProvider({
           queryClient.invalidateQueries({ queryKey: ['diary', userId] }),
           queryClient.invalidateQueries({ queryKey: ['water', userId] }),
           queryClient.invalidateQueries({ queryKey: ['weight', userId] }),
+          queryClient.invalidateQueries({ queryKey: ['workouts', userId] }),
         ]);
       }
     } finally {

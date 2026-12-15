@@ -5,15 +5,18 @@ import {
   Check,
   ChevronRight,
   Droplets,
+  Dumbbell,
   EyeOff,
   Flame,
   Moon,
+  Play,
   Plus,
   Scale,
   ShieldCheck,
   Sparkles,
   TrendingDown,
   TrendingUp,
+  Trophy,
   Utensils,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -24,6 +27,9 @@ import { Card } from '@/components/ui/card';
 import { CheckInSheet } from '@/features/checkins/components/checkin-sheet';
 import { getCheckinsOverviewClient } from '@/features/checkins/queries';
 import type { CheckinsOverviewData } from '@/features/checkins/types';
+import { computeNextSuggestedTemplate } from '@/features/workouts/normalizers';
+import { getWorkoutsOverviewClient } from '@/features/workouts/queries';
+import type { WorkoutsOverviewData } from '@/features/workouts/types';
 import {
   addWaterLogWithOffline,
   getDiaryDayClient,
@@ -91,6 +97,7 @@ interface TodayDashboardViewProps {
   initialWeight: WeightSummaryData;
   initialHabits: HabitsOverviewData;
   initialCheckins: CheckinsOverviewData;
+  initialWorkouts: WorkoutsOverviewData;
 }
 
 function formatWaterShort(ml: number, isImperial: boolean): string {
@@ -114,6 +121,7 @@ export function TodayDashboardView({
   initialWeight,
   initialHabits,
   initialCheckins,
+  initialWorkouts,
 }: TodayDashboardViewProps) {
   const queryClient = useQueryClient();
   const isImperial = unitSystem === 'imperial';
@@ -155,11 +163,32 @@ export function TodayDashboardView({
     staleTime: 30 * 1000,
   });
 
+  const workoutsQuery = useQuery({
+    queryKey: ['workouts', userId],
+    queryFn: () => getWorkoutsOverviewClient(userId, todayIso, fallbackStartWeightKg),
+    initialData: initialWorkouts,
+    staleTime: 30 * 1000,
+  });
+
   const diary = diaryQuery.data ?? initialDiary;
   const water = waterQuery.data ?? initialWater;
   const weight = weightQuery.data ?? initialWeight;
   const habitsData = habitsQuery.data ?? initialHabits;
   const checkinsData = checkinsQuery.data ?? initialCheckins;
+  const workoutsData = workoutsQuery.data ?? initialWorkouts;
+
+  const todayWorkouts = useMemo(
+    () => workoutsData.sessions.filter((s) => s.log_date === todayIso),
+    [workoutsData.sessions, todayIso],
+  );
+  const burnedKcalToday = useMemo(
+    () => todayWorkouts.reduce((sum, s) => sum + (s.est_kcal_burned ?? 0), 0),
+    [todayWorkouts],
+  );
+  const nextWorkoutTemplate = useMemo(
+    () => computeNextSuggestedTemplate(workoutsData.templates, workoutsData.sessions),
+    [workoutsData.templates, workoutsData.sessions],
+  );
 
   const eatenKcal = Math.round(diary.totals.kcal);
   const targetKcal = Math.max(1, targets.kcal);
@@ -398,6 +427,11 @@ export function TodayDashboardView({
             ) : (
               <p className="mt-0.5 text-lg font-bold tracking-tight text-foreground">
                 {eatenKcal.toLocaleString()} eaten
+                {burnedKcalToday > 0 ? (
+                  <span className="ml-2 text-xs font-semibold text-macro-carbs">
+                    · {burnedKcalToday} burned
+                  </span>
+                ) : null}
               </p>
             )}
           </div>
@@ -786,6 +820,62 @@ export function TodayDashboardView({
             <span>{correlations.insights[0].title}</span>
           </div>
         ) : null}
+      </Card>
+
+      {/* Today's Workout Card */}
+      <Card className="p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-brand-text">
+              <Dumbbell className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-foreground">Today&apos;s workout</h3>
+              {todayWorkouts.length > 0 && todayWorkouts[0] ? (
+                <p className="truncate text-xs text-muted-foreground">
+                  {todayWorkouts[0].name} · {Math.max(1, Math.round(todayWorkouts[0].durationSec / 60))} min
+                  {todayWorkouts[0].est_kcal_burned
+                    ? ` · ${todayWorkouts[0].est_kcal_burned} kcal`
+                    : ''}
+                </p>
+              ) : nextWorkoutTemplate ? (
+                <p className="truncate text-xs text-muted-foreground">
+                  {nextWorkoutTemplate.name} · {nextWorkoutTemplate.exercises.length}{' '}
+                  {nextWorkoutTemplate.exercises.length === 1 ? 'exercise' : 'exercises'}
+                </p>
+              ) : (
+                <p className="truncate text-xs text-muted-foreground">
+                  Ready for a session?
+                </p>
+              )}
+            </div>
+          </div>
+
+          {todayWorkouts.length > 0 && todayWorkouts[0] ? (
+            <div className="flex items-center gap-2 shrink-0">
+              {todayWorkouts[0].prCount > 0 ? (
+                <Badge variant="amber">
+                  <Trophy className="h-3 w-3" />
+                  {todayWorkouts[0].prCount} PR
+                </Badge>
+              ) : null}
+              <Button asChild variant="secondary" size="sm" className="h-9">
+                <Link href={`/workouts/summary/${todayWorkouts[0].id}`}>View</Link>
+              </Button>
+            </div>
+          ) : nextWorkoutTemplate ? (
+            <Button asChild size="sm" className="h-9 shrink-0">
+              <Link href={`/workouts/active?template=${nextWorkoutTemplate.id}`}>
+                <Play className="h-3.5 w-3.5 fill-current" />
+                Start
+              </Link>
+            </Button>
+          ) : (
+            <Button asChild variant="secondary" size="sm" className="h-9 shrink-0">
+              <Link href="/workouts">Open</Link>
+            </Button>
+          )}
+        </div>
       </Card>
 
       {/* Today's Meals Quick Card */}

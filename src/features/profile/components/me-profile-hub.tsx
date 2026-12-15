@@ -31,6 +31,7 @@ import type { Profile } from '@/types';
 interface MeProfileHubProps {
   profile: Profile;
   currentStreak?: number;
+  workoutsThisMonth?: number;
 }
 
 function getInitials(displayName: string | null, username: string): string {
@@ -57,7 +58,11 @@ const COMING_SOON_ITEMS_GROUP_3 = [
   { label: 'Help and feedback', icon: HelpCircle, badge: 'Coming soon' },
 ];
 
-export function MeProfileHub({ profile, currentStreak = 0 }: MeProfileHubProps) {
+export function MeProfileHub({
+  profile,
+  currentStreak = 0,
+  workoutsThisMonth = 0,
+}: MeProfileHubProps) {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
@@ -136,17 +141,21 @@ export function MeProfileHub({ profile, currentStreak = 0 }: MeProfileHubProps) 
           </Card>
         </Link>
 
-        <Card className="flex flex-col justify-between p-3.5">
-          <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-brand-text">
-            <Dumbbell className="h-4 w-4" strokeWidth={1.75} />
-          </div>
-          <div>
-            <p className="text-base font-semibold text-foreground">—</p>
-            <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
-              Workouts
-            </p>
-          </div>
-        </Card>
+        <Link href="/workouts" className="block">
+          <Card className="flex h-full flex-col justify-between p-3.5 transition-colors hover:bg-muted/40">
+            <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-brand-text">
+              <Dumbbell className="h-4 w-4" strokeWidth={1.75} />
+            </div>
+            <div>
+              <p className="text-base font-semibold text-foreground">
+                {workoutsThisMonth}
+              </p>
+              <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+                Workouts
+              </p>
+            </div>
+          </Card>
+        </Link>
 
         <Card className="flex flex-col justify-between p-3.5">
           <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-soft text-sky">

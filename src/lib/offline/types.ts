@@ -192,6 +192,100 @@ export type QueuedMutation =
         isRestDay: boolean;
         isSickDay: boolean;
       };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'save_workout_session';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        sessionId: string;
+        templateId: string | null;
+        name: string;
+        logDate: string;
+        startedAt: string;
+        endedAt: string;
+        notes: string | null;
+        estKcalBurned: number | null;
+        sets: {
+          id: string;
+          exercise_id: string;
+          exercise_position: number;
+          set_index: number;
+          reps: number | null;
+          weight_kg: number | null;
+          duration_sec: number | null;
+          distance_m: number | null;
+          rpe: number | null;
+          is_warmup: boolean;
+          is_pr: boolean;
+          est_1rm: number | null;
+        }[];
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'delete_workout_session';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        sessionId: string;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'upsert_workout_template';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        templateId: string;
+        name: string;
+        notes: string | null;
+        exercises: {
+          id: string;
+          exercise_id: string;
+          position: number;
+          target_sets: number;
+          target_reps_min: number;
+          target_reps_max: number;
+          rest_seconds: number;
+        }[];
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'delete_workout_template';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        templateId: string;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'create_custom_exercise';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        exerciseId: string;
+        name: string;
+        primary_muscle: string;
+        secondary_muscles: string[];
+        equipment: string | null;
+        is_cardio: boolean;
+        met: number | null;
+        instructions: string | null;
+      };
     };
 
 export interface CachedOfflineFood extends FoodSummary {

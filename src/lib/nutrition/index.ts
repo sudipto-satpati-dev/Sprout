@@ -8,3 +8,4 @@ export * from './streaks';
 export * from './targets';
 export * from './username';
 export * from './weight-trend';
+export * from './workouts';

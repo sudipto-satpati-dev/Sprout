@@ -224,6 +224,135 @@ export async function executeQueuedMutation(
       if (error) throw new Error(error.message);
       return;
     }
+
+    case 'save_workout_session': {
+      const p = mutation.payload;
+      const { error: sessErr } = await supabase.from('workout_sessions').upsert(
+        {
+          id: p.sessionId,
+          user_id: mutation.userId,
+          template_id: p.templateId,
+          name: p.name,
+          log_date: p.logDate,
+          started_at: p.startedAt,
+          ended_at: p.endedAt,
+          notes: p.notes,
+          est_kcal_burned: p.estKcalBurned,
+        },
+        { onConflict: 'id' },
+      );
+      if (sessErr) throw new Error(sessErr.message);
+
+      const { error: delSetsErr } = await supabase
+        .from('workout_sets')
+        .delete()
+        .eq('session_id', p.sessionId)
+        .eq('user_id', mutation.userId);
+      if (delSetsErr) throw new Error(delSetsErr.message);
+
+      if (p.sets.length > 0) {
+        const { error: setsErr } = await supabase.from('workout_sets').upsert(
+          p.sets.map((s) => ({
+            id: s.id,
+            session_id: p.sessionId,
+            user_id: mutation.userId,
+            exercise_id: s.exercise_id,
+            exercise_position: s.exercise_position,
+            set_index: s.set_index,
+            reps: s.reps,
+            weight_kg: s.weight_kg,
+            duration_sec: s.duration_sec,
+            distance_m: s.distance_m,
+            rpe: s.rpe,
+            is_warmup: s.is_warmup,
+            is_pr: s.is_pr,
+            est_1rm: s.est_1rm,
+          })),
+          { onConflict: 'id' },
+        );
+        if (setsErr) throw new Error(setsErr.message);
+      }
+      return;
+    }
+
+    case 'delete_workout_session': {
+      const { error } = await supabase
+        .from('workout_sessions')
+        .delete()
+        .eq('id', mutation.payload.sessionId)
+        .eq('user_id', mutation.userId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'upsert_workout_template': {
+      const p = mutation.payload;
+      const { error: tplErr } = await supabase.from('workout_templates').upsert(
+        {
+          id: p.templateId,
+          user_id: mutation.userId,
+          name: p.name,
+          notes: p.notes,
+        },
+        { onConflict: 'id' },
+      );
+      if (tplErr) throw new Error(tplErr.message);
+
+      const { error: delExErr } = await supabase
+        .from('workout_template_exercises')
+        .delete()
+        .eq('template_id', p.templateId);
+      if (delExErr) throw new Error(delExErr.message);
+
+      if (p.exercises.length > 0) {
+        const { error: insExErr } = await supabase
+          .from('workout_template_exercises')
+          .insert(
+            p.exercises.map((ex) => ({
+              id: ex.id,
+              template_id: p.templateId,
+              exercise_id: ex.exercise_id,
+              position: ex.position,
+              target_sets: ex.target_sets,
+              target_reps_min: ex.target_reps_min,
+              target_reps_max: ex.target_reps_max,
+              rest_seconds: ex.rest_seconds,
+            })),
+          );
+        if (insExErr) throw new Error(insExErr.message);
+      }
+      return;
+    }
+
+    case 'delete_workout_template': {
+      const { error } = await supabase
+        .from('workout_templates')
+        .delete()
+        .eq('id', mutation.payload.templateId)
+        .eq('user_id', mutation.userId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'create_custom_exercise': {
+      const p = mutation.payload;
+      const { error } = await supabase.from('exercises').upsert(
+        {
+          id: p.exerciseId,
+          name: p.name,
+          primary_muscle: p.primary_muscle,
+          secondary_muscles: p.secondary_muscles,
+          equipment: p.equipment,
+          is_cardio: p.is_cardio,
+          met: p.met,
+          instructions: p.instructions,
+          created_by: mutation.userId,
+        },
+        { onConflict: 'id' },
+      );
+      if (error) throw new Error(error.message);
+      return;
+    }
   }
 }
 

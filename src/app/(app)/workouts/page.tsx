@@ -1,18 +1,40 @@
 import type { Metadata } from 'next';
-import { EmptyState } from '@/components/shared/empty-state';
+import { redirect } from 'next/navigation';
+import { getCurrentProfile } from '@/features/profile/queries';
+import { WorkoutsHomeView } from '@/features/workouts/components/workouts-home-view';
+import { getWorkoutsOverviewServer } from '@/features/workouts/server-queries';
+import { getUserLocalDate } from '@/lib/nutrition';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Workouts',
 };
 
-export default function WorkoutsPage() {
+export default async function WorkoutsPage() {
+  const profile = await getCurrentProfile();
+  if (!profile) {
+    redirect('/login');
+  }
+
+  const todayIso = getUserLocalDate(profile.timezone);
+  const unitSystem = profile.unit_system === 'imperial' ? 'imperial' : 'metric';
+  const fallbackWeight =
+    profile.start_weight_kg !== null ? Number(profile.start_weight_kg) : null;
+
+  const initialData = await getWorkoutsOverviewServer(
+    profile.id,
+    todayIso,
+    fallbackWeight,
+  );
+
   return (
-    <EmptyState
-      title="No workouts logged yet"
-      description="Exercise templates, inline previous performance, rest timers, and PR celebrations arrive in Phase 6."
-      imageSrc="/empty-states/no-workouts-yet.png"
-      imageAlt="Resting dumbbell illustration"
-      phaseLabel="Phase 6"
+    <WorkoutsHomeView
+      userId={profile.id}
+      todayIso={todayIso}
+      unitSystem={unitSystem}
+      fallbackBodyWeightKg={fallbackWeight}
+      initialData={initialData}
     />
   );
 }

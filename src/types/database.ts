@@ -181,6 +181,46 @@ export type Database = {
         }
         Relationships: []
       }
+      exercises: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          equipment: string | null
+          id: string
+          instructions: string | null
+          is_cardio: boolean
+          met: number | null
+          name: string
+          primary_muscle: string
+          secondary_muscles: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          equipment?: string | null
+          id?: string
+          instructions?: string | null
+          is_cardio?: boolean
+          met?: number | null
+          name: string
+          primary_muscle: string
+          secondary_muscles?: string[]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          equipment?: string | null
+          id?: string
+          instructions?: string | null
+          is_cardio?: boolean
+          met?: number | null
+          name?: string
+          primary_muscle?: string
+          secondary_muscles?: string[]
+        }
+        Relationships: []
+      }
       food_aliases: {
         Row: {
           alias: string
@@ -786,6 +826,198 @@ export type Database = {
           note?: string | null
           user_id?: string
           weight_kg?: number
+        }
+        Relationships: []
+      }
+      workout_sessions: {
+        Row: {
+          created_at: string
+          ended_at: string | null
+          est_kcal_burned: number | null
+          id: string
+          log_date: string
+          name: string
+          notes: string | null
+          started_at: string
+          template_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ended_at?: string | null
+          est_kcal_burned?: number | null
+          id?: string
+          log_date: string
+          name: string
+          notes?: string | null
+          started_at?: string
+          template_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ended_at?: string | null
+          est_kcal_burned?: number | null
+          id?: string
+          log_date?: string
+          name?: string
+          notes?: string | null
+          started_at?: string
+          template_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_sessions_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "workout_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_sets: {
+        Row: {
+          created_at: string
+          distance_m: number | null
+          duration_sec: number | null
+          est_1rm: number | null
+          exercise_id: string
+          exercise_position: number
+          id: string
+          is_pr: boolean
+          is_warmup: boolean
+          reps: number | null
+          rpe: number | null
+          session_id: string
+          set_index: number
+          user_id: string
+          weight_kg: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          distance_m?: number | null
+          duration_sec?: number | null
+          est_1rm?: number | null
+          exercise_id: string
+          exercise_position: number
+          id?: string
+          is_pr?: boolean
+          is_warmup?: boolean
+          reps?: number | null
+          rpe?: number | null
+          session_id: string
+          set_index: number
+          user_id: string
+          weight_kg?: number | null
+        }
+        Update: {
+          created_at?: string
+          distance_m?: number | null
+          duration_sec?: number | null
+          est_1rm?: number | null
+          exercise_id?: string
+          exercise_position?: number
+          id?: string
+          is_pr?: boolean
+          is_warmup?: boolean
+          reps?: number | null
+          rpe?: number | null
+          session_id?: string
+          set_index?: number
+          user_id?: string
+          weight_kg?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_sets_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workout_sets_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "workout_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_template_exercises: {
+        Row: {
+          exercise_id: string
+          id: string
+          position: number
+          rest_seconds: number
+          target_reps_max: number
+          target_reps_min: number
+          target_sets: number
+          template_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          exercise_id: string
+          id?: string
+          position: number
+          rest_seconds?: number
+          target_reps_max?: number
+          target_reps_min?: number
+          target_sets?: number
+          template_id: string
+        }
+        Update: {
+          exercise_id?: string
+          id?: string
+          position?: number
+          rest_seconds?: number
+          target_reps_max?: number
+          target_reps_min?: number
+          target_sets?: number
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_template_exercises_exercise_id_fkey"
+            columns: ["exercise_id"]
+            isOneToOne: false
+            referencedRelation: "exercises"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workout_template_exercises_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "workout_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workout_templates: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          user_id?: string
         }
         Relationships: []
       }
