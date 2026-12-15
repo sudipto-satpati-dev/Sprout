@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  BookOpen,
   Calendar,
   ChefHat,
   ChevronDown,
@@ -530,6 +531,19 @@ export function FoodDiaryView({
             <Copy className="h-4 w-4" />
           )}
           Copy yesterday
+        </Button>
+
+        <Button
+          asChild
+          variant="outline"
+          size="sm"
+          className="shrink-0 px-3"
+          title="Browse food database"
+        >
+          <Link href="/food/database" aria-label="Open food database">
+            <BookOpen className="h-4 w-4" />
+            DB
+          </Link>
         </Button>
       </div>
 

@@ -3,6 +3,7 @@
 import {
   BarChart3,
   Bell,
+  BookOpen,
   ChevronRight,
   Download,
   Flame,
@@ -152,6 +153,30 @@ export function MeProfileHub({ profile }: MeProfileHubProps) {
           </div>
         </Card>
       </section>
+
+      {/* Food Database Section */}
+      <Card className="overflow-hidden p-0">
+        <Link
+          href="/food/database"
+          className="flex min-h-[56px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3 min-w-0">
+            <BookOpen className="h-5 w-5 shrink-0 text-brand-text" strokeWidth={1.75} />
+            <span className="min-w-0">
+              <span className="block text-base font-medium text-foreground">
+                Food database
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                Search staples, favorites &amp; custom foods
+              </span>
+            </span>
+          </span>
+          <ChevronRight
+            className="h-5 w-5 shrink-0 text-muted-foreground"
+            strokeWidth={1.75}
+          />
+        </Link>
+      </Card>
 
       {/* Menu List Group 1 */}
       <Card className="divide-y divide-border/60 overflow-hidden p-0">

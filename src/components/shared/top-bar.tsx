@@ -15,6 +15,7 @@ const ROUTE_TITLES: [string, { title: string; subtitle?: string }][] = [
   ['/today', { title: 'Today', subtitle: 'Small steps count' }],
   ['/water', { title: 'Water' }],
   ['/food/add', { title: 'Add food' }],
+  ['/food/database', { title: 'Food database' }],
   ['/food/custom', { title: 'Custom food' }],
   ['/food/', { title: 'Food details' }],
   ['/food', { title: 'Food' }],

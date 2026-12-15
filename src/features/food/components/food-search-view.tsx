@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Plus, Search, Sparkles, X } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Plus, Search, Sparkles, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { EmptyState } from '@/components/shared/empty-state';
@@ -157,18 +157,27 @@ export function FoodSearchView({
     <div className="space-y-4">
       {/* Header & Create Custom CTA */}
       <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground">
-            Food database
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Verified staples, regional dishes & custom foods
-          </p>
+        <div className="flex items-center gap-2 min-w-0">
+          <Link
+            href="/food"
+            aria-label="Back to Food diary"
+            className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-muted"
+          >
+            <ArrowLeft className="h-5 w-5" strokeWidth={1.75} />
+          </Link>
+          <div className="min-w-0">
+            <h2 className="text-xl font-bold tracking-tight text-foreground">
+              Food database
+            </h2>
+            <p className="text-xs text-muted-foreground truncate">
+              Verified staples, regional dishes & custom foods
+            </p>
+          </div>
         </div>
         <Button asChild variant="secondary" size="sm" className="shrink-0">
           <Link href="/food/custom">
             <Plus className="h-4 w-4" strokeWidth={2} />
-            Custom food
+            Custom
           </Link>
         </Button>
       </div>
@@ -237,7 +246,7 @@ export function FoodSearchView({
 
           {query.trim().length < 2 ? (
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <div className="flex items-center gap-1.5 overflow-x-auto touch-pan-x pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {QUICK_CHIPS.map((chip) => (
                   <button
                     key={chip}
@@ -412,10 +421,15 @@ export function FoodSearchView({
         )
       ) : null}
 
-      {/* Friendly Phase 3/4 preview note */}
+      {/* Quick meal log link */}
       <div className="flex items-center justify-center gap-1.5 pt-1 text-xs text-muted-foreground">
-        <Sparkles className="h-3.5 w-3.5 text-macro-carbs" strokeWidth={2} />
-        <span>Natural-language meal logging arrives in Phases 3–4</span>
+        <Sparkles className="h-3.5 w-3.5 text-brand-text" strokeWidth={2} />
+        <Link
+          href="/food/add"
+          className="font-medium text-brand-text hover:underline underline-offset-2"
+        >
+          Log a meal with natural language →
+        </Link>
       </div>
     </div>
   );

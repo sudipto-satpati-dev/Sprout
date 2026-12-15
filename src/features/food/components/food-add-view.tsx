@@ -349,7 +349,7 @@ export function FoodAddView({
       <div
         role="radiogroup"
         aria-label="Target meal"
-        className="flex items-center gap-2 overflow-x-auto pb-0.5"
+        className="flex items-center gap-2 overflow-x-auto touch-pan-x pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {MEALS.map((m) => {
           const active = selectedMeal === m.id;
@@ -515,7 +515,7 @@ export function FoodAddView({
           </div>
 
           {query.trim().length < 2 ? (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            <div className="flex items-center gap-1.5 overflow-x-auto touch-pan-x pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {QUICK_CHIPS.map((chip) => (
                 <button
                   key={chip}

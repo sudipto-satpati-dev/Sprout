@@ -14,7 +14,6 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -243,13 +242,20 @@ export function FoodDetailView({
     <div className="space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between gap-2">
-        <Link
-          href="/food"
-          aria-label="Back to Food search"
+        <button
+          type="button"
+          onClick={() => {
+            if (typeof window !== 'undefined' && window.history.length > 1) {
+              router.back();
+            } else {
+              router.push('/food/database');
+            }
+          }}
+          aria-label="Go back"
           className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-muted"
         >
           <ArrowLeft className="h-5 w-5" strokeWidth={1.75} />
-        </Link>
+        </button>
 
         <Button
           type="button"
