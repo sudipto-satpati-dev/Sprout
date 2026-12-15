@@ -50,3 +50,17 @@ export function flOzToMl(flOz: number, decimals = 0): number {
   }
   return roundTo(flOz * ML_PER_FL_OZ, decimals);
 }
+
+export function cmToIn(cm: number, decimals = 1): number {
+  if (!Number.isFinite(cm) || cm < 0) {
+    throw new RangeError('Length in cm must be a non-negative finite number');
+  }
+  return roundTo(cm / CM_PER_INCH, decimals);
+}
+
+export function inToCm(inches: number, decimals = 1): number {
+  if (!Number.isFinite(inches) || inches < 0) {
+    throw new RangeError('Length in inches must be a non-negative finite number');
+  }
+  return roundTo(inches * CM_PER_INCH, decimals);
+}
