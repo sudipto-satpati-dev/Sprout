@@ -124,10 +124,14 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Hide native Edge/Chromium password reveal button so custom toggle handles clicks cleanly */
+  /* Hide native Edge/Chromium password reveal & search cancel buttons so custom controls handle clicks cleanly */
   input::-ms-reveal,
-  input::-ms-clear {
+  input::-ms-clear,
+  input[type='search']::-webkit-search-cancel-button,
+  input[type='search']::-webkit-search-decoration {
     display: none;
+    -webkit-appearance: none;
+    appearance: none;
   }
 }
 

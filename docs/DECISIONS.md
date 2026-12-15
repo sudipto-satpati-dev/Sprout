@@ -63,3 +63,18 @@
 
 7. **Deferred Phase 3 `weight_logs` Initial Entry:**
    - Onboarding saves `start_weight_kg` to `profiles` and leaves an explicit `TODO(Phase 3)` to write the initial `weight_logs` row once `0004_logs.sql` is added in Phase 3.
+
+## 2026-12-16 — Phase 2 Food Database & Search Decisions
+
+1. **Migration Numbering (`0004_foods.sql`, `0005_foods_source_ref_constraint.sql`):**
+   - Because Phase 1 already used `0003_profiles_rls.sql`, the food database schema, RLS policies, `generic_units` seed, and `search_foods` RPC were placed in `0004_foods.sql`, with `0005_foods_source_ref_constraint.sql` replacing the partial `source_ref` unique index with a standard `UNIQUE (source, source_ref)` constraint so PostgREST upserts work idempotently while keeping `source_ref IS NULL` distinct for custom user foods.
+
+2. **`immutable_unaccent` Wrapper & `search_foods` Ranking:**
+   - PostgreSQL `unaccent(text)` is marked `STABLE`, which cannot be used directly in `GENERATED ALWAYS AS (...) STORED` columns (`name_norm`, `alias_norm`, `search`). Added `public.immutable_unaccent(text)` calling `public.unaccent('public.unaccent'::regdictionary, input)` so GIN trigram and FTS indexes stay valid and fast.
+   - `search_foods(q, lim)` combines indexed `foods` and `food_aliases` CTEs using exact match, prefix/substring `ILIKE` (with wildcards escaped), `pg_trgm` `%` / `word_similarity`, and `tsvector` matching, returning rich food summary columns to avoid extra round-trips.
+
+3. **Unverified Custom Food Privacy:**
+   - Unverified user-created foods (`source = 'user'` and `verified = false`) are readable, editable, and deletable only by `created_by = auth.uid()` (and admins). Toggling "Share with community database (after review)" on `/food/custom` creates a `food_reports` row (`reason = 'community_submission'`) for Phase 9 admin review rather than exposing unverified user entries to other users immediately.
+
+4. **Phase 2 Recents Storage:**
+   - Because `meal_logs` / `meal_log_items` arrive in Phase 3, the `Recent` tab in `/food` stores up to 20 recently inspected foods per user in `localStorage` (`sprout_recent_foods_v1_<userId>`). Phase 3 will merge/backfill this with logged meal history.

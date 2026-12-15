@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -34,6 +34,238 @@ export type Database = {
   };
   public: {
     Tables: {
+      food_aliases: {
+        Row: {
+          alias: string;
+          alias_norm: string | null;
+          food_id: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          alias: string;
+          alias_norm?: never;
+          food_id: string;
+          id?: string;
+        };
+        Update: {
+          alias?: string;
+          alias_norm?: never;
+          food_id?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'food_aliases_food_id_fkey';
+            columns: ['food_id'];
+            isOneToOne: false;
+            referencedRelation: 'foods';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      food_favorites: {
+        Row: {
+          created_at: string;
+          food_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          food_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          food_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'food_favorites_food_id_fkey';
+            columns: ['food_id'];
+            isOneToOne: false;
+            referencedRelation: 'foods';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      food_reports: {
+        Row: {
+          created_at: string;
+          food_id: string;
+          id: string;
+          reason: string | null;
+          status: string;
+          suggested: Json | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          food_id: string;
+          id?: string;
+          reason?: string | null;
+          status?: string;
+          suggested?: Json | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          food_id?: string;
+          id?: string;
+          reason?: string | null;
+          status?: string;
+          suggested?: Json | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'food_reports_food_id_fkey';
+            columns: ['food_id'];
+            isOneToOne: false;
+            referencedRelation: 'foods';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      food_units: {
+        Row: {
+          food_id: string;
+          grams: number;
+          id: string;
+          unit: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          food_id: string;
+          grams: number;
+          id?: string;
+          unit: string;
+        };
+        Update: {
+          food_id?: string;
+          grams?: number;
+          id?: string;
+          unit?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'food_units_food_id_fkey';
+            columns: ['food_id'];
+            isOneToOne: false;
+            referencedRelation: 'foods';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      foods: {
+        Row: {
+          brand: string | null;
+          carbs_100: number;
+          confidence: number | null;
+          created_at: string;
+          created_by: string | null;
+          cuisine: string | null;
+          default_serving_g: number;
+          default_serving_label: string;
+          fat_100: number;
+          fiber_100: number;
+          id: string;
+          is_liquid: boolean;
+          kcal_100: number;
+          merged_into: string | null;
+          name: string;
+          name_norm: string | null;
+          protein_100: number;
+          search: unknown;
+          sodium_mg_100: number | null;
+          source: Database['public']['Enums']['food_source_t'];
+          source_ref: string | null;
+          sugar_100: number | null;
+          verified: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          brand?: string | null;
+          carbs_100?: number;
+          confidence?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          cuisine?: string | null;
+          default_serving_g?: number;
+          default_serving_label?: string;
+          fat_100?: number;
+          fiber_100?: number;
+          id?: string;
+          is_liquid?: boolean;
+          kcal_100: number;
+          merged_into?: string | null;
+          name: string;
+          name_norm?: never;
+          protein_100?: number;
+          search?: never;
+          sodium_mg_100?: number | null;
+          source?: Database['public']['Enums']['food_source_t'];
+          source_ref?: string | null;
+          sugar_100?: number | null;
+          verified?: boolean;
+        };
+        Update: {
+          brand?: string | null;
+          carbs_100?: number;
+          confidence?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          cuisine?: string | null;
+          default_serving_g?: number;
+          default_serving_label?: string;
+          fat_100?: number;
+          fiber_100?: number;
+          id?: string;
+          is_liquid?: boolean;
+          kcal_100?: number;
+          merged_into?: string | null;
+          name?: string;
+          name_norm?: never;
+          protein_100?: number;
+          search?: never;
+          sodium_mg_100?: number | null;
+          source?: Database['public']['Enums']['food_source_t'];
+          source_ref?: string | null;
+          sugar_100?: number | null;
+          verified?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'foods_merged_into_fkey';
+            columns: ['merged_into'];
+            isOneToOne: false;
+            referencedRelation: 'foods';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      generic_units: {
+        Row: {
+          grams: number;
+          note: string | null;
+          unit: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          grams: number;
+          note?: string | null;
+          unit: string;
+        };
+        Update: {
+          grams?: number;
+          note?: string | null;
+          unit?: string;
+        };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           activity_level: Database['public']['Enums']['activity_t'] | null;
@@ -134,8 +366,8 @@ export type Database = {
         Row: {
           avatar_url: string | null;
           display_name: string | null;
-          id: string;
-          username: string;
+          id: string | null;
+          username: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -154,8 +386,30 @@ export type Database = {
       };
     };
     Functions: {
+      immutable_unaccent: { Args: { input: string }; Returns: string };
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_username_available: { Args: { p_username: string }; Returns: boolean };
       sanitize_username_base: { Args: { raw_text: string }; Returns: string };
+      search_foods: {
+        Args: { lim?: number; q: string };
+        Returns: {
+          brand: string;
+          carbs_100: number;
+          cuisine: string;
+          default_serving_g: number;
+          default_serving_label: string;
+          fat_100: number;
+          fiber_100: number;
+          id: string;
+          is_liquid: boolean;
+          kcal_100: number;
+          name: string;
+          protein_100: number;
+          score: number;
+          source: Database['public']['Enums']['food_source_t'];
+          verified: boolean;
+        }[];
+      };
       show_limit: { Args: Record<PropertyKey, never>; Returns: number };
       show_trgm: { Args: { '': string }; Returns: string[] };
       unaccent: { Args: { '': string }; Returns: string };
@@ -199,7 +453,9 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R;
@@ -224,7 +480,9 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I;
     }
@@ -246,7 +504,9 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U;
     }
@@ -268,7 +528,9 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
     ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
@@ -282,7 +544,9 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
     ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]

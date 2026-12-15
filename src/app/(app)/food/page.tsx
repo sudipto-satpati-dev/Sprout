@@ -1,18 +1,35 @@
 import type { Metadata } from 'next';
-import { EmptyState } from '@/components/shared/empty-state';
+import { redirect } from 'next/navigation';
+import { FoodSearchView } from '@/features/food/components/food-search-view';
+import { getStarterFoods, getUserFavoriteFoodIds } from '@/features/food/server-queries';
+import { toFoodSummary } from '@/features/food/summary';
+import { getCurrentProfile } from '@/features/profile/queries';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Food',
 };
 
-export default function FoodPage() {
+export default async function FoodPage() {
+  const profile = await getCurrentProfile();
+  if (!profile) {
+    redirect('/login');
+  }
+
+  const [starterRows, favoriteIds] = await Promise.all([
+    getStarterFoods(16),
+    getUserFavoriteFoodIds(),
+  ]);
+
+  const starterFoods = starterRows.map(toFoodSummary);
+
   return (
-    <EmptyState
-      title="No meals logged yet"
-      description="Fast natural-language food logging and database-backed macro tracking arrive in Phases 2–3."
-      imageSrc="/empty-states/no-meals-logged.png"
-      imageAlt="Empty plate waiting for your first meal"
-      phaseLabel="Phases 2–3"
+    <FoodSearchView
+      userId={profile.id}
+      hideCalories={Boolean(profile.hide_calories)}
+      starterFoods={starterFoods}
+      initialFavoriteIds={favoriteIds}
     />
   );
 }
