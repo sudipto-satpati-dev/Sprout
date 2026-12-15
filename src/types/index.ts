@@ -23,6 +23,17 @@ export type WeightLog = Tables<'weight_logs'>;
 export type WeightLogInsert = TablesInsert<'weight_logs'>;
 export type DailyNutrition = Tables<'daily_nutrition'>;
 
+export type BodyMeasurement = Tables<'body_measurements'>;
+export type BodyMeasurementInsert = TablesInsert<'body_measurements'>;
+export type ProgressPhoto = Tables<'progress_photos'>;
+export type ProgressPhotoInsert = TablesInsert<'progress_photos'>;
+export type DailyCheckin = Tables<'daily_checkins'>;
+export type DailyCheckinInsert = TablesInsert<'daily_checkins'>;
+export type Habit = Tables<'habits'>;
+export type HabitInsert = TablesInsert<'habits'>;
+export type HabitLog = Tables<'habit_logs'>;
+export type HabitLogInsert = TablesInsert<'habit_logs'>;
+
 export type SexEnum = Database['public']['Enums']['sex_t'];
 export type GoalEnum = Database['public']['Enums']['goal_t'];
 export type ActivityEnum = Database['public']['Enums']['activity_t'];
@@ -30,6 +41,7 @@ export type DietEnum = Database['public']['Enums']['diet_t'];
 export type FoodSourceEnum = Database['public']['Enums']['food_source_t'];
 export type ItemSourceEnum = Database['public']['Enums']['item_source_t'];
 export type MealEnum = Database['public']['Enums']['meal_t'];
+export type HabitStatusEnum = Database['public']['Enums']['habit_status_t'];
 export type UnitSystem = 'metric' | 'imperial';
 export type ThemePreference = 'light' | 'dark' | 'system';
 

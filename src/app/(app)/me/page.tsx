@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { getHabitsOverviewServer } from '@/features/habits/server-queries';
 import { MeProfileHub } from '@/features/profile/components/me-profile-hub';
 import { getCurrentProfile } from '@/features/profile/queries';
+import { computeOverallHabitStreak, getUserLocalDate } from '@/lib/nutrition';
+import type { HabitLog } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,5 +19,24 @@ export default async function MePage() {
     redirect('/login');
   }
 
-  return <MeProfileHub profile={profile} />;
+  const todayIso = getUserLocalDate(profile.timezone);
+  const habitsOverview = await getHabitsOverviewServer(profile.id, todayIso);
+  const logsByHabitId = new Map<string, HabitLog[]>();
+  for (const l of habitsOverview.logs) {
+    const list = logsByHabitId.get(l.habit_id) ?? [];
+    list.push(l);
+    logsByHabitId.set(l.habit_id, list);
+  }
+
+  const currentStreak = computeOverallHabitStreak(
+    habitsOverview.habits,
+    logsByHabitId,
+    {
+      todayIso,
+      timezone: profile.timezone,
+      protectedDates: new Set(habitsOverview.protectedDates),
+    },
+  );
+
+  return <MeProfileHub profile={profile} currentStreak={currentStreak} />;
 }

@@ -1,9 +1,19 @@
 'use client';
 
-import { CheckCircle2, Droplets, Dumbbell, Plus, Scale, Utensils, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  Droplets,
+  Dumbbell,
+  Moon,
+  Plus,
+  Scale,
+  Utensils,
+  X,
+} from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { CheckInSheet } from '@/features/checkins/components/checkin-sheet';
 import { WeightQuickLogSheet } from '@/features/today/components/weight-quick-log-sheet';
 import type { UnitSystem } from '@/types';
 
@@ -22,6 +32,7 @@ export function QuickAddFab({ userContext }: QuickAddFabProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [weightOpen, setWeightOpen] = useState(false);
+  const [checkinOpen, setCheckinOpen] = useState(false);
 
   const showFab =
     pathname.startsWith('/today') ||
@@ -108,13 +119,32 @@ export function QuickAddFab({ userContext }: QuickAddFabProps) {
                 </span>
               </div>
 
-              <div className="col-span-2 flex min-h-[52px] items-center justify-between rounded-[16px] border border-border/50 bg-muted/40 px-3.5 py-2 text-left opacity-65">
-                <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                  <CheckCircle2 className="h-4 w-4 text-emerald" strokeWidth={1.9} />
-                  Check habit
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  router.push('/habits');
+                }}
+                className="flex min-h-[68px] flex-col items-start justify-center gap-1.5 rounded-[16px] border border-border/70 bg-background px-3.5 py-2.5 text-left hover:bg-muted transition-colors active:scale-98"
+              >
+                <CheckCircle2 className="h-5 w-5 text-emerald" strokeWidth={1.9} />
+                <span className="text-sm font-semibold text-foreground">Check habit</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={!userContext}
+                onClick={() => {
+                  setOpen(false);
+                  setCheckinOpen(true);
+                }}
+                className="flex min-h-[68px] flex-col items-start justify-center gap-1.5 rounded-[16px] border border-border/70 bg-background px-3.5 py-2.5 text-left hover:bg-muted transition-colors active:scale-98 disabled:opacity-50"
+              >
+                <Moon className="h-5 w-5 text-brand-text" strokeWidth={1.9} />
+                <span className="text-sm font-semibold text-foreground">
+                  Sleep &amp; mood
                 </span>
-                <span className="text-[11px] text-muted-foreground">Phase 5</span>
-              </div>
+              </button>
             </div>
           </div>
         ) : null}
@@ -135,14 +165,22 @@ export function QuickAddFab({ userContext }: QuickAddFabProps) {
       </div>
 
       {userContext ? (
-        <WeightQuickLogSheet
-          open={weightOpen}
-          onOpenChange={setWeightOpen}
-          userId={userContext.userId}
-          todayIso={userContext.todayIso}
-          unitSystem={userContext.unitSystem}
-          initialWeightKg={userContext.startWeightKg}
-        />
+        <>
+          <WeightQuickLogSheet
+            open={weightOpen}
+            onOpenChange={setWeightOpen}
+            userId={userContext.userId}
+            todayIso={userContext.todayIso}
+            unitSystem={userContext.unitSystem}
+            initialWeightKg={userContext.startWeightKg}
+          />
+          <CheckInSheet
+            open={checkinOpen}
+            onOpenChange={setCheckinOpen}
+            userId={userContext.userId}
+            todayIso={userContext.todayIso}
+          />
+        </>
       ) : null}
     </>
   );

@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  CheckCircle2,
   ChevronRight,
   Download,
   Flame,
@@ -11,6 +12,7 @@ import {
   Loader2,
   LogOut,
   Pencil,
+  Scale,
   Shield,
   SlidersHorizontal,
   Target,
@@ -28,6 +30,7 @@ import type { Profile } from '@/types';
 
 interface MeProfileHubProps {
   profile: Profile;
+  currentStreak?: number;
 }
 
 function getInitials(displayName: string | null, username: string): string {
@@ -54,7 +57,7 @@ const COMING_SOON_ITEMS_GROUP_3 = [
   { label: 'Help and feedback', icon: HelpCircle, badge: 'Coming soon' },
 ];
 
-export function MeProfileHub({ profile }: MeProfileHubProps) {
+export function MeProfileHub({ profile, currentStreak = 0 }: MeProfileHubProps) {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
@@ -115,19 +118,23 @@ export function MeProfileHub({ profile }: MeProfileHubProps) {
         </Link>
       </Card>
 
-      {/* Stat Cards Row (placeholders until Phases 5-7) */}
+      {/* Stat Cards Row */}
       <section aria-label="Activity summary" className="grid grid-cols-3 gap-3">
-        <Card className="flex flex-col justify-between p-3.5">
-          <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-coral/15 text-coral">
-            <Flame className="h-4 w-4" strokeWidth={1.75} />
-          </div>
-          <div>
-            <p className="text-base font-semibold text-foreground">—</p>
-            <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
-              Current streak
-            </p>
-          </div>
-        </Card>
+        <Link href="/habits" className="block">
+          <Card className="flex h-full flex-col justify-between p-3.5 transition-colors hover:bg-muted/40">
+            <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-coral/15 text-coral">
+              <Flame className="h-4 w-4" strokeWidth={1.75} />
+            </div>
+            <div>
+              <p className="text-base font-semibold text-foreground">
+                {currentStreak} {currentStreak === 1 ? 'day' : 'days'}
+              </p>
+              <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+                Current streak
+              </p>
+            </div>
+          </Card>
+        </Link>
 
         <Card className="flex flex-col justify-between p-3.5">
           <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-brand-text">
@@ -154,8 +161,50 @@ export function MeProfileHub({ profile }: MeProfileHubProps) {
         </Card>
       </section>
 
-      {/* Food Database Section */}
-      <Card className="overflow-hidden p-0">
+      {/* Trackers & Food Database Section */}
+      <Card className="divide-y divide-border/60 overflow-hidden p-0">
+        <Link
+          href="/body"
+          className="flex min-h-[56px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3 min-w-0">
+            <Scale className="h-5 w-5 shrink-0 text-brand-text" strokeWidth={1.75} />
+            <span className="min-w-0">
+              <span className="block text-base font-medium text-foreground">
+                Weight &amp; body
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                EWMA trend, measurements &amp; private photos
+              </span>
+            </span>
+          </span>
+          <ChevronRight
+            className="h-5 w-5 shrink-0 text-muted-foreground"
+            strokeWidth={1.75}
+          />
+        </Link>
+
+        <Link
+          href="/habits"
+          className="flex min-h-[56px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3 min-w-0">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald" strokeWidth={1.75} />
+            <span className="min-w-0">
+              <span className="block text-base font-medium text-foreground">
+                Habits &amp; streaks
+              </span>
+              <span className="block text-xs text-muted-foreground">
+                Daily checklist, heatmaps &amp; rest-day protection
+              </span>
+            </span>
+          </span>
+          <ChevronRight
+            className="h-5 w-5 shrink-0 text-muted-foreground"
+            strokeWidth={1.75}
+          />
+        </Link>
+
         <Link
           href="/food/database"
           className="flex min-h-[56px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"

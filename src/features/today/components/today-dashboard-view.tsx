@@ -2,11 +2,16 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Check,
   ChevronRight,
   Droplets,
   EyeOff,
+  Flame,
+  Moon,
   Plus,
   Scale,
+  ShieldCheck,
+  Sparkles,
   TrendingDown,
   TrendingUp,
   Utensils,
@@ -16,6 +21,9 @@ import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { CheckInSheet } from '@/features/checkins/components/checkin-sheet';
+import { getCheckinsOverviewClient } from '@/features/checkins/queries';
+import type { CheckinsOverviewData } from '@/features/checkins/types';
 import {
   addWaterLogWithOffline,
   getDiaryDayClient,
@@ -28,17 +36,30 @@ import type {
   WaterDayData,
   WeightSummaryData,
 } from '@/features/food/log-types';
+import {
+  deleteHabitLogWithOffline,
+  getHabitsOverviewClient,
+  saveHabitsSnapshot,
+  upsertHabitLogWithOffline,
+} from '@/features/habits/queries';
+import type { HabitsOverviewData } from '@/features/habits/types';
 import { WeightQuickLogSheet } from '@/features/today/components/weight-quick-log-sheet';
 import {
+  computeCheckinCorrelations,
+  computeHabitStreak,
+  computeOverallHabitStreak,
+  computeWeeklyTrendDelta,
+  computeWeightEwmaTrend,
   formatHeaderDate,
   getGreetingForTimezone,
+  isHabitLogCompleted,
   kgToLb,
   mlToFlOz,
   round1,
 } from '@/lib/nutrition';
 import { cn } from '@/lib/utils/cn';
 import { generateUuid } from '@/lib/utils/uuid';
-import type { MealEnum, UnitSystem } from '@/types';
+import type { Habit, HabitLog, MealEnum, UnitSystem } from '@/types';
 
 const RING_RADIUS = 56;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -68,6 +89,8 @@ interface TodayDashboardViewProps {
   initialDiary: DiaryDayData;
   initialWater: WaterDayData;
   initialWeight: WeightSummaryData;
+  initialHabits: HabitsOverviewData;
+  initialCheckins: CheckinsOverviewData;
 }
 
 function formatWaterShort(ml: number, isImperial: boolean): string {
@@ -89,10 +112,13 @@ export function TodayDashboardView({
   initialDiary,
   initialWater,
   initialWeight,
+  initialHabits,
+  initialCheckins,
 }: TodayDashboardViewProps) {
   const queryClient = useQueryClient();
   const isImperial = unitSystem === 'imperial';
   const [weightSheetOpen, setWeightSheetOpen] = useState(false);
+  const [checkinSheetOpen, setCheckinSheetOpen] = useState(false);
 
   const diaryQuery = useQuery({
     queryKey: ['diary', userId, todayIso],
@@ -115,9 +141,25 @@ export function TodayDashboardView({
     staleTime: 30 * 1000,
   });
 
+  const habitsQuery = useQuery({
+    queryKey: ['habits', userId],
+    queryFn: () => getHabitsOverviewClient(userId, todayIso),
+    initialData: initialHabits,
+    staleTime: 30 * 1000,
+  });
+
+  const checkinsQuery = useQuery({
+    queryKey: ['checkins', userId],
+    queryFn: () => getCheckinsOverviewClient(userId, todayIso),
+    initialData: initialCheckins,
+    staleTime: 30 * 1000,
+  });
+
   const diary = diaryQuery.data ?? initialDiary;
   const water = waterQuery.data ?? initialWater;
   const weight = weightQuery.data ?? initialWeight;
+  const habitsData = habitsQuery.data ?? initialHabits;
+  const checkinsData = checkinsQuery.data ?? initialCheckins;
 
   const eatenKcal = Math.round(diary.totals.kcal);
   const targetKcal = Math.max(1, targets.kcal);
@@ -125,11 +167,121 @@ export function TodayDashboardView({
   const ringProgress = Math.min(1, Math.max(0, eatenKcal / targetKcal));
   const ringOffset = RING_CIRCUMFERENCE * (1 - ringProgress);
 
+  const ewmaPoints = useMemo(
+    () => computeWeightEwmaTrend(weight.history),
+    [weight.history],
+  );
   const latestWeightKg = weight.latest?.weight_kg ?? fallbackStartWeightKg;
-  const weightDeltaKg =
-    weight.latest && weight.previousWeek
-      ? round1(weight.latest.weight_kg - weight.previousWeek.weight_kg)
-      : null;
+  const weightDeltaKg = useMemo(
+    () => computeWeeklyTrendDelta(ewmaPoints, todayIso),
+    [ewmaPoints, todayIso],
+  );
+
+  const protectedSet = useMemo(
+    () => new Set(habitsData.protectedDates),
+    [habitsData.protectedDates],
+  );
+
+  const logsByHabitId = useMemo(() => {
+    const map = new Map<string, HabitLog[]>();
+    for (const l of habitsData.logs) {
+      const list = map.get(l.habit_id) ?? [];
+      list.push(l);
+      map.set(l.habit_id, list);
+    }
+    return map;
+  }, [habitsData.logs]);
+
+  const overallHabitStreak = useMemo(
+    () =>
+      computeOverallHabitStreak(habitsData.habits, logsByHabitId, {
+        todayIso,
+        timezone,
+        protectedDates: protectedSet,
+      }),
+    [habitsData.habits, logsByHabitId, todayIso, timezone, protectedSet],
+  );
+
+  const todayHabitsSummary = useMemo(() => {
+    const items = habitsData.habits.map((habit) => {
+      const logs = logsByHabitId.get(habit.id) ?? [];
+      const streak = computeHabitStreak(habit, logs, {
+        todayIso,
+        timezone,
+        protectedDates: protectedSet,
+      });
+      const todayLog = logs.find((l) => l.log_date === todayIso) ?? null;
+      return { habit, streak, todayLog };
+    });
+    const doneCount = items.filter((i) => i.streak.completedToday).length;
+    return { items, doneCount };
+  }, [habitsData.habits, logsByHabitId, todayIso, timezone, protectedSet]);
+
+  const correlations = useMemo(
+    () => computeCheckinCorrelations(checkinsData.history),
+    [checkinsData.history],
+  );
+
+  async function toggleTodayBooleanHabit(habit: Habit, existingLog: HabitLog | null) {
+    const queryKey = ['habits', userId];
+    const previous = queryClient.getQueryData<HabitsOverviewData>(queryKey) ?? habitsData;
+    const isDone = isHabitLogCompleted(habit, existingLog ?? undefined);
+
+    if (isDone) {
+      const optimistic: HabitsOverviewData = {
+        ...previous,
+        logs: previous.logs.filter(
+          (l) => !(l.habit_id === habit.id && l.log_date === todayIso),
+        ),
+      };
+      queryClient.setQueryData(queryKey, optimistic);
+      saveHabitsSnapshot(userId, optimistic);
+      try {
+        const { queued } = await deleteHabitLogWithOffline(userId, habit.id, todayIso);
+        if (!queued) void queryClient.invalidateQueries({ queryKey });
+      } catch {
+        queryClient.setQueryData(queryKey, previous);
+        saveHabitsSnapshot(userId, previous);
+      }
+      return;
+    }
+
+    const logId = existingLog?.id ?? generateUuid();
+    const newLog: HabitLog = {
+      id: logId,
+      habit_id: habit.id,
+      user_id: userId,
+      log_date: todayIso,
+      value: 1,
+      status: 'done',
+      created_at: new Date().toISOString(),
+    };
+    const optimistic: HabitsOverviewData = {
+      ...previous,
+      logs: [
+        newLog,
+        ...previous.logs.filter(
+          (l) => !(l.habit_id === habit.id && l.log_date === todayIso),
+        ),
+      ],
+    };
+    queryClient.setQueryData(queryKey, optimistic);
+    saveHabitsSnapshot(userId, optimistic);
+
+    try {
+      const { queued } = await upsertHabitLogWithOffline(userId, {
+        id: logId,
+        habitId: habit.id,
+        logDate: todayIso,
+        value: 1,
+        status: 'done',
+      });
+      if (!queued) void queryClient.invalidateQueries({ queryKey });
+    } catch {
+      queryClient.setQueryData(queryKey, previous);
+      saveHabitsSnapshot(userId, previous);
+    }
+  }
 
   const sparklinePath = useMemo(() => {
     const pts = weight.history.slice(-10);
@@ -214,13 +366,24 @@ export function TodayDashboardView({
           <p className="text-xs font-medium text-muted-foreground">{headerDate}</p>
         </div>
 
-        <Link
-          href="/food"
-          className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-primary-soft px-3 text-xs font-semibold text-brand-text hover:bg-emerald/20"
-        >
-          Diary
-          <ChevronRight className="h-3.5 w-3.5" />
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/habits"
+            aria-label={`Habit streak: ${overallHabitStreak} days`}
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-coral/15 px-3 text-xs font-bold text-rose-700 dark:text-coral hover:opacity-90"
+          >
+            <Flame className="h-3.5 w-3.5" />
+            {overallHabitStreak}
+          </Link>
+
+          <Link
+            href="/food"
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-full bg-primary-soft px-3 text-xs font-semibold text-brand-text hover:bg-emerald/20"
+          >
+            Diary
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
       {/* Daily Nutrition Card */}
@@ -377,13 +540,18 @@ export function TodayDashboardView({
 
         {/* Weight Card */}
         <Card className="flex flex-col justify-between p-4 space-y-2">
-          <button
-            type="button"
-            onClick={() => setWeightSheetOpen(true)}
-            className="flex flex-1 flex-col justify-between text-left"
-          >
-            <div className="flex w-full items-center justify-between">
-              <span className="text-sm font-semibold text-foreground">Weight</span>
+          <div className="flex w-full items-center justify-between">
+            <Link
+              href="/body"
+              className="text-sm font-semibold text-foreground hover:text-brand-text"
+            >
+              Weight
+            </Link>
+            <Link
+              href="/body"
+              aria-label="Open Weight & Body details"
+              className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-muted"
+            >
               {weightDeltaKg !== null && weightDeltaKg < 0 ? (
                 <TrendingDown className="h-4 w-4 text-emerald" />
               ) : weightDeltaKg !== null && weightDeltaKg > 0 ? (
@@ -391,9 +559,15 @@ export function TodayDashboardView({
               ) : (
                 <Scale className="h-4 w-4 text-brand-text" />
               )}
-            </div>
+            </Link>
+          </div>
 
-            <div className="mt-1">
+          <button
+            type="button"
+            onClick={() => setWeightSheetOpen(true)}
+            className="flex flex-1 flex-col justify-between text-left"
+          >
+            <div className="mt-0.5">
               <p className="text-lg font-bold tracking-tight text-foreground">
                 {latestWeightKg !== null
                   ? isImperial
@@ -443,8 +617,177 @@ export function TodayDashboardView({
               </div>
             )}
           </button>
+
+          <Link
+            href="/body"
+            className="inline-flex items-center justify-between pt-1 text-[11px] font-semibold text-muted-foreground hover:text-brand-text"
+          >
+            <span>Trend &amp; body</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
         </Card>
       </div>
+
+      {/* Today's Habits Checklist */}
+      <Card className="p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-base font-bold text-foreground">Today&apos;s habits</h3>
+          <Link
+            href="/habits"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline"
+          >
+            {todayHabitsSummary.items.length > 0
+              ? `${todayHabitsSummary.doneCount} of ${todayHabitsSummary.items.length} done`
+              : 'Add habits'}
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {todayHabitsSummary.items.length === 0 ? (
+          <div className="flex items-center justify-between gap-3 rounded-[14px] bg-muted/50 px-3.5 py-3">
+            <p className="text-xs text-muted-foreground">
+              Track daily habits with gentle rest-day protection.
+            </p>
+            <Button asChild variant="secondary" size="sm" className="h-9 shrink-0">
+              <Link href="/habits">Set up</Link>
+            </Button>
+          </div>
+        ) : (
+          <div className="divide-y divide-border/60">
+            {todayHabitsSummary.items.slice(0, 4).map(({ habit, streak, todayLog }) => {
+              const isDone = streak.completedToday;
+              const isProtected = streak.protectedToday;
+              const isNumeric = habit.kind === 'numeric' && habit.target_value;
+
+              return (
+                <div
+                  key={habit.id}
+                  className="flex items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {isNumeric ? (
+                      <Link
+                        href="/habits"
+                        aria-label={`Update ${habit.name}`}
+                        className={cn(
+                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                          isDone
+                            ? 'border-emerald bg-emerald text-[#043927]'
+                            : isProtected
+                              ? 'border-sky bg-sky-soft text-sky-700 dark:text-sky'
+                              : 'border-border bg-background text-muted-foreground',
+                        )}
+                      >
+                        {isDone ? (
+                          <Check className="h-4 w-4" strokeWidth={2.5} />
+                        ) : isProtected ? (
+                          <ShieldCheck className="h-4 w-4" />
+                        ) : (
+                          <Plus className="h-3.5 w-3.5" />
+                        )}
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void toggleTodayBooleanHabit(habit, todayLog)}
+                        aria-label={
+                          isDone ? `Uncheck ${habit.name}` : `Complete ${habit.name}`
+                        }
+                        aria-pressed={isDone}
+                        className={cn(
+                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-95',
+                          isDone
+                            ? 'border-emerald bg-emerald text-[#043927]'
+                            : isProtected
+                              ? 'border-sky bg-sky-soft text-sky-700 dark:text-sky'
+                              : 'border-border bg-background text-transparent hover:border-emerald',
+                        )}
+                      >
+                        {isDone ? (
+                          <Check className="h-4 w-4" strokeWidth={2.5} />
+                        ) : isProtected ? (
+                          <ShieldCheck className="h-4 w-4" />
+                        ) : null}
+                      </button>
+                    )}
+
+                    <Link
+                      href={`/habits/${habit.id}`}
+                      className="min-w-0 flex-1 hover:opacity-80"
+                    >
+                      <p className="truncate text-sm font-medium text-foreground">
+                        {habit.name}
+                      </p>
+                      {isNumeric ? (
+                        <p className="text-[11px] text-muted-foreground">
+                          {Number(todayLog?.value ?? 0).toLocaleString()} /{' '}
+                          {habit.target_value?.toLocaleString()} {habit.unit ?? ''}
+                        </p>
+                      ) : null}
+                    </Link>
+                  </div>
+
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-coral/15 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:text-coral">
+                    <Flame className="h-3 w-3" />
+                    {streak.currentStreak}
+                    {streak.unit === 'weeks' ? 'w' : ''}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+
+      {/* Daily Sleep & Mood Check-in Card */}
+      <Card className="p-4 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-brand-text">
+              <Moon className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-foreground">
+                Sleep &amp; mood check-in
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                {checkinsData.todayCheckin
+                  ? [
+                      checkinsData.todayCheckin.sleep_hours !== null
+                        ? `${checkinsData.todayCheckin.sleep_hours}h sleep`
+                        : null,
+                      checkinsData.todayCheckin.mood !== null
+                        ? `Mood ${checkinsData.todayCheckin.mood}/5`
+                        : null,
+                      checkinsData.todayCheckin.energy !== null
+                        ? `Energy ${checkinsData.todayCheckin.energy}/5`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || 'Checked in today'
+                  : 'How are you feeling today?'}
+              </p>
+            </div>
+          </div>
+
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setCheckinSheetOpen(true)}
+            className="h-9 shrink-0"
+          >
+            {checkinsData.todayCheckin ? 'Update' : 'Check in'}
+          </Button>
+        </div>
+
+        {correlations.ready && correlations.insights[0] ? (
+          <div className="flex items-start gap-2 rounded-[14px] bg-primary-soft/60 px-3 py-2 text-xs text-foreground">
+            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-text" />
+            <span>{correlations.insights[0].title}</span>
+          </div>
+        ) : null}
+      </Card>
 
       {/* Today's Meals Quick Card */}
       <Card className="p-4 space-y-3">
@@ -508,6 +851,14 @@ export function TodayDashboardView({
         todayIso={todayIso}
         unitSystem={unitSystem}
         initialWeightKg={latestWeightKg}
+      />
+
+      <CheckInSheet
+        open={checkinSheetOpen}
+        onOpenChange={setCheckinSheetOpen}
+        userId={userId}
+        todayIso={todayIso}
+        initialData={checkinsData}
       />
     </div>
   );

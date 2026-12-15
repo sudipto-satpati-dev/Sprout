@@ -1,785 +1,1002 @@
-﻿export type Json =
-  string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '17.1';
-  };
+    PostgrestVersion: "17.1"
+  }
   graphql_public: {
     Tables: {
-      [_ in never]: never;
-    };
+      [_ in never]: never
+    }
     Views: {
-      [_ in never]: never;
-    };
+      [_ in never]: never
+    }
     Functions: {
       graphql: {
         Args: {
-          extensions?: Json;
-          operationName?: string;
-          query?: string;
-          variables?: Json;
-        };
-        Returns: Json;
-      };
-    };
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
     Enums: {
-      [_ in never]: never;
-    };
+      [_ in never]: never
+    }
     CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       ai_cache: {
         Row: {
-          created_at: string;
-          feature: string;
-          key: string;
-          response: NonNullable<Json>;
-        };
-        ComputedFields: never;
+          created_at: string
+          feature: string
+          key: string
+          response: NonNullable<Json>
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          feature: string;
-          key: string;
-          response: NonNullable<Json>;
-        };
+          created_at?: string
+          feature: string
+          key: string
+          response: NonNullable<Json>
+        }
         Update: {
-          created_at?: string;
-          feature?: string;
-          key?: string;
-          response?: NonNullable<Json>;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          feature?: string
+          key?: string
+          response?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       ai_usage: {
         Row: {
-          created_at: string;
-          feature: string;
-          id: number;
-          latency_ms: number | null;
-          status: string;
-          user_id: string | null;
-        };
-        ComputedFields: never;
+          created_at: string
+          feature: string
+          id: number
+          latency_ms: number | null
+          status: string
+          user_id: string | null
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          feature: string;
-          id?: never;
-          latency_ms?: number | null;
-          status: string;
-          user_id?: string | null;
-        };
+          created_at?: string
+          feature: string
+          id?: never
+          latency_ms?: number | null
+          status: string
+          user_id?: string | null
+        }
         Update: {
-          created_at?: string;
-          feature?: string;
-          id?: never;
-          latency_ms?: number | null;
-          status?: string;
-          user_id?: string | null;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          feature?: string
+          id?: never
+          latency_ms?: number | null
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      body_measurements: {
+        Row: {
+          arm_cm: number | null
+          body_fat_pct: number | null
+          chest_cm: number | null
+          created_at: string
+          hips_cm: number | null
+          id: string
+          log_date: string
+          thigh_cm: number | null
+          user_id: string
+          waist_cm: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          arm_cm?: number | null
+          body_fat_pct?: number | null
+          chest_cm?: number | null
+          created_at?: string
+          hips_cm?: number | null
+          id?: string
+          log_date: string
+          thigh_cm?: number | null
+          user_id: string
+          waist_cm?: number | null
+        }
+        Update: {
+          arm_cm?: number | null
+          body_fat_pct?: number | null
+          chest_cm?: number | null
+          created_at?: string
+          hips_cm?: number | null
+          id?: string
+          log_date?: string
+          thigh_cm?: number | null
+          user_id?: string
+          waist_cm?: number | null
+        }
+        Relationships: []
+      }
+      daily_checkins: {
+        Row: {
+          bed_time: string | null
+          created_at: string
+          energy: number | null
+          id: string
+          is_rest_day: boolean
+          is_sick_day: boolean
+          log_date: string
+          mood: number | null
+          note: string | null
+          sleep_hours: number | null
+          steps: number | null
+          stress: number | null
+          user_id: string
+          wake_time: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bed_time?: string | null
+          created_at?: string
+          energy?: number | null
+          id?: string
+          is_rest_day?: boolean
+          is_sick_day?: boolean
+          log_date: string
+          mood?: number | null
+          note?: string | null
+          sleep_hours?: number | null
+          steps?: number | null
+          stress?: number | null
+          user_id: string
+          wake_time?: string | null
+        }
+        Update: {
+          bed_time?: string | null
+          created_at?: string
+          energy?: number | null
+          id?: string
+          is_rest_day?: boolean
+          is_sick_day?: boolean
+          log_date?: string
+          mood?: number | null
+          note?: string | null
+          sleep_hours?: number | null
+          steps?: number | null
+          stress?: number | null
+          user_id?: string
+          wake_time?: string | null
+        }
+        Relationships: []
+      }
       food_aliases: {
         Row: {
-          alias: string;
-          alias_norm: string | null;
-          food_id: string;
-          id: string;
-        };
-        ComputedFields: never;
+          alias: string
+          alias_norm: string | null
+          food_id: string
+          id: string
+        }
+        ComputedFields: never
         Insert: {
-          alias: string;
-          alias_norm?: never;
-          food_id: string;
-          id?: string;
-        };
+          alias: string
+          alias_norm?: never
+          food_id: string
+          id?: string
+        }
         Update: {
-          alias?: string;
-          alias_norm?: never;
-          food_id?: string;
-          id?: string;
-        };
+          alias?: string
+          alias_norm?: never
+          food_id?: string
+          id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'food_aliases_food_id_fkey';
-            columns: ['food_id'];
-            isOneToOne: false;
-            referencedRelation: 'foods';
-            referencedColumns: ['id'];
+            foreignKeyName: "food_aliases_food_id_fkey"
+            columns: ["food_id"]
+            isOneToOne: false
+            referencedRelation: "foods"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       food_favorites: {
         Row: {
-          created_at: string;
-          food_id: string;
-          user_id: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          food_id: string
+          user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          food_id: string;
-          user_id: string;
-        };
+          created_at?: string
+          food_id: string
+          user_id: string
+        }
         Update: {
-          created_at?: string;
-          food_id?: string;
-          user_id?: string;
-        };
+          created_at?: string
+          food_id?: string
+          user_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'food_favorites_food_id_fkey';
-            columns: ['food_id'];
-            isOneToOne: false;
-            referencedRelation: 'foods';
-            referencedColumns: ['id'];
+            foreignKeyName: "food_favorites_food_id_fkey"
+            columns: ["food_id"]
+            isOneToOne: false
+            referencedRelation: "foods"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       food_reports: {
         Row: {
-          created_at: string;
-          food_id: string;
-          id: string;
-          reason: string | null;
-          status: string;
-          suggested: Json | null;
-          user_id: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          food_id: string
+          id: string
+          reason: string | null
+          status: string
+          suggested: Json | null
+          user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          food_id: string;
-          id?: string;
-          reason?: string | null;
-          status?: string;
-          suggested?: Json | null;
-          user_id: string;
-        };
+          created_at?: string
+          food_id: string
+          id?: string
+          reason?: string | null
+          status?: string
+          suggested?: Json | null
+          user_id: string
+        }
         Update: {
-          created_at?: string;
-          food_id?: string;
-          id?: string;
-          reason?: string | null;
-          status?: string;
-          suggested?: Json | null;
-          user_id?: string;
-        };
+          created_at?: string
+          food_id?: string
+          id?: string
+          reason?: string | null
+          status?: string
+          suggested?: Json | null
+          user_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'food_reports_food_id_fkey';
-            columns: ['food_id'];
-            isOneToOne: false;
-            referencedRelation: 'foods';
-            referencedColumns: ['id'];
+            foreignKeyName: "food_reports_food_id_fkey"
+            columns: ["food_id"]
+            isOneToOne: false
+            referencedRelation: "foods"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       food_units: {
         Row: {
-          food_id: string;
-          grams: number;
-          id: string;
-          unit: string;
-        };
-        ComputedFields: never;
+          food_id: string
+          grams: number
+          id: string
+          unit: string
+        }
+        ComputedFields: never
         Insert: {
-          food_id: string;
-          grams: number;
-          id?: string;
-          unit: string;
-        };
+          food_id: string
+          grams: number
+          id?: string
+          unit: string
+        }
         Update: {
-          food_id?: string;
-          grams?: number;
-          id?: string;
-          unit?: string;
-        };
+          food_id?: string
+          grams?: number
+          id?: string
+          unit?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'food_units_food_id_fkey';
-            columns: ['food_id'];
-            isOneToOne: false;
-            referencedRelation: 'foods';
-            referencedColumns: ['id'];
+            foreignKeyName: "food_units_food_id_fkey"
+            columns: ["food_id"]
+            isOneToOne: false
+            referencedRelation: "foods"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       foods: {
         Row: {
-          brand: string | null;
-          carbs_100: number;
-          confidence: number | null;
-          created_at: string;
-          created_by: string | null;
-          cuisine: string | null;
-          default_serving_g: number;
-          default_serving_label: string;
-          fat_100: number;
-          fiber_100: number;
-          id: string;
-          is_liquid: boolean;
-          kcal_100: number;
-          merged_into: string | null;
-          name: string;
-          name_norm: string | null;
-          protein_100: number;
-          search: unknown;
-          sodium_mg_100: number | null;
-          source: Database['public']['Enums']['food_source_t'];
-          source_ref: string | null;
-          sugar_100: number | null;
-          verified: boolean;
-        };
-        ComputedFields: never;
+          brand: string | null
+          carbs_100: number
+          confidence: number | null
+          created_at: string
+          created_by: string | null
+          cuisine: string | null
+          default_serving_g: number
+          default_serving_label: string
+          fat_100: number
+          fiber_100: number
+          id: string
+          is_liquid: boolean
+          kcal_100: number
+          merged_into: string | null
+          name: string
+          name_norm: string | null
+          protein_100: number
+          search: unknown
+          sodium_mg_100: number | null
+          source: Database["public"]["Enums"]["food_source_t"]
+          source_ref: string | null
+          sugar_100: number | null
+          verified: boolean
+        }
+        ComputedFields: never
         Insert: {
-          brand?: string | null;
-          carbs_100?: number;
-          confidence?: number | null;
-          created_at?: string;
-          created_by?: string | null;
-          cuisine?: string | null;
-          default_serving_g?: number;
-          default_serving_label?: string;
-          fat_100?: number;
-          fiber_100?: number;
-          id?: string;
-          is_liquid?: boolean;
-          kcal_100: number;
-          merged_into?: string | null;
-          name: string;
-          name_norm?: never;
-          protein_100?: number;
-          search?: never;
-          sodium_mg_100?: number | null;
-          source?: Database['public']['Enums']['food_source_t'];
-          source_ref?: string | null;
-          sugar_100?: number | null;
-          verified?: boolean;
-        };
+          brand?: string | null
+          carbs_100?: number
+          confidence?: number | null
+          created_at?: string
+          created_by?: string | null
+          cuisine?: string | null
+          default_serving_g?: number
+          default_serving_label?: string
+          fat_100?: number
+          fiber_100?: number
+          id?: string
+          is_liquid?: boolean
+          kcal_100: number
+          merged_into?: string | null
+          name: string
+          name_norm?: never
+          protein_100?: number
+          search?: never
+          sodium_mg_100?: number | null
+          source?: Database["public"]["Enums"]["food_source_t"]
+          source_ref?: string | null
+          sugar_100?: number | null
+          verified?: boolean
+        }
         Update: {
-          brand?: string | null;
-          carbs_100?: number;
-          confidence?: number | null;
-          created_at?: string;
-          created_by?: string | null;
-          cuisine?: string | null;
-          default_serving_g?: number;
-          default_serving_label?: string;
-          fat_100?: number;
-          fiber_100?: number;
-          id?: string;
-          is_liquid?: boolean;
-          kcal_100?: number;
-          merged_into?: string | null;
-          name?: string;
-          name_norm?: never;
-          protein_100?: number;
-          search?: never;
-          sodium_mg_100?: number | null;
-          source?: Database['public']['Enums']['food_source_t'];
-          source_ref?: string | null;
-          sugar_100?: number | null;
-          verified?: boolean;
-        };
+          brand?: string | null
+          carbs_100?: number
+          confidence?: number | null
+          created_at?: string
+          created_by?: string | null
+          cuisine?: string | null
+          default_serving_g?: number
+          default_serving_label?: string
+          fat_100?: number
+          fiber_100?: number
+          id?: string
+          is_liquid?: boolean
+          kcal_100?: number
+          merged_into?: string | null
+          name?: string
+          name_norm?: never
+          protein_100?: number
+          search?: never
+          sodium_mg_100?: number | null
+          source?: Database["public"]["Enums"]["food_source_t"]
+          source_ref?: string | null
+          sugar_100?: number | null
+          verified?: boolean
+        }
         Relationships: [
           {
-            foreignKeyName: 'foods_merged_into_fkey';
-            columns: ['merged_into'];
-            isOneToOne: false;
-            referencedRelation: 'foods';
-            referencedColumns: ['id'];
+            foreignKeyName: "foods_merged_into_fkey"
+            columns: ["merged_into"]
+            isOneToOne: false
+            referencedRelation: "foods"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       generic_units: {
         Row: {
-          grams: number;
-          note: string | null;
-          unit: string;
-        };
-        ComputedFields: never;
+          grams: number
+          note: string | null
+          unit: string
+        }
+        ComputedFields: never
         Insert: {
-          grams: number;
-          note?: string | null;
-          unit: string;
-        };
+          grams: number
+          note?: string | null
+          unit: string
+        }
         Update: {
-          grams?: number;
-          note?: string | null;
-          unit?: string;
-        };
-        Relationships: [];
-      };
-      meal_log_items: {
+          grams?: number
+          note?: string | null
+          unit?: string
+        }
+        Relationships: []
+      }
+      habit_logs: {
         Row: {
-          carbs_g: number;
-          created_at: string;
-          fat_g: number;
-          fiber_g: number;
-          food_id: string | null;
-          grams: number;
-          id: string;
-          kcal: number;
-          match_confidence: number | null;
-          meal_log_id: string;
-          name: string;
-          protein_g: number;
-          quantity: number;
-          source: Database['public']['Enums']['item_source_t'];
-          unit: string;
-          user_id: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          habit_id: string
+          id: string
+          log_date: string
+          status: Database["public"]["Enums"]["habit_status_t"]
+          user_id: string
+          value: number
+        }
+        ComputedFields: never
         Insert: {
-          carbs_g?: number;
-          created_at?: string;
-          fat_g?: number;
-          fiber_g?: number;
-          food_id?: string | null;
-          grams: number;
-          id?: string;
-          kcal: number;
-          match_confidence?: number | null;
-          meal_log_id: string;
-          name: string;
-          protein_g?: number;
-          quantity: number;
-          source?: Database['public']['Enums']['item_source_t'];
-          unit?: string;
-          user_id: string;
-        };
+          created_at?: string
+          habit_id: string
+          id?: string
+          log_date: string
+          status?: Database["public"]["Enums"]["habit_status_t"]
+          user_id: string
+          value?: number
+        }
         Update: {
-          carbs_g?: number;
-          created_at?: string;
-          fat_g?: number;
-          fiber_g?: number;
-          food_id?: string | null;
-          grams?: number;
-          id?: string;
-          kcal?: number;
-          match_confidence?: number | null;
-          meal_log_id?: string;
-          name?: string;
-          protein_g?: number;
-          quantity?: number;
-          source?: Database['public']['Enums']['item_source_t'];
-          unit?: string;
-          user_id?: string;
-        };
+          created_at?: string
+          habit_id?: string
+          id?: string
+          log_date?: string
+          status?: Database["public"]["Enums"]["habit_status_t"]
+          user_id?: string
+          value?: number
+        }
         Relationships: [
           {
-            foreignKeyName: 'meal_log_items_food_id_fkey';
-            columns: ['food_id'];
-            isOneToOne: false;
-            referencedRelation: 'foods';
-            referencedColumns: ['id'];
+            foreignKeyName: "habit_logs_habit_id_fkey"
+            columns: ["habit_id"]
+            isOneToOne: false
+            referencedRelation: "habits"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      habits: {
+        Row: {
+          color: string
+          created_at: string
+          icon: string
+          id: string
+          is_active: boolean
+          kind: string
+          name: string
+          position: number
+          reminder_time: string | null
+          schedule: NonNullable<Json>
+          target_value: number | null
+          unit: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          created_at?: string
+          icon?: string
+          id?: string
+          is_active?: boolean
+          kind?: string
+          name: string
+          position?: number
+          reminder_time?: string | null
+          schedule?: NonNullable<Json>
+          target_value?: number | null
+          unit?: string | null
+          user_id: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          icon?: string
+          id?: string
+          is_active?: boolean
+          kind?: string
+          name?: string
+          position?: number
+          reminder_time?: string | null
+          schedule?: NonNullable<Json>
+          target_value?: number | null
+          unit?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      meal_log_items: {
+        Row: {
+          carbs_g: number
+          created_at: string
+          fat_g: number
+          fiber_g: number
+          food_id: string | null
+          grams: number
+          id: string
+          kcal: number
+          match_confidence: number | null
+          meal_log_id: string
+          name: string
+          protein_g: number
+          quantity: number
+          source: Database["public"]["Enums"]["item_source_t"]
+          unit: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          carbs_g?: number
+          created_at?: string
+          fat_g?: number
+          fiber_g?: number
+          food_id?: string | null
+          grams: number
+          id?: string
+          kcal: number
+          match_confidence?: number | null
+          meal_log_id: string
+          name: string
+          protein_g?: number
+          quantity: number
+          source?: Database["public"]["Enums"]["item_source_t"]
+          unit?: string
+          user_id: string
+        }
+        Update: {
+          carbs_g?: number
+          created_at?: string
+          fat_g?: number
+          fiber_g?: number
+          food_id?: string | null
+          grams?: number
+          id?: string
+          kcal?: number
+          match_confidence?: number | null
+          meal_log_id?: string
+          name?: string
+          protein_g?: number
+          quantity?: number
+          source?: Database["public"]["Enums"]["item_source_t"]
+          unit?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_log_items_food_id_fkey"
+            columns: ["food_id"]
+            isOneToOne: false
+            referencedRelation: "foods"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'meal_log_items_meal_log_id_fkey';
-            columns: ['meal_log_id'];
-            isOneToOne: false;
-            referencedRelation: 'meal_logs';
-            referencedColumns: ['id'];
+            foreignKeyName: "meal_log_items_meal_log_id_fkey"
+            columns: ["meal_log_id"]
+            isOneToOne: false
+            referencedRelation: "meal_logs"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       meal_logs: {
         Row: {
-          created_at: string;
-          eaten_at: string;
-          id: string;
-          is_home_cooked: boolean;
-          log_date: string;
-          meal: Database['public']['Enums']['meal_t'];
-          note: string | null;
-          photo_path: string | null;
-          recipe_id: string | null;
-          user_id: string;
-        };
-        ComputedFields: never;
+          created_at: string
+          eaten_at: string
+          id: string
+          is_home_cooked: boolean
+          log_date: string
+          meal: Database["public"]["Enums"]["meal_t"]
+          note: string | null
+          photo_path: string | null
+          recipe_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          eaten_at?: string;
-          id?: string;
-          is_home_cooked?: boolean;
-          log_date: string;
-          meal: Database['public']['Enums']['meal_t'];
-          note?: string | null;
-          photo_path?: string | null;
-          recipe_id?: string | null;
-          user_id: string;
-        };
+          created_at?: string
+          eaten_at?: string
+          id?: string
+          is_home_cooked?: boolean
+          log_date: string
+          meal: Database["public"]["Enums"]["meal_t"]
+          note?: string | null
+          photo_path?: string | null
+          recipe_id?: string | null
+          user_id: string
+        }
         Update: {
-          created_at?: string;
-          eaten_at?: string;
-          id?: string;
-          is_home_cooked?: boolean;
-          log_date?: string;
-          meal?: Database['public']['Enums']['meal_t'];
-          note?: string | null;
-          photo_path?: string | null;
-          recipe_id?: string | null;
-          user_id?: string;
-        };
-        Relationships: [];
-      };
+          created_at?: string
+          eaten_at?: string
+          id?: string
+          is_home_cooked?: boolean
+          log_date?: string
+          meal?: Database["public"]["Enums"]["meal_t"]
+          note?: string | null
+          photo_path?: string | null
+          recipe_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
-          activity_level: Database['public']['Enums']['activity_t'] | null;
-          allergies: string[] | null;
-          avatar_url: string | null;
-          birth_date: string | null;
-          calorie_target: number | null;
-          carb_target_g: number | null;
-          created_at: string | null;
-          cuisines: string[] | null;
-          diet: Database['public']['Enums']['diet_t'] | null;
-          display_name: string | null;
-          eating_out_avg_cost: number | null;
-          fat_target_g: number | null;
-          goal: Database['public']['Enums']['goal_t'] | null;
-          height_cm: number | null;
-          hide_calories: boolean | null;
-          id: string;
-          onboarded: boolean | null;
-          protein_target_g: number | null;
-          role: Database['public']['Enums']['app_role_t'];
-          sex: Database['public']['Enums']['sex_t'] | null;
-          start_weight_kg: number | null;
-          target_weight_kg: number | null;
-          theme: string | null;
-          timezone: string;
-          unit_system: string | null;
-          username: string;
-          water_target_ml: number | null;
-          weekly_pace_kg: number | null;
-        };
-        ComputedFields: never;
+          activity_level: Database["public"]["Enums"]["activity_t"] | null
+          allergies: string[] | null
+          avatar_url: string | null
+          birth_date: string | null
+          calorie_target: number | null
+          carb_target_g: number | null
+          created_at: string | null
+          cuisines: string[] | null
+          diet: Database["public"]["Enums"]["diet_t"] | null
+          display_name: string | null
+          eating_out_avg_cost: number | null
+          fat_target_g: number | null
+          goal: Database["public"]["Enums"]["goal_t"] | null
+          height_cm: number | null
+          hide_calories: boolean | null
+          id: string
+          onboarded: boolean | null
+          protein_target_g: number | null
+          role: Database["public"]["Enums"]["app_role_t"]
+          sex: Database["public"]["Enums"]["sex_t"] | null
+          start_weight_kg: number | null
+          target_weight_kg: number | null
+          theme: string | null
+          timezone: string
+          unit_system: string | null
+          username: string
+          water_target_ml: number | null
+          weekly_pace_kg: number | null
+        }
+        ComputedFields: never
         Insert: {
-          activity_level?: Database['public']['Enums']['activity_t'] | null;
-          allergies?: string[] | null;
-          avatar_url?: string | null;
-          birth_date?: string | null;
-          calorie_target?: number | null;
-          carb_target_g?: number | null;
-          created_at?: string | null;
-          cuisines?: string[] | null;
-          diet?: Database['public']['Enums']['diet_t'] | null;
-          display_name?: string | null;
-          eating_out_avg_cost?: number | null;
-          fat_target_g?: number | null;
-          goal?: Database['public']['Enums']['goal_t'] | null;
-          height_cm?: number | null;
-          hide_calories?: boolean | null;
-          id: string;
-          onboarded?: boolean | null;
-          protein_target_g?: number | null;
-          role?: Database['public']['Enums']['app_role_t'];
-          sex?: Database['public']['Enums']['sex_t'] | null;
-          start_weight_kg?: number | null;
-          target_weight_kg?: number | null;
-          theme?: string | null;
-          timezone?: string;
-          unit_system?: string | null;
-          username: string;
-          water_target_ml?: number | null;
-          weekly_pace_kg?: number | null;
-        };
+          activity_level?: Database["public"]["Enums"]["activity_t"] | null
+          allergies?: string[] | null
+          avatar_url?: string | null
+          birth_date?: string | null
+          calorie_target?: number | null
+          carb_target_g?: number | null
+          created_at?: string | null
+          cuisines?: string[] | null
+          diet?: Database["public"]["Enums"]["diet_t"] | null
+          display_name?: string | null
+          eating_out_avg_cost?: number | null
+          fat_target_g?: number | null
+          goal?: Database["public"]["Enums"]["goal_t"] | null
+          height_cm?: number | null
+          hide_calories?: boolean | null
+          id: string
+          onboarded?: boolean | null
+          protein_target_g?: number | null
+          role?: Database["public"]["Enums"]["app_role_t"]
+          sex?: Database["public"]["Enums"]["sex_t"] | null
+          start_weight_kg?: number | null
+          target_weight_kg?: number | null
+          theme?: string | null
+          timezone?: string
+          unit_system?: string | null
+          username: string
+          water_target_ml?: number | null
+          weekly_pace_kg?: number | null
+        }
         Update: {
-          activity_level?: Database['public']['Enums']['activity_t'] | null;
-          allergies?: string[] | null;
-          avatar_url?: string | null;
-          birth_date?: string | null;
-          calorie_target?: number | null;
-          carb_target_g?: number | null;
-          created_at?: string | null;
-          cuisines?: string[] | null;
-          diet?: Database['public']['Enums']['diet_t'] | null;
-          display_name?: string | null;
-          eating_out_avg_cost?: number | null;
-          fat_target_g?: number | null;
-          goal?: Database['public']['Enums']['goal_t'] | null;
-          height_cm?: number | null;
-          hide_calories?: boolean | null;
-          id?: string;
-          onboarded?: boolean | null;
-          protein_target_g?: number | null;
-          role?: Database['public']['Enums']['app_role_t'];
-          sex?: Database['public']['Enums']['sex_t'] | null;
-          start_weight_kg?: number | null;
-          target_weight_kg?: number | null;
-          theme?: string | null;
-          timezone?: string;
-          unit_system?: string | null;
-          username?: string;
-          water_target_ml?: number | null;
-          weekly_pace_kg?: number | null;
-        };
-        Relationships: [];
-      };
+          activity_level?: Database["public"]["Enums"]["activity_t"] | null
+          allergies?: string[] | null
+          avatar_url?: string | null
+          birth_date?: string | null
+          calorie_target?: number | null
+          carb_target_g?: number | null
+          created_at?: string | null
+          cuisines?: string[] | null
+          diet?: Database["public"]["Enums"]["diet_t"] | null
+          display_name?: string | null
+          eating_out_avg_cost?: number | null
+          fat_target_g?: number | null
+          goal?: Database["public"]["Enums"]["goal_t"] | null
+          height_cm?: number | null
+          hide_calories?: boolean | null
+          id?: string
+          onboarded?: boolean | null
+          protein_target_g?: number | null
+          role?: Database["public"]["Enums"]["app_role_t"]
+          sex?: Database["public"]["Enums"]["sex_t"] | null
+          start_weight_kg?: number | null
+          target_weight_kg?: number | null
+          theme?: string | null
+          timezone?: string
+          unit_system?: string | null
+          username?: string
+          water_target_ml?: number | null
+          weekly_pace_kg?: number | null
+        }
+        Relationships: []
+      }
+      progress_photos: {
+        Row: {
+          angle: string | null
+          created_at: string
+          id: string
+          log_date: string
+          storage_path: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          angle?: string | null
+          created_at?: string
+          id?: string
+          log_date: string
+          storage_path: string
+          user_id: string
+        }
+        Update: {
+          angle?: string | null
+          created_at?: string
+          id?: string
+          log_date?: string
+          storage_path?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       water_logs: {
         Row: {
-          amount_ml: number;
-          created_at: string;
-          id: string;
-          log_date: string;
-          user_id: string;
-        };
-        ComputedFields: never;
+          amount_ml: number
+          created_at: string
+          id: string
+          log_date: string
+          user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          amount_ml: number;
-          created_at?: string;
-          id?: string;
-          log_date: string;
-          user_id: string;
-        };
+          amount_ml: number
+          created_at?: string
+          id?: string
+          log_date: string
+          user_id: string
+        }
         Update: {
-          amount_ml?: number;
-          created_at?: string;
-          id?: string;
-          log_date?: string;
-          user_id?: string;
-        };
-        Relationships: [];
-      };
+          amount_ml?: number
+          created_at?: string
+          id?: string
+          log_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       weight_logs: {
         Row: {
-          created_at: string;
-          id: string;
-          log_date: string;
-          note: string | null;
-          user_id: string;
-          weight_kg: number;
-        };
-        ComputedFields: never;
+          created_at: string
+          id: string
+          log_date: string
+          note: string | null
+          user_id: string
+          weight_kg: number
+        }
+        ComputedFields: never
         Insert: {
-          created_at?: string;
-          id?: string;
-          log_date: string;
-          note?: string | null;
-          user_id: string;
-          weight_kg: number;
-        };
+          created_at?: string
+          id?: string
+          log_date: string
+          note?: string | null
+          user_id: string
+          weight_kg: number
+        }
         Update: {
-          created_at?: string;
-          id?: string;
-          log_date?: string;
-          note?: string | null;
-          user_id?: string;
-          weight_kg?: number;
-        };
-        Relationships: [];
-      };
-    };
+          created_at?: string
+          id?: string
+          log_date?: string
+          note?: string | null
+          user_id?: string
+          weight_kg?: number
+        }
+        Relationships: []
+      }
+    }
     Views: {
       daily_nutrition: {
         Row: {
-          carbs_g: number | null;
-          fat_g: number | null;
-          fiber_g: number | null;
-          kcal: number | null;
-          log_date: string | null;
-          protein_g: number | null;
-          user_id: string | null;
-        };
-        ComputedFields: never;
-        Relationships: [];
-      };
+          carbs_g: number | null
+          fat_g: number | null
+          fiber_g: number | null
+          kcal: number | null
+          log_date: string | null
+          protein_g: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       public_profiles: {
         Row: {
-          avatar_url: string | null;
-          display_name: string | null;
-          id: string | null;
-          username: string | null;
-        };
-        ComputedFields: never;
+          avatar_url: string | null
+          display_name: string | null
+          id: string | null
+          username: string | null
+        }
+        ComputedFields: never
         Insert: {
-          avatar_url?: string | null;
-          display_name?: string | null;
-          id?: string | null;
-          username?: string | null;
-        };
+          avatar_url?: string | null
+          display_name?: string | null
+          id?: string | null
+          username?: string | null
+        }
         Update: {
-          avatar_url?: string | null;
-          display_name?: string | null;
-          id?: string | null;
-          username?: string | null;
-        };
-        Relationships: [];
-      };
-    };
+          avatar_url?: string | null
+          display_name?: string | null
+          id?: string | null
+          username?: string | null
+        }
+        Relationships: []
+      }
+    }
     Functions: {
-      immutable_unaccent: { Args: { input: string }; Returns: string };
-      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
-      is_username_available: { Args: { p_username: string }; Returns: boolean };
-      sanitize_username_base: { Args: { raw_text: string }; Returns: string };
+      immutable_unaccent: { Args: { input: string }; Returns: string }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_username_available: { Args: { p_username: string }; Returns: boolean }
+      sanitize_username_base: { Args: { raw_text: string }; Returns: string }
       search_foods: {
-        Args: { lim?: number; q: string };
+        Args: { lim?: number; q: string }
         Returns: {
-          brand: string;
-          carbs_100: number;
-          cuisine: string;
-          default_serving_g: number;
-          default_serving_label: string;
-          fat_100: number;
-          fiber_100: number;
-          id: string;
-          is_liquid: boolean;
-          kcal_100: number;
-          name: string;
-          protein_100: number;
-          score: number;
-          source: Database['public']['Enums']['food_source_t'];
-          verified: boolean;
-        }[];
-      };
-      show_limit: { Args: Record<PropertyKey, never>; Returns: number };
-      show_trgm: { Args: { '': string }; Returns: string[] };
-      unaccent: { Args: { '': string }; Returns: string };
-    };
+          brand: string
+          carbs_100: number
+          cuisine: string
+          default_serving_g: number
+          default_serving_label: string
+          fat_100: number
+          fiber_100: number
+          id: string
+          is_liquid: boolean
+          kcal_100: number
+          name: string
+          protein_100: number
+          score: number
+          source: Database["public"]["Enums"]["food_source_t"]
+          verified: boolean
+        }[]
+      }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
+      unaccent: { Args: { "": string }; Returns: string }
+    }
     Enums: {
-      activity_t: 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
-      app_role_t: 'user' | 'admin';
+      activity_t: "sedentary" | "light" | "moderate" | "active" | "very_active"
+      app_role_t: "user" | "admin"
       diet_t:
-        | 'omnivore'
-        | 'vegetarian'
-        | 'eggetarian'
-        | 'vegan'
-        | 'pescatarian'
-        | 'keto'
-        | 'other';
-      food_source_t: 'seed' | 'user' | 'ai' | 'off' | 'usda';
-      goal_t: 'lose' | 'maintain' | 'gain';
-      group_role_t: 'owner' | 'admin' | 'member';
-      habit_status_t: 'done' | 'skipped_protected' | 'missed';
-      item_source_t: 'db' | 'ai' | 'manual';
-      meal_t: 'breakfast' | 'lunch' | 'dinner' | 'snack';
-      sex_t: 'male' | 'female' | 'other';
-    };
+        | "omnivore"
+        | "vegetarian"
+        | "eggetarian"
+        | "vegan"
+        | "pescatarian"
+        | "keto"
+        | "other"
+      food_source_t: "seed" | "user" | "ai" | "off" | "usda"
+      goal_t: "lose" | "maintain" | "gain"
+      group_role_t: "owner" | "admin" | "member"
+      habit_status_t: "done" | "skipped_protected" | "missed"
+      item_source_t: "db" | "ai" | "manual"
+      meal_t: "breakfast" | "lunch" | "dinner" | "snack"
+      sex_t: "male" | "female" | "other"
+    }
     CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
-};
+      [_ in never]: never
+    }
+  }
+}
 
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
-      Row: infer R;
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] &
-        DefaultSchema['Views'])
-    ? (DefaultSchema['Tables'] &
-        DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R;
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
       }
       ? R
       : never
-    : never;
+    : never
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
-      Insert: infer I;
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I;
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
       }
       ? I
       : never
-    : never;
+    : never
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
-      Update: infer U;
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U;
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
       }
       ? U
       : never
-    : never;
+    : never
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
-    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
-    : never;
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
-    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
-    : never;
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
 
 export const Constants = {
   graphql_public: {
@@ -787,24 +1004,24 @@ export const Constants = {
   },
   public: {
     Enums: {
-      activity_t: ['sedentary', 'light', 'moderate', 'active', 'very_active'],
-      app_role_t: ['user', 'admin'],
+      activity_t: ["sedentary", "light", "moderate", "active", "very_active"],
+      app_role_t: ["user", "admin"],
       diet_t: [
-        'omnivore',
-        'vegetarian',
-        'eggetarian',
-        'vegan',
-        'pescatarian',
-        'keto',
-        'other',
+        "omnivore",
+        "vegetarian",
+        "eggetarian",
+        "vegan",
+        "pescatarian",
+        "keto",
+        "other",
       ],
-      food_source_t: ['seed', 'user', 'ai', 'off', 'usda'],
-      goal_t: ['lose', 'maintain', 'gain'],
-      group_role_t: ['owner', 'admin', 'member'],
-      habit_status_t: ['done', 'skipped_protected', 'missed'],
-      item_source_t: ['db', 'ai', 'manual'],
-      meal_t: ['breakfast', 'lunch', 'dinner', 'snack'],
-      sex_t: ['male', 'female', 'other'],
+      food_source_t: ["seed", "user", "ai", "off", "usda"],
+      goal_t: ["lose", "maintain", "gain"],
+      group_role_t: ["owner", "admin", "member"],
+      habit_status_t: ["done", "skipped_protected", "missed"],
+      item_source_t: ["db", "ai", "manual"],
+      meal_t: ["breakfast", "lunch", "dinner", "snack"],
+      sex_t: ["male", "female", "other"],
     },
   },
-} as const;
+} as const

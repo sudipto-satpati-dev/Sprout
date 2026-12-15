@@ -132,6 +132,98 @@ export async function executeQueuedMutation(
       if (error) throw new Error(error.message);
       return;
     }
+
+    case 'upsert_body_measurement': {
+      const {
+        id,
+        logDate,
+        waistCm,
+        chestCm,
+        hipsCm,
+        armCm,
+        thighCm,
+        bodyFatPct,
+      } = mutation.payload;
+      const { error } = await supabase.from('body_measurements').upsert(
+        {
+          id,
+          user_id: mutation.userId,
+          log_date: logDate,
+          waist_cm: waistCm,
+          chest_cm: chestCm,
+          hips_cm: hipsCm,
+          arm_cm: armCm,
+          thigh_cm: thighCm,
+          body_fat_pct: bodyFatPct,
+        },
+        { onConflict: 'user_id,log_date' },
+      );
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'delete_body_measurement': {
+      const { error } = await supabase
+        .from('body_measurements')
+        .delete()
+        .eq('id', mutation.payload.id)
+        .eq('user_id', mutation.userId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'upsert_habit_log': {
+      const { id, habitId, logDate, value, status } = mutation.payload;
+      const { error } = await supabase.from('habit_logs').upsert(
+        {
+          id,
+          habit_id: habitId,
+          user_id: mutation.userId,
+          log_date: logDate,
+          value,
+          status,
+        },
+        { onConflict: 'habit_id,log_date' },
+      );
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'delete_habit_log': {
+      const { habitId, logDate } = mutation.payload;
+      const { error } = await supabase
+        .from('habit_logs')
+        .delete()
+        .eq('habit_id', habitId)
+        .eq('log_date', logDate)
+        .eq('user_id', mutation.userId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'upsert_daily_checkin': {
+      const p = mutation.payload;
+      const { error } = await supabase.from('daily_checkins').upsert(
+        {
+          id: p.id,
+          user_id: mutation.userId,
+          log_date: p.logDate,
+          sleep_hours: p.sleepHours,
+          bed_time: p.bedTime,
+          wake_time: p.wakeTime,
+          mood: p.mood,
+          energy: p.energy,
+          stress: p.stress,
+          steps: p.steps,
+          note: p.note,
+          is_rest_day: p.isRestDay,
+          is_sick_day: p.isSickDay,
+        },
+        { onConflict: 'user_id,log_date' },
+      );
+      if (error) throw new Error(error.message);
+      return;
+    }
   }
 }
 

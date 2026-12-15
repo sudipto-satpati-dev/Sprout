@@ -1,5 +1,5 @@
 import type { FoodSummary } from '@/features/food/summary';
-import type { ItemSourceEnum, MealEnum } from '@/types';
+import type { HabitStatusEnum, ItemSourceEnum, MealEnum } from '@/types';
 
 export interface OfflineMealItemPayload {
   id: string;
@@ -113,6 +113,84 @@ export type QueuedMutation =
         logDate: string;
         weightKg: number;
         note: string | null;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'upsert_body_measurement';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        id: string;
+        logDate: string;
+        waistCm: number | null;
+        chestCm: number | null;
+        hipsCm: number | null;
+        armCm: number | null;
+        thighCm: number | null;
+        bodyFatPct: number | null;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'delete_body_measurement';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        id: string;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'upsert_habit_log';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        id: string;
+        habitId: string;
+        logDate: string;
+        value: number;
+        status: HabitStatusEnum;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'delete_habit_log';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        habitId: string;
+        logDate: string;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'upsert_daily_checkin';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        id: string;
+        logDate: string;
+        sleepHours: number | null;
+        bedTime: string | null;
+        wakeTime: string | null;
+        mood: number | null;
+        energy: number | null;
+        stress: number | null;
+        steps: number | null;
+        note: string | null;
+        isRestDay: boolean;
+        isSickDay: boolean;
       };
     };
 

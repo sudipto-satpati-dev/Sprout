@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { getCheckinsOverviewServer } from '@/features/checkins/server-queries';
 import {
   getDiaryDayServer,
   getWaterDayServer,
   getWeightSummaryServer,
 } from '@/features/food/server-log-queries';
+import { getHabitsOverviewServer } from '@/features/habits/server-queries';
 import { getCurrentProfile } from '@/features/profile/queries';
 import { TodayDashboardView } from '@/features/today/components/today-dashboard-view';
 import { getUserLocalDate } from '@/lib/nutrition';
@@ -26,11 +28,14 @@ export default async function TodayPage() {
   const greetingName = profile.display_name?.trim() || `@${profile.username}`;
   const unitSystem = profile.unit_system === 'imperial' ? 'imperial' : 'metric';
 
-  const [initialDiary, initialWater, initialWeight] = await Promise.all([
-    getDiaryDayServer(profile.id, todayIso),
-    getWaterDayServer(profile.id, todayIso, waterTargetMl),
-    getWeightSummaryServer(profile.id, todayIso),
-  ]);
+  const [initialDiary, initialWater, initialWeight, initialHabits, initialCheckins] =
+    await Promise.all([
+      getDiaryDayServer(profile.id, todayIso),
+      getWaterDayServer(profile.id, todayIso, waterTargetMl),
+      getWeightSummaryServer(profile.id, todayIso),
+      getHabitsOverviewServer(profile.id, todayIso),
+      getCheckinsOverviewServer(profile.id, todayIso),
+    ]);
 
   return (
     <TodayDashboardView
@@ -53,6 +58,8 @@ export default async function TodayPage() {
       initialDiary={initialDiary}
       initialWater={initialWater}
       initialWeight={initialWeight}
+      initialHabits={initialHabits}
+      initialCheckins={initialCheckins}
     />
   );
 }

@@ -116,3 +116,22 @@
 5. **Private AI Drafts in `My foods` Until Approved (`0008_ai_foods_private_until_verified.sql`):**
    - Updated `foods` RLS policies so unverified AI estimates (`source = 'ai' and verified = false`) are visible and editable only by `created_by = auth.uid()` (and admins), appearing automatically in the user's `My foods` section without leaking into other users' shared database search.
    - Added `AiFoodReviewSheet` (accessible via the `Review` button in `ReviewMealSheet` and `Review & edit` on `/food/[id]`) so users can inspect/edit all nutrition and serving fields in `My foods` and submit to `food_reports` (`reason = 'community_submission'`) for database approval (`verified = true`).
+
+## 2026-12-16 — Phase 5 Body Metrics, Habits, Sleep & Mood Decisions
+
+1. **Migration Numbering (`0009_body_and_checkins.sql`, `0010_habits.sql`):**
+   - Placed the remaining `0004` tables (`body_measurements`, `progress_photos`, `daily_checkins`) plus the private `progress-photos` Supabase Storage bucket and folder-scoped RLS policies in `0009_body_and_checkins.sql`.
+   - Placed `habits` and `habit_logs` in `0010_habits.sql`, enforcing parent `habits` ownership inside `habit_logs` RLS policies so users can never attach logs to another user's habit.
+
+2. **Time-Aware EWMA Weight Trend:**
+   - Implemented `computeWeightEwmaTrend` with daily smoothing factor `alpha = 0.25` (`2 / (7 + 1)`) and multi-day gap scaling `1 - (1 - alpha)^gapDays` so infrequent weigh-ins adjust naturally without lagging behind.
+
+3. **Timezone-Aware Habit Streaks & Protected Days:**
+   - Streak computation always uses `getUserLocalDate(profiles.timezone)` with a grace period for the current local day until midnight passes in the user's timezone.
+   - Rest days and sick days (`daily_checkins.is_rest_day` / `is_sick_day` or `habit_logs.status = 'skipped_protected'`) bridge streaks across scheduled days without breaking or artificially inflating completion counts.
+
+4. **Private Progress Photos (Client-Side Resize & Signed URLs):**
+   - Photos are resized client-side via Canvas to max 1280px JPEG before upload to the private `progress-photos` bucket under `<userId>/<photoId>.jpg` and displayed via 1-hour signed URLs.
+
+5. **Offline Queue Coverage:**
+   - Extended `QueuedMutation` and `executeQueuedMutation` with `upsert_body_measurement`, `delete_body_measurement`, `upsert_habit_log`, `delete_habit_log`, and `upsert_daily_checkin` using local snapshots so habit checks, rest/sick days, body measurements, and check-ins work offline and sync idempotently.

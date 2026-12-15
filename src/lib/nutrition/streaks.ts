@@ -15,7 +15,7 @@ export type HabitSchedule =
 
 export interface HabitStreakConfig {
   id: string;
-  kind: HabitKind;
+  kind: string;
   target_value: number | null;
   schedule: unknown;
   created_at?: string | null;
