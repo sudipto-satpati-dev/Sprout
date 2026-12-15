@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   BadgeCheck,
   Check,
+  CheckCircle2,
   EyeOff,
   Flame,
   Flag,
@@ -11,6 +12,8 @@ import {
   Loader2,
   Minus,
   Plus,
+  Send,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -22,9 +25,12 @@ import { Card } from '@/components/ui/card';
 import {
   deleteCustomFoodClient,
   recordRecentFood,
+  submitFoodForApprovalClient,
   submitFoodReportClient,
   toggleFavoriteFoodClient,
+  type OwnedFoodDetails,
 } from '@/features/food/client-queries';
+import { AiFoodReviewSheet } from '@/features/food/components/ai-food-review-sheet';
 import { toFoodSummary } from '@/features/food/summary';
 import { ReviewMealSheet } from '@/features/food/components/review-meal-sheet';
 import type { ResolvedItem } from '@/lib/food-engine/types';
@@ -51,6 +57,7 @@ interface FoodDetailViewProps {
   genericUnits: GenericUnit[];
   initialFavorite: boolean;
   isOwner: boolean;
+  initialSubmittedForApproval?: boolean;
 }
 
 const DONUT_RADIUS = 38;
@@ -61,14 +68,24 @@ export function FoodDetailView({
   hideCalories,
   todayIso,
   defaultMeal,
-  food,
-  units,
-  aliases,
+  food: initialFood,
+  units: initialUnits,
+  aliases: initialAliases,
   genericUnits,
   initialFavorite,
   isOwner,
+  initialSubmittedForApproval = false,
 }: FoodDetailViewProps) {
   const router = useRouter();
+  const [food, setFood] = useState(initialFood);
+  const [units, setUnits] = useState(initialUnits);
+  const [aliases, setAliases] = useState(initialAliases);
+  const [submittedForApproval, setSubmittedForApproval] = useState(
+    initialSubmittedForApproval,
+  );
+  const [editReviewOpen, setEditReviewOpen] = useState(false);
+  const [submittingApproval, setSubmittingApproval] = useState(false);
+  const [approvalError, setApprovalError] = useState<string | null>(null);
 
   const servingOptions = useMemo<ServingOption[]>(() => {
     const options: ServingOption[] = [];
@@ -235,6 +252,30 @@ export function FoodDetailView({
     }
   }
 
+  async function handleSubmitForApproval() {
+    if (!isOwner || food.verified || submittedForApproval || submittingApproval) return;
+    setApprovalError(null);
+    setSubmittingApproval(true);
+    try {
+      await submitFoodForApprovalClient(userId, food.id);
+      setSubmittedForApproval(true);
+    } catch (err) {
+      setApprovalError(
+        err instanceof Error ? err.message : 'Could not submit food for approval.',
+      );
+    } finally {
+      setSubmittingApproval(false);
+    }
+  }
+
+  function handleDetailsUpdated(details: OwnedFoodDetails) {
+    setFood(details.food);
+    setUnits(details.units);
+    setAliases(details.aliases);
+    setSubmittedForApproval(details.submittedForApproval);
+    router.refresh();
+  }
+
   const metaChips = [food.cuisine, food.brand].filter(Boolean);
   const perUnitHeading = food.is_liquid ? 'Per 100 ml' : 'Per 100 g';
 
@@ -312,6 +353,65 @@ export function FoodDetailView({
               {aliases.map((a) => a.alias).join(', ')}
             </span>
           </p>
+        ) : null}
+
+        {isOwner && !food.verified ? (
+          <Card className="p-3.5 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-0.5 text-xs">
+                <p className="font-semibold text-foreground">
+                  {submittedForApproval
+                    ? 'Submitted for database approval'
+                    : 'Private in My foods'}
+                </p>
+                <p className="text-muted-foreground">
+                  {submittedForApproval
+                    ? 'Pending review — it will be added to the shared food database once approved.'
+                    : 'Only visible to you right now. Review details or submit for approval to add to the shared database.'}
+                </p>
+              </div>
+              {submittedForApproval ? (
+                <Badge variant="emerald" className="shrink-0">
+                  <CheckCircle2 className="h-3 w-3" />
+                  Pending
+                </Badge>
+              ) : null}
+            </div>
+
+            {approvalError ? (
+              <p role="alert" className="text-xs font-medium text-destructive">
+                {approvalError}
+              </p>
+            ) : null}
+
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setEditReviewOpen(true)}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Review & edit
+              </Button>
+
+              {!submittedForApproval ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={submittingApproval}
+                  onClick={() => void handleSubmitForApproval()}
+                >
+                  {submittingApproval ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
+                  Submit for approval
+                </Button>
+              ) : null}
+            </div>
+          </Card>
         ) : null}
       </section>
 
@@ -723,6 +823,20 @@ export function FoodDetailView({
         onSaved={() => {
           router.push(`/food?date=${todayIso}`);
         }}
+      />
+
+      <AiFoodReviewSheet
+        open={editReviewOpen}
+        onOpenChange={setEditReviewOpen}
+        userId={userId}
+        foodId={food.id}
+        initialDetails={{
+          food,
+          units,
+          aliases,
+          submittedForApproval,
+        }}
+        onUpdated={handleDetailsUpdated}
       />
     </div>
   );

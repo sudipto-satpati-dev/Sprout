@@ -49,6 +49,7 @@ export default async function FoodDetailPage(props: FoodDetailPageProps) {
       genericUnits={detail.genericUnits}
       initialFavorite={detail.isFavorite}
       isOwner={detail.isOwner}
+      initialSubmittedForApproval={detail.submittedForApproval}
     />
   );
 }

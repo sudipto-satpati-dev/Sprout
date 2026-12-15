@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createCustomFoodSchema, foodReportSchema } from '@/features/food/schemas';
+import {
+  createCustomFoodSchema,
+  foodReportSchema,
+  updateOwnedFoodSchema,
+} from '@/features/food/schemas';
 import {
   computeMacrosForGrams,
   computePer100gFromServing,
@@ -118,6 +122,37 @@ describe('food validation schemas', () => {
       reason: 'bad',
     });
     expect(tooShort.success).toBe(false);
+  });
+
+  it('validates updateOwnedFoodSchema for editing AI foods in My foods', () => {
+    const valid = updateOwnedFoodSchema.safeParse({
+      name: 'Sattu paratha (edited)',
+      brand: '',
+      cuisine: 'Indian',
+      servingAmount: 1,
+      servingUnit: 'piece',
+      gramsPerUnit: 95,
+      kcal: 255,
+      proteinG: 10.2,
+      carbsG: 35.4,
+      fatG: 8.1,
+      fiberG: 4.8,
+      aliasesRaw: 'sattu paratha, stuffed paratha',
+    });
+    expect(valid.success).toBe(true);
+
+    const invalidDensity = updateOwnedFoodSchema.safeParse({
+      name: 'Too dense',
+      servingAmount: 10,
+      servingUnit: 'g',
+      gramsPerUnit: 1,
+      kcal: 110, // 1100 kcal / 100g > 950
+      proteinG: 0,
+      carbsG: 0,
+      fatG: 12,
+      fiberG: 0,
+    });
+    expect(invalidDensity.success).toBe(false);
   });
 });
 

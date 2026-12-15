@@ -188,19 +188,34 @@ async function persistAiEstimateToFoods(params: {
     defaultServingG,
   );
 
-  // Check if an AI food with the same normalized name already exists (unique constraint ignores NULL brand)
-  const { data: existingFood } = await adminClient
+  // Reuse either an already-verified shared AI food or this user's own private AI draft.
+  const { data: verifiedAiFood } = await adminClient
     .from('foods')
     .select(
       'id, name, brand, cuisine, kcal_100, protein_100, carbs_100, fat_100, fiber_100, is_liquid, default_serving_g, default_serving_label, source, verified, confidence',
     )
     .eq('name_norm', canonicalNorm)
     .eq('source', 'ai')
+    .eq('verified', true)
     .is('brand', null)
     .is('merged_into', null)
     .maybeSingle();
 
-  let foodRow = existingFood;
+  const { data: ownAiFood } = verifiedAiFood
+    ? { data: null }
+    : await adminClient
+        .from('foods')
+        .select(
+          'id, name, brand, cuisine, kcal_100, protein_100, carbs_100, fat_100, fiber_100, is_liquid, default_serving_g, default_serving_label, source, verified, confidence',
+        )
+        .eq('name_norm', canonicalNorm)
+        .eq('source', 'ai')
+        .eq('created_by', userId)
+        .is('brand', null)
+        .is('merged_into', null)
+        .maybeSingle();
+
+  let foodRow = verifiedAiFood ?? ownAiFood;
 
   if (!foodRow) {
     const { data: inserted, error: insertError } = await adminClient

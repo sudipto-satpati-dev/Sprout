@@ -60,6 +60,7 @@ describe.skipIf(!hasSupabaseEnv)('AI system tables RLS isolation', () => {
 
   let userAId = '';
   let userBId = '';
+  let aiDraftFoodId = '';
   const cacheKey = `rls_test_key_${suffix}`;
 
   beforeAll(async () => {
@@ -93,10 +94,34 @@ describe.skipIf(!hasSupabaseEnv)('AI system tables RLS isolation', () => {
       feature: 'food_estimate',
       response: { items: [] },
     });
+
+    const { data: aiFood, error: aiFoodErr } = await admin
+      .from('foods')
+      .insert({
+        name: `Private AI Sattu ${suffix}`,
+        cuisine: 'Indian',
+        kcal_100: 270,
+        protein_100: 10,
+        carbs_100: 38,
+        fat_100: 8,
+        fiber_100: 5,
+        is_liquid: false,
+        default_serving_g: 90,
+        default_serving_label: '1 piece (90 g)',
+        source: 'ai',
+        verified: false,
+        confidence: 0.82,
+        created_by: userAId,
+      })
+      .select('id')
+      .single();
+    if (aiFoodErr || !aiFood) throw new Error(aiFoodErr?.message);
+    aiDraftFoodId = aiFood.id;
   }, 30000);
 
   afterAll(async () => {
     if (!admin) return;
+    if (aiDraftFoodId) await admin.from('foods').delete().eq('id', aiDraftFoodId);
     await admin.from('ai_cache').delete().eq('key', cacheKey);
     if (userAId) await admin.auth.admin.deleteUser(userAId);
     if (userBId) await admin.auth.admin.deleteUser(userBId);
@@ -148,5 +173,62 @@ describe.skipIf(!hasSupabaseEnv)('AI system tables RLS isolation', () => {
       response: { items: [] },
     });
     expect(cacheInsertErr).not.toBeNull();
+  }, 30000);
+
+  it('keeps unverified AI foods private to My foods for the creator until approved', async () => {
+    const clientA = createClient<Database>(env.url, env.anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    await clientA.auth.signInWithPassword({ email: userAEmail, password });
+
+    const clientB = createClient<Database>(env.url, env.anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    await clientB.auth.signInWithPassword({ email: userBEmail, password });
+
+    // User A sees their auto-saved AI food in My foods and can edit it
+    const { data: ownerRows } = await clientA
+      .from('foods')
+      .select('id, name, source, verified')
+      .eq('id', aiDraftFoodId);
+    expect(ownerRows).toHaveLength(1);
+
+    const { error: ownerUpdateErr } = await clientA
+      .from('foods')
+      .update({ kcal_100: 265 })
+      .eq('id', aiDraftFoodId);
+    expect(ownerUpdateErr).toBeNull();
+
+    // User B cannot see or search the unverified AI food before approval
+    const { data: otherRows } = await clientB
+      .from('foods')
+      .select('id')
+      .eq('id', aiDraftFoodId);
+    expect(otherRows).toEqual([]);
+
+    const { data: otherSearch } = await clientB.rpc('search_foods', {
+      q: `Private AI Sattu ${suffix}`,
+      lim: 5,
+    });
+    expect(otherSearch ?? []).toHaveLength(0);
+
+    // User A submits for approval via food_reports
+    const { error: submitErr } = await clientA.from('food_reports').insert({
+      food_id: aiDraftFoodId,
+      user_id: userAId,
+      reason: 'community_submission',
+      suggested: { requested_share: true },
+    });
+    expect(submitErr).toBeNull();
+
+    // Once approved/verified by admin, User B can read it in the shared database
+    await admin!.from('foods').update({ verified: true }).eq('id', aiDraftFoodId);
+
+    const { data: sharedRows } = await clientB
+      .from('foods')
+      .select('id, verified')
+      .eq('id', aiDraftFoodId);
+    expect(sharedRows).toHaveLength(1);
+    expect(sharedRows?.[0]?.verified).toBe(true);
   }, 30000);
 });

@@ -4,13 +4,15 @@ import {
   createCustomFoodSchema,
   foodReportSchema,
   foodSearchQuerySchema,
+  updateOwnedFoodSchema,
   type CreateCustomFoodValues,
   type FoodReportValues,
+  type UpdateOwnedFoodValues,
 } from '@/features/food/schemas';
 import { toFoodSummary, type FoodSummary } from '@/features/food/summary';
 import { computePer100gFromServing, parseAliasInput } from '@/lib/nutrition';
 import { createClient } from '@/lib/supabase/client';
-import type { Food } from '@/types';
+import type { Food, FoodAlias, FoodUnit } from '@/types';
 
 export type { FoodSummary };
 
@@ -104,11 +106,7 @@ export async function toggleFavoriteFoodClient(
   }
 }
 
-export async function createCustomFoodClient(
-  userId: string,
-  values: CreateCustomFoodValues,
-): Promise<Food> {
-  const parsed = createCustomFoodSchema.parse(values);
+function buildNormalizedFoodFields(parsed: UpdateOwnedFoodValues) {
   const isWeightOrVolume = parsed.servingUnit === 'g' || parsed.servingUnit === 'ml';
   const totalServingGrams = isWeightOrVolume
     ? parsed.servingAmount
@@ -128,6 +126,23 @@ export async function createCustomFoodClient(
     ? `${parsed.servingAmount} ${parsed.servingUnit}`
     : `${parsed.servingAmount} ${parsed.servingUnit} (${Math.round(totalServingGrams)} g)`;
 
+  return {
+    isWeightOrVolume,
+    totalServingGrams: Math.round(totalServingGrams * 100) / 100,
+    per100,
+    isLiquid,
+    defaultServingLabel,
+  };
+}
+
+export async function createCustomFoodClient(
+  userId: string,
+  values: CreateCustomFoodValues,
+): Promise<Food> {
+  const parsed = createCustomFoodSchema.parse(values);
+  const { isWeightOrVolume, totalServingGrams, per100, isLiquid, defaultServingLabel } =
+    buildNormalizedFoodFields(parsed);
+
   const supabase = createClient();
   const { data: created, error } = await supabase
     .from('foods')
@@ -141,7 +156,7 @@ export async function createCustomFoodClient(
       fat_100: per100.fat_100,
       fiber_100: per100.fiber_100,
       is_liquid: isLiquid,
-      default_serving_g: Math.round(totalServingGrams * 100) / 100,
+      default_serving_g: totalServingGrams,
       default_serving_label: defaultServingLabel,
       source: 'user',
       verified: false,
@@ -183,15 +198,155 @@ export async function createCustomFoodClient(
 
   // Record community review submission when requested
   if (parsed.shareWithCommunity) {
-    await supabase.from('food_reports').insert({
-      food_id: created.id,
-      user_id: userId,
-      reason: 'community_submission',
-      suggested: { requested_share: true },
-    });
+    await submitFoodForApprovalClient(userId, created.id);
   }
 
   return created;
+}
+
+export interface OwnedFoodDetails {
+  food: Food;
+  units: FoodUnit[];
+  aliases: FoodAlias[];
+  submittedForApproval: boolean;
+}
+
+export async function getOwnedFoodDetailsClient(
+  userId: string,
+  foodId: string,
+): Promise<OwnedFoodDetails> {
+  const supabase = createClient();
+  const [foodRes, unitsRes, aliasesRes, reportRes] = await Promise.all([
+    supabase.from('foods').select('*').eq('id', foodId).is('merged_into', null).single(),
+    supabase
+      .from('food_units')
+      .select('*')
+      .eq('food_id', foodId)
+      .order('grams', { ascending: true }),
+    supabase
+      .from('food_aliases')
+      .select('*')
+      .eq('food_id', foodId)
+      .order('alias', { ascending: true }),
+    supabase
+      .from('food_reports')
+      .select('id')
+      .eq('food_id', foodId)
+      .eq('user_id', userId)
+      .eq('reason', 'community_submission')
+      .eq('status', 'open')
+      .maybeSingle(),
+  ]);
+
+  if (foodRes.error || !foodRes.data) {
+    throw new Error(foodRes.error?.message ?? 'Could not load food details.');
+  }
+
+  return {
+    food: foodRes.data,
+    units: unitsRes.data ?? [],
+    aliases: aliasesRes.data ?? [],
+    submittedForApproval: Boolean(reportRes.data),
+  };
+}
+
+export async function updateOwnedFoodClient(
+  userId: string,
+  foodId: string,
+  values: UpdateOwnedFoodValues,
+): Promise<OwnedFoodDetails> {
+  const parsed = updateOwnedFoodSchema.parse(values);
+  const { isWeightOrVolume, totalServingGrams, per100, isLiquid, defaultServingLabel } =
+    buildNormalizedFoodFields(parsed);
+
+  const supabase = createClient();
+  const { data: updated, error } = await supabase
+    .from('foods')
+    .update({
+      name: parsed.name,
+      brand: parsed.brand || null,
+      cuisine: parsed.cuisine || null,
+      kcal_100: per100.kcal_100,
+      protein_100: per100.protein_100,
+      carbs_100: per100.carbs_100,
+      fat_100: per100.fat_100,
+      fiber_100: per100.fiber_100,
+      is_liquid: isLiquid,
+      default_serving_g: totalServingGrams,
+      default_serving_label: defaultServingLabel,
+    })
+    .eq('id', foodId)
+    .eq('created_by', userId)
+    .eq('verified', false)
+    .select('*')
+    .single();
+
+  if (error || !updated) {
+    throw new Error(error?.message ?? 'Could not save food changes.');
+  }
+
+  if (!isWeightOrVolume) {
+    const { error: unitErr } = await supabase.from('food_units').upsert(
+      {
+        food_id: updated.id,
+        unit: parsed.servingUnit,
+        grams: Math.round(parsed.gramsPerUnit * 100) / 100,
+      },
+      { onConflict: 'food_id,unit' },
+    );
+    if (unitErr) {
+      throw new Error(unitErr.message);
+    }
+  }
+
+  const desiredAliases = parseAliasInput(parsed.aliasesRaw);
+  const { error: deleteAliasErr } = await supabase
+    .from('food_aliases')
+    .delete()
+    .eq('food_id', updated.id);
+  if (deleteAliasErr) {
+    throw new Error(deleteAliasErr.message);
+  }
+
+  if (desiredAliases.length > 0) {
+    const { error: insertAliasErr } = await supabase.from('food_aliases').upsert(
+      desiredAliases.map((alias) => ({ food_id: updated.id, alias })),
+      { onConflict: 'food_id,alias_norm', ignoreDuplicates: true },
+    );
+    if (insertAliasErr) {
+      throw new Error(insertAliasErr.message);
+    }
+  }
+
+  return getOwnedFoodDetailsClient(userId, updated.id);
+}
+
+export async function submitFoodForApprovalClient(
+  userId: string,
+  foodId: string,
+): Promise<void> {
+  const supabase = createClient();
+  const { data: existing } = await supabase
+    .from('food_reports')
+    .select('id')
+    .eq('food_id', foodId)
+    .eq('user_id', userId)
+    .eq('reason', 'community_submission')
+    .eq('status', 'open')
+    .maybeSingle();
+
+  if (existing) return;
+
+  const { error } = await supabase.from('food_reports').insert({
+    food_id: foodId,
+    user_id: userId,
+    reason: 'community_submission',
+    suggested: { requested_share: true },
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
 }
 
 export async function deleteCustomFoodClient(

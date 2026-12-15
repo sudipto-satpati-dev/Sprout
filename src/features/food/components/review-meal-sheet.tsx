@@ -10,6 +10,7 @@ import {
   Minus,
   Pencil,
   Plus,
+  SlidersHorizontal,
   Sparkles,
   Store,
   Trash2,
@@ -22,7 +23,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { recordRecentFood } from '@/features/food/client-queries';
+import { recordRecentFood, type OwnedFoodDetails } from '@/features/food/client-queries';
+import { AiFoodReviewSheet } from '@/features/food/components/ai-food-review-sheet';
 import {
   applyOptimisticDiaryItems,
   saveDiarySnapshot,
@@ -36,6 +38,7 @@ import type {
   ResolvedAlternative,
   ResolvedItem,
 } from '@/lib/food-engine/types';
+import { resolveGramsForUnit } from '@/lib/food-engine/units';
 import { computeMacrosForGrams, round1 } from '@/lib/nutrition';
 import { upsertOfflineCachedFood } from '@/lib/offline/queue';
 import { cn } from '@/lib/utils/cn';
@@ -152,6 +155,10 @@ function ReviewMealSheetContent({
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reviewingFood, setReviewingFood] = useState<{
+    localKey: string;
+    foodId: string;
+  } | null>(null);
 
   const totals = useMemo(() => sumResolvedTotals(items), [items]);
   const totalMacroG = Math.max(1, totals.protein_g + totals.carbs_g + totals.fat_g);
@@ -164,6 +171,48 @@ function ReviewMealSheetContent({
 
   function removeItem(localKey: string) {
     setItems((prev) => prev.filter((item) => item.localKey !== localKey));
+  }
+
+  function handleFoodDetailsUpdated(localKey: string, details: OwnedFoodDetails) {
+    updateItem(localKey, (cur) => {
+      const foodUnits = details.units.map((u) => ({
+        unit: u.unit,
+        grams: Number(u.grams),
+      }));
+      const unitInfo = resolveGramsForUnit({
+        quantity: cur.quantity,
+        unit: cur.unit,
+        foodUnits,
+        defaultServingG: Number(details.food.default_serving_g),
+        isLiquid: details.food.is_liquid,
+        explicitUnit: true,
+        phraseLabel: details.food.name,
+      });
+
+      const updatedBase: EditableItem = {
+        ...cur,
+        name: details.food.name,
+        kcal_100: Number(details.food.kcal_100),
+        protein_100: Number(details.food.protein_100),
+        carbs_100: Number(details.food.carbs_100),
+        fat_100: Number(details.food.fat_100),
+        fiber_100: Number(details.food.fiber_100),
+        available_units: unitInfo.availableUnits,
+        unit_assumed: unitInfo.assumed,
+        low_confidence: false,
+        needs_confirmation: false,
+        assumptions: details.submittedForApproval
+          ? ['Submitted for database approval (saved in My foods)']
+          : ['Edited in My foods'],
+      };
+
+      return recalculateItemForQuantityAndUnit(
+        updatedBase,
+        cur.quantity,
+        unitInfo.unit,
+        unitInfo.gramsPerUnit,
+      );
+    });
   }
 
   function handleSwapCandidate(localKey: string, alt: ResolvedAlternative) {
@@ -397,6 +446,23 @@ function ReviewMealSheetContent({
                           <Badge variant="coral" className="px-2 py-0.5 text-[10px]">
                             Rough estimate, please check
                           </Badge>
+                        ) : null}
+                        {item.food_id &&
+                        (item.source === 'ai' || item.food_verified === false) ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReviewingFood({
+                                localKey: item.localKey,
+                                foodId: item.food_id as string,
+                              })
+                            }
+                            aria-label={`Review and edit ${item.name}`}
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-border bg-card px-2.5 text-[11px] font-semibold text-foreground hover:border-emerald/60 hover:bg-primary-soft active:scale-95 transition-all"
+                          >
+                            <SlidersHorizontal className="h-3 w-3 text-brand-text" />
+                            Review
+                          </button>
                         ) : null}
                       </div>
                       {item.needs_confirmation &&
@@ -838,6 +904,20 @@ function ReviewMealSheetContent({
           </Button>
         </div>
       </div>
+
+      <AiFoodReviewSheet
+        open={Boolean(reviewingFood)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setReviewingFood(null);
+        }}
+        userId={userId}
+        foodId={reviewingFood?.foodId ?? null}
+        onUpdated={(details) => {
+          if (reviewingFood) {
+            handleFoodDetailsUpdated(reviewingFood.localKey, details);
+          }
+        }}
+      />
     </BottomSheetBackdrop>
   );
 }

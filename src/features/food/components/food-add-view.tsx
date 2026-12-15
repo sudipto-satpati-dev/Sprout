@@ -260,6 +260,10 @@ export function FoodAddView({
         return;
       }
 
+      if (resolved.items.some((item) => item.source === 'ai')) {
+        void queryClient.invalidateQueries({ queryKey: ['foods', 'my', userId] });
+      }
+
       setReviewItems(resolved.items);
       setReviewOpen(true);
     } catch {

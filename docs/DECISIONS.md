@@ -112,3 +112,7 @@
 
 4. **pnpm Build Script Policy for `@google/genai`:**
    - Pinned `@google/genai` at `3.9.0` and set `protobufjs: false` under `allowBuilds` in `pnpm-workspace.yaml` so `pnpm install` runs deterministically without unapproved postinstall scripts.
+
+5. **Private AI Drafts in `My foods` Until Approved (`0008_ai_foods_private_until_verified.sql`):**
+   - Updated `foods` RLS policies so unverified AI estimates (`source = 'ai' and verified = false`) are visible and editable only by `created_by = auth.uid()` (and admins), appearing automatically in the user's `My foods` section without leaking into other users' shared database search.
+   - Added `AiFoodReviewSheet` (accessible via the `Review` button in `ReviewMealSheet` and `Review & edit` on `/food/[id]`) so users can inspect/edit all nutrition and serving fields in `My foods` and submit to `food_reports` (`reason = 'community_submission'`) for database approval (`verified = true`).
