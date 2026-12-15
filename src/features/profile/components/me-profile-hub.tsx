@@ -1,0 +1,255 @@
+'use client';
+
+import {
+  BarChart3,
+  Bell,
+  ChevronRight,
+  Download,
+  Flame,
+  HelpCircle,
+  Loader2,
+  LogOut,
+  Pencil,
+  Shield,
+  SlidersHorizontal,
+  Target,
+  Users,
+  UtensilsCrossed,
+  Dumbbell,
+} from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
+import { createClient } from '@/lib/supabase/client';
+import type { Profile } from '@/types';
+
+interface MeProfileHubProps {
+  profile: Profile;
+}
+
+function getInitials(displayName: string | null, username: string): string {
+  const source = (displayName?.trim() || username).trim();
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0]?.[0] ?? ''}${parts[1]?.[0] ?? ''}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
+const COMING_SOON_ITEMS_GROUP_1 = [
+  { label: 'Weekly review', icon: BarChart3, badge: 'Phase 9' },
+  { label: 'Groups and friends', icon: Users, badge: 'Phase 8' },
+];
+
+const COMING_SOON_ITEMS_GROUP_2 = [
+  { label: 'Reminders', icon: Bell, badge: 'Coming soon' },
+  { label: 'Privacy and sharing', icon: Shield, badge: 'Coming soon' },
+];
+
+const COMING_SOON_ITEMS_GROUP_3 = [
+  { label: 'Export my data', icon: Download, badge: 'Coming soon' },
+  { label: 'Help and feedback', icon: HelpCircle, badge: 'Coming soon' },
+];
+
+export function MeProfileHub({ profile }: MeProfileHubProps) {
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
+  const initials = getInitials(profile.display_name, profile.username);
+  const primaryName = profile.display_name?.trim() || `@${profile.username}`;
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    setLogoutError(null);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        setLogoutError(error.message);
+        setLoggingOut(false);
+        return;
+      }
+      router.replace('/login');
+      router.refresh();
+    } catch {
+      setLogoutError('Could not log out right now. Please try again.');
+      setLoggingOut(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Profile Header Card */}
+      <Card className="flex items-center justify-between gap-3 p-4">
+        <div className="flex min-w-0 items-center gap-3">
+          {profile.avatar_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={profile.avatar_url}
+              alt={primaryName}
+              className="h-14 w-14 shrink-0 rounded-full object-cover"
+            />
+          ) : (
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-lg font-bold text-brand-text">
+              {initials}
+            </div>
+          )}
+          <div className="min-w-0">
+            <h2 className="truncate text-lg font-semibold text-foreground">
+              {primaryName}
+            </h2>
+            <p className="truncate text-sm text-muted-foreground">@{profile.username}</p>
+          </div>
+        </div>
+
+        <Link
+          href="/settings/profile"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full bg-primary-soft px-4 text-sm font-semibold text-brand-text transition-all hover:bg-emerald/20 active:scale-95"
+        >
+          <Pencil className="h-4 w-4" strokeWidth={1.75} />
+          <span>Edit</span>
+        </Link>
+      </Card>
+
+      {/* Stat Cards Row (placeholders until Phases 5-7) */}
+      <section aria-label="Activity summary" className="grid grid-cols-3 gap-3">
+        <Card className="flex flex-col justify-between p-3.5">
+          <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-coral/15 text-coral">
+            <Flame className="h-4 w-4" strokeWidth={1.75} />
+          </div>
+          <div>
+            <p className="text-base font-semibold text-foreground">—</p>
+            <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+              Current streak
+            </p>
+          </div>
+        </Card>
+
+        <Card className="flex flex-col justify-between p-3.5">
+          <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-brand-text">
+            <Dumbbell className="h-4 w-4" strokeWidth={1.75} />
+          </div>
+          <div>
+            <p className="text-base font-semibold text-foreground">—</p>
+            <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+              Workouts
+            </p>
+          </div>
+        </Card>
+
+        <Card className="flex flex-col justify-between p-3.5">
+          <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-soft text-sky">
+            <UtensilsCrossed className="h-4 w-4" strokeWidth={1.75} />
+          </div>
+          <div>
+            <p className="text-base font-semibold text-foreground">—</p>
+            <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+              Home meals
+            </p>
+          </div>
+        </Card>
+      </section>
+
+      {/* Menu List Group 1 */}
+      <Card className="divide-y divide-border/60 overflow-hidden p-0">
+        <Link
+          href="/settings/goals"
+          className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3">
+            <Target className="h-5 w-5 text-brand-text" strokeWidth={1.75} />
+            <span className="text-base text-foreground">My goals and targets</span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+        </Link>
+
+        {COMING_SOON_ITEMS_GROUP_1.map(({ label, icon: Icon, badge }) => (
+          <div
+            key={label}
+            aria-disabled="true"
+            className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 opacity-75"
+          >
+            <span className="flex items-center gap-3">
+              <Icon className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+              <span className="text-base text-foreground">{label}</span>
+            </span>
+            <Badge variant="outline">{badge}</Badge>
+          </div>
+        ))}
+      </Card>
+
+      {/* Menu List Group 2 */}
+      <Card className="divide-y divide-border/60 overflow-hidden p-0">
+        {COMING_SOON_ITEMS_GROUP_2.map(({ label, icon: Icon, badge }) => (
+          <div
+            key={label}
+            aria-disabled="true"
+            className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 opacity-75"
+          >
+            <span className="flex items-center gap-3">
+              <Icon className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+              <span className="text-base text-foreground">{label}</span>
+            </span>
+            <Badge variant="outline">{badge}</Badge>
+          </div>
+        ))}
+
+        <Link
+          href="/settings/preferences"
+          className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3">
+            <SlidersHorizontal className="h-5 w-5 text-brand-text" strokeWidth={1.75} />
+            <span className="text-base text-foreground">Units and theme</span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+        </Link>
+      </Card>
+
+      {/* Menu List Group 3 */}
+      <Card className="divide-y divide-border/60 overflow-hidden p-0">
+        {COMING_SOON_ITEMS_GROUP_3.map(({ label, icon: Icon, badge }) => (
+          <div
+            key={label}
+            aria-disabled="true"
+            className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 opacity-75"
+          >
+            <span className="flex items-center gap-3">
+              <Icon className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+              <span className="text-base text-foreground">{label}</span>
+            </span>
+            <Badge variant="outline">{badge}</Badge>
+          </div>
+        ))}
+
+        <button
+          type="button"
+          disabled={loggingOut}
+          onClick={handleLogout}
+          className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-destructive/10 active:scale-[0.99] disabled:opacity-60"
+        >
+          <span className="flex items-center gap-3">
+            {loggingOut ? (
+              <Loader2 className="h-5 w-5 animate-spin text-destructive" />
+            ) : (
+              <LogOut className="h-5 w-5 text-destructive" strokeWidth={1.75} />
+            )}
+            <span className="text-base font-medium text-destructive">
+              {loggingOut ? 'Logging out...' : 'Log out'}
+            </span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-destructive/60" strokeWidth={1.75} />
+        </button>
+      </Card>
+
+      {logoutError ? (
+        <p role="alert" className="text-center text-xs font-medium text-destructive">
+          {logoutError}
+        </p>
+      ) : null}
+    </div>
+  );
+}

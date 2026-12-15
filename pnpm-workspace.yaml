@@ -1,0 +1,6 @@
+overrides:
+  magic-string: 0.30.21
+  vite: 7.3.8
+allowBuilds:
+  esbuild: true
+  sharp: true

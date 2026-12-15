@@ -1,0 +1,176 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #f7f8f5;
+  --foreground: #1f2937;
+  --card: #ffffff;
+  --card-foreground: #1f2937;
+  --popover: #ffffff;
+  --popover-foreground: #1f2937;
+  --muted: #eef1eb;
+  --muted-foreground: #6b7280;
+  --border: #e2e8df;
+  --input: #e2e8df;
+  --ring: #047857;
+
+  /* Brand & accessibility-safe interactive green */
+  --primary: #047857;
+  --primary-pressed: #065f46;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgba(16, 185, 129, 0.12);
+  --brand-text: #047857;
+
+  /* Accent colors for fills, rings, progress, icons, active tab pill */
+  --emerald: #10b981;
+  --emerald-deep: #047857;
+  --coral: #fb7185;
+  --sky: #38bdf8;
+  --sky-soft: rgba(56, 189, 248, 0.16);
+
+  /* Semantic states */
+  --success: #047857;
+  --success-foreground: #ffffff;
+  --warning: #d97706;
+  --warning-foreground: #ffffff;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  /* Macro colors */
+  --macro-protein: #6366f1;
+  --macro-carbs: #f59e0b;
+  --macro-fat: #ec4899;
+  --macro-fiber: #14b8a6;
+
+  /* Radii */
+  --radius-card: 20px;
+  --radius-input: 14px;
+  --radius-pill: 9999px;
+}
+
+.dark {
+  --background: #0e1512;
+  --foreground: #f3f7f4;
+  --card: #17211c;
+  --card-foreground: #f3f7f4;
+  --popover: #17211c;
+  --popover-foreground: #f3f7f4;
+  --muted: #1f2d26;
+  --muted-foreground: #9ca9a1;
+  --border: #26382f;
+  --input: #26382f;
+  --ring: #10b981;
+
+  /* Primary buttons keep #047857 for white text AA contrast; green text uses #10B981 */
+  --primary: #047857;
+  --primary-pressed: #065f46;
+  --primary-foreground: #ffffff;
+  --primary-soft: rgba(16, 185, 129, 0.16);
+  --brand-text: #10b981;
+
+  --success: #10b981;
+  --success-foreground: #052e1c;
+}
+
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-primary: var(--primary);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-brand-text: var(--brand-text);
+
+  --color-emerald: var(--emerald);
+  --color-emerald-deep: var(--emerald-deep);
+  --color-coral: var(--coral);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-macro-protein: var(--macro-protein);
+  --color-macro-carbs: var(--macro-carbs);
+  --color-macro-fat: var(--macro-fat);
+  --color-macro-fiber: var(--macro-fiber);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Hide native Edge/Chromium password reveal button so custom toggle handles clicks cleanly */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
+}
+
+.ambient-card {
+  box-shadow: 0 4px 16px rgba(16, 24, 40, 0.05);
+}
+
+.dark .ambient-card {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.fab-shadow {
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+}
+
+.safe-top {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@keyframes sprout-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-sprout-marquee {
+  animation: sprout-marquee 14s linear infinite;
+}
+
+.animate-sprout-marquee:hover,
+.animate-sprout-marquee:active {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sprout-marquee {
+    animation: none;
+  }
+}
