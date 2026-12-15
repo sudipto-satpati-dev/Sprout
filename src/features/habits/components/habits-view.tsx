@@ -19,7 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -52,10 +52,11 @@ import type { HabitFormInput } from '@/features/habits/schemas';
 import type { HabitsOverviewData } from '@/features/habits/types';
 import {
   computeHabitStreak,
+  formatFriendlyDate,
   getShortWeekdayLabel,
-  getWeekDates,
   isHabitLogCompleted,
   parseHabitSchedule,
+  shiftIsoDate,
   type Goal,
 } from '@/lib/nutrition';
 import { cn } from '@/lib/utils/cn';
@@ -78,7 +79,20 @@ export function HabitsView({
   initialData,
 }: HabitsViewProps) {
   const queryClient = useQueryClient();
+  const dateStripRef = useRef<HTMLDivElement | null>(null);
   const [selectedDate, setSelectedDate] = useState(todayIso);
+
+  const stripDates = useMemo(
+    () => Array.from({ length: 45 }, (_, idx) => shiftIsoDate(todayIso, idx - 44)),
+    [todayIso],
+  );
+
+  useEffect(() => {
+    const el = dateStripRef.current;
+    if (el) {
+      el.scrollLeft = el.scrollWidth;
+    }
+  }, [todayIso]);
   const [createOpen, setCreateOpen] = useState(false);
   const [createPreset, setCreatePreset] = useState<HabitFormInput | null>(null);
   const [suggestionsOpen, setSuggestionsOpen] = useState(
@@ -99,7 +113,6 @@ export function HabitsView({
   });
 
   const data = habitsQuery.data ?? initialData;
-  const weekDates = useMemo(() => getWeekDates(todayIso), [todayIso]);
   const protectedSet = useMemo(
     () => new Set(data.protectedDates),
     [data.protectedDates],
@@ -116,23 +129,27 @@ export function HabitsView({
     return map;
   }, [data.logs]);
 
-  const weekCompletionByDate = useMemo(() => {
+  const stripCompletionByDate = useMemo(() => {
     const counts = new Map<string, { done: number; total: number }>();
-    for (const d of weekDates) {
+    for (const d of stripDates) {
       counts.set(d, { done: 0, total: data.habits.length });
     }
     for (const habit of data.habits) {
       const logs = logsByHabitId.get(habit.id) ?? [];
-      for (const d of weekDates) {
-        const log = logs.find((l) => l.log_date === d);
-        if (isHabitLogCompleted(habit, log)) {
-          const cur = counts.get(d);
-          if (cur) cur.done += 1;
+      for (const log of logs) {
+        const cur = counts.get(log.log_date);
+        if (cur && isHabitLogCompleted(habit, log)) {
+          cur.done += 1;
         }
       }
     }
     return counts;
-  }, [weekDates, data.habits, logsByHabitId]);
+  }, [stripDates, data.habits, logsByHabitId]);
+
+  const trailingSevenDates = useMemo(
+    () => Array.from({ length: 7 }, (_, idx) => shiftIsoDate(selectedDate, idx - 6)),
+    [selectedDate],
+  );
 
   const habitCards = useMemo(() => {
     return data.habits.map((habit) => {
@@ -145,7 +162,7 @@ export function HabitsView({
       const selectedLog = logs.find((l) => l.log_date === selectedDate) ?? null;
       const schedule = parseHabitSchedule(habit.schedule);
 
-      const weekDots = weekDates.map((d) => {
+      const weekDots = trailingSevenDates.map((d) => {
         const log = logs.find((l) => l.log_date === d);
         if (isHabitLogCompleted(habit, log)) {
           return { date: d, status: 'done' as const };
@@ -161,7 +178,15 @@ export function HabitsView({
 
       return { habit, streak, selectedLog, schedule, weekDots };
     });
-  }, [data.habits, logsByHabitId, todayIso, timezone, protectedSet, selectedDate, weekDates]);
+  }, [
+    data.habits,
+    logsByHabitId,
+    todayIso,
+    timezone,
+    protectedSet,
+    selectedDate,
+    trailingSevenDates,
+  ]);
 
   async function toggleBooleanHabit(habit: Habit, existingLog: HabitLog | null) {
     const queryKey = ['habits', userId];
@@ -435,34 +460,53 @@ export function HabitsView({
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="text-xl font-bold tracking-tight text-foreground">Habits</h2>
           <p className="text-xs text-muted-foreground">
-            {selectedDate === todayIso ? 'Today' : selectedDate} · Small steps count
+            {formatFriendlyDate(selectedDate, todayIso)} · Small steps count
           </p>
         </div>
 
-        <Button
-          type="button"
-          size="icon"
-          onClick={() => {
-            setCreatePreset(null);
-            setCreateOpen(true);
-          }}
-          aria-label="Create new habit"
-          className="h-11 w-11 rounded-full fab-shadow"
-        >
-          <Plus className="h-5 w-5" />
-        </Button>
+        <div className="flex items-center gap-2">
+          {selectedDate !== todayIso ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDate(todayIso);
+                const el = dateStripRef.current;
+                if (el) el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+              }}
+              className="min-h-[36px] rounded-full bg-primary-soft px-3 text-xs font-semibold text-brand-text hover:bg-emerald/20"
+            >
+              Today
+            </button>
+          ) : null}
+
+          <Button
+            type="button"
+            size="icon"
+            onClick={() => {
+              setCreatePreset(null);
+              setCreateOpen(true);
+            }}
+            aria-label="Create new habit"
+            className="h-11 w-11 rounded-full fab-shadow"
+          >
+            <Plus className="h-5 w-5" />
+          </Button>
+        </div>
       </div>
 
-      {/* Horizontal Week Strip */}
-      <div className="grid grid-cols-7 gap-1.5">
-        {weekDates.map((d) => {
+      {/* Free-flowing Horizontal Date Strip */}
+      <div
+        ref={dateStripRef}
+        aria-label="Habit date selector"
+        className="flex gap-2 overflow-x-auto pb-1 snap-x snap-proximity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {stripDates.map((d) => {
           const isSelected = d === selectedDate;
-          const isFuture = d > todayIso;
-          const stats = weekCompletionByDate.get(d);
+          const stats = stripCompletionByDate.get(d);
           const hasAnyDone = (stats?.done ?? 0) > 0;
           const isProt = protectedSet.has(d);
           const dayNum = Number(d.slice(8, 10));
@@ -471,10 +515,9 @@ export function HabitsView({
             <button
               key={d}
               type="button"
-              disabled={isFuture}
               onClick={() => setSelectedDate(d)}
               className={cn(
-                'flex min-h-[68px] flex-col items-center justify-center gap-1 rounded-[16px] py-2 transition-colors disabled:opacity-45',
+                'flex min-h-[68px] min-w-[50px] shrink-0 snap-center flex-col items-center justify-center gap-1 rounded-[16px] px-2 py-2 transition-colors',
                 isSelected
                   ? 'bg-emerald text-[#043927] shadow-xs font-bold'
                   : 'bg-card border border-border/60 text-foreground hover:bg-muted',
@@ -568,8 +611,8 @@ export function HabitsView({
                       <div className="mt-1 flex items-center gap-2">
                         <span className="inline-flex items-center gap-1 rounded-full bg-coral/15 px-2 py-0.5 text-[11px] font-bold text-rose-700 dark:text-coral">
                           <Flame className="h-3 w-3" />
-                          {streak.currentStreak}
-                          {streak.unit === 'weeks' ? 'w' : ''}
+                          {streak.currentStreak}{' '}
+                          {streak.currentStreak === 1 ? 'day' : 'days'}
                         </span>
 
                         <div className="flex items-center gap-1" aria-hidden="true">

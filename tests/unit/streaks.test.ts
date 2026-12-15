@@ -150,13 +150,22 @@ describe('habit streak engine', () => {
     expect(missedWed.currentStreak).toBe(1);
   });
 
-  it('supports weekly_count schedules and protected days', () => {
+  it('counts weekly_count streaks in days starting from the first completed day', () => {
     const threePerWeek: HabitStreakConfig = {
       id: 'h-3x',
       kind: 'boolean',
       target_value: null,
       schedule: { type: 'weekly_count', count: 3 },
     };
+
+    // Doing it today for the first time starts the streak at 1 day
+    const firstDay = computeHabitStreak(
+      threePerWeek,
+      [{ log_date: '2026-12-16', value: 1, status: 'done' }],
+      { todayIso: '2026-12-16' },
+    );
+    expect(firstDay.unit).toBe('days');
+    expect(firstDay.currentStreak).toBe(1);
 
     // Week 1: Dec 7-13 (Mon-Sun), 3 completions
     // Week 2: Dec 14-20 (Mon-Sun), 2 completions + 1 sick day on Dec 16
@@ -172,8 +181,8 @@ describe('habit streak engine', () => {
       todayIso: '2026-12-18',
       protectedDates: new Set(['2026-12-16']),
     });
-    expect(summary.unit).toBe('weeks');
-    expect(summary.currentStreak).toBe(2);
+    expect(summary.unit).toBe('days');
+    expect(summary.currentStreak).toBe(5);
     expect(summary.weeklyProgress).toEqual({ done: 2, target: 3, protected: 1 });
   });
 

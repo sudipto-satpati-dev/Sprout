@@ -729,8 +729,7 @@ export function TodayDashboardView({
 
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-coral/15 px-2.5 py-0.5 text-xs font-bold text-rose-700 dark:text-coral">
                     <Flame className="h-3 w-3" />
-                    {streak.currentStreak}
-                    {streak.unit === 'weeks' ? 'w' : ''}
+                    {streak.currentStreak}d
                   </span>
                 </div>
               );

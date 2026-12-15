@@ -30,7 +30,7 @@ export interface HabitLogEntry {
 export interface HabitStreakSummary {
   currentStreak: number;
   bestStreak: number;
-  unit: 'days' | 'weeks';
+  unit: 'days';
   completedToday: boolean;
   protectedToday: boolean;
   scheduledToday: boolean;
@@ -205,7 +205,7 @@ export function computeHabitStreak(
     return {
       currentStreak: 0,
       bestStreak: 0,
-      unit: schedule.type === 'weekly_count' ? 'weeks' : 'days',
+      unit: 'days',
       completedToday,
       protectedToday,
       scheduledToday,
@@ -223,7 +223,7 @@ export function computeHabitStreak(
   if (schedule.type === 'weekly_count') {
     const firstWeekMonday = getWeekDates(minDate)[0] ?? minDate;
     const currentWeekMonday = currentWeekDates[0] ?? todayIso;
-    let runningWeeks = 0;
+    let runningDays = 0;
     let cursorMonday = firstWeekMonday;
 
     while (cursorMonday <= currentWeekMonday) {
@@ -242,23 +242,20 @@ export function computeHabitStreak(
       }
 
       const isCurrentWeek = cursorMonday === currentWeekMonday;
-      if (doneInWeek >= schedule.count) {
-        runningWeeks++;
-        bestStreak = Math.max(bestStreak, runningWeeks);
-      } else if (doneInWeek + protectedInWeek >= schedule.count) {
-        if (doneInWeek > 0) {
-          runningWeeks++;
-          bestStreak = Math.max(bestStreak, runningWeeks);
-        }
-        // If 0 done and all protected, preserve runningWeeks without incrementing
-      } else if (!isCurrentWeek) {
-        runningWeeks = 0;
+      if (doneInWeek > 0) {
+        runningDays += doneInWeek;
+        bestStreak = Math.max(bestStreak, runningDays);
+      }
+
+      // Past weeks that fall short of (target - protected days) reset the streak at week end
+      if (!isCurrentWeek && doneInWeek + protectedInWeek < schedule.count) {
+        runningDays = 0;
       }
 
       cursorMonday = shiftIsoDate(cursorMonday, 7);
     }
 
-    currentStreak = runningWeeks;
+    currentStreak = runningDays;
   } else {
     let runningDays = 0;
     let cursor = minDate;
@@ -346,7 +343,7 @@ export function computeHabitStreak(
   return {
     currentStreak,
     bestStreak,
-    unit: schedule.type === 'weekly_count' ? 'weeks' : 'days',
+    unit: 'days',
     completedToday,
     protectedToday,
     scheduledToday,
