@@ -16,14 +16,7 @@ import {
   upsertWeightLogWithOffline,
 } from '@/features/food/log-queries';
 import type { WeightSummaryData } from '@/features/food/log-types';
-import {
-  cmToIn,
-  inToCm,
-  kgToLb,
-  lbToKg,
-  round1,
-  shiftIsoDate,
-} from '@/lib/nutrition';
+import { cmToIn, inToCm, kgToLb, lbToKg, round1, shiftIsoDate } from '@/lib/nutrition';
 import { cn } from '@/lib/utils/cn';
 import { generateUuid } from '@/lib/utils/uuid';
 import type { BodyMeasurement, UnitSystem } from '@/types';
@@ -404,11 +397,26 @@ function LogBodySheetContent({
           {measurementsOpen ? (
             <div className="grid grid-cols-2 gap-3 border-t border-border/60 p-4">
               {[
-                { id: 'waist', label: `Waist (${lengthUnit})`, value: waist, set: setWaist },
-                { id: 'chest', label: `Chest (${lengthUnit})`, value: chest, set: setChest },
+                {
+                  id: 'waist',
+                  label: `Waist (${lengthUnit})`,
+                  value: waist,
+                  set: setWaist,
+                },
+                {
+                  id: 'chest',
+                  label: `Chest (${lengthUnit})`,
+                  value: chest,
+                  set: setChest,
+                },
                 { id: 'hips', label: `Hips (${lengthUnit})`, value: hips, set: setHips },
                 { id: 'arm', label: `Arm (${lengthUnit})`, value: arm, set: setArm },
-                { id: 'thigh', label: `Thigh (${lengthUnit})`, value: thigh, set: setThigh },
+                {
+                  id: 'thigh',
+                  label: `Thigh (${lengthUnit})`,
+                  value: thigh,
+                  set: setThigh,
+                },
                 {
                   id: 'body-fat',
                   label: 'Body fat (%)',

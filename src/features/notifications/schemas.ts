@@ -110,18 +110,8 @@ export const reminderSettingUpdateSchema = z.object({
     .nullable()
     .optional()
     .default(null),
-  interval_minutes: z
-    .number()
-    .int()
-    .min(30)
-    .max(720)
-    .nullable()
-    .optional()
-    .default(null),
-  days: z
-    .array(z.number().int().min(1).max(7))
-    .min(1, 'Choose at least one day.')
-    .max(7),
+  interval_minutes: z.number().int().min(30).max(720).nullable().optional().default(null),
+  days: z.array(z.number().int().min(1).max(7)).min(1, 'Choose at least one day.').max(7),
 });
 
 export type ReminderSettingInput = z.infer<typeof reminderSettingUpdateSchema>;

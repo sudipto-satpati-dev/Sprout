@@ -94,7 +94,9 @@ function formatPreviousInline(
 
   if (isCardio) {
     const mins = match.duration_sec ? Math.round(match.duration_sec / 60) : null;
-    const dist = match.distance_m ? Math.round((match.distance_m / 1000) * 10) / 10 : null;
+    const dist = match.distance_m
+      ? Math.round((match.distance_m / 1000) * 10) / 10
+      : null;
     if (mins && dist) return `${mins}m · ${dist}km`;
     if (mins) return `${mins} min`;
     if (match.reps) return `${match.reps} reps`;
@@ -310,13 +312,7 @@ export function ActiveWorkoutView({
     });
 
     return () => window.cancelAnimationFrame(frameId);
-  }, [
-    createDraftFromTemplateOrEmpty,
-    freshParam,
-    initialData,
-    templateIdParam,
-    userId,
-  ]);
+  }, [createDraftFromTemplateOrEmpty, freshParam, initialData, templateIdParam, userId]);
 
   // Persist draft on change
   useEffect(() => {
@@ -414,7 +410,9 @@ export function ActiveWorkoutView({
             return { ...row, is_pr: false, pr_kinds: [], est_1rm: null };
           }
           const wKg = parseWeightToKg(row.weight, unitSystem);
-          const repsVal = row.reps.trim() ? Math.max(0, Math.round(Number(row.reps))) : null;
+          const repsVal = row.reps.trim()
+            ? Math.max(0, Math.round(Number(row.reps)))
+            : null;
           const res = evaluateSetAgainstBaseline(
             {
               weightKg: wKg,
@@ -750,7 +748,9 @@ export function ActiveWorkoutView({
                 <button
                   type="button"
                   onClick={handleTogglePause}
-                  aria-label={draft.isPaused ? 'Resume workout timer' : 'Pause workout timer'}
+                  aria-label={
+                    draft.isPaused ? 'Resume workout timer' : 'Pause workout timer'
+                  }
                   className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-soft text-brand-text"
                 >
                   {draft.isPaused ? (

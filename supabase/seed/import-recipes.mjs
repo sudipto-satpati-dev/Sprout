@@ -244,9 +244,7 @@ async function importRecipes(jsonPath = DEFAULT_JSON_PATH) {
 
   for (let i = 0; i < toUpdate.length; i += BATCH_SIZE) {
     const chunk = toUpdate.slice(i, i + BATCH_SIZE);
-    const { error } = await supabase
-      .from('recipes')
-      .upsert(chunk, { onConflict: 'id' });
+    const { error } = await supabase.from('recipes').upsert(chunk, { onConflict: 'id' });
     if (error) {
       throw new Error(`Failed updating recipes batch ${i}: ${error.message}`);
     }
@@ -258,8 +256,7 @@ async function importRecipes(jsonPath = DEFAULT_JSON_PATH) {
 }
 
 const isMain =
-  process.argv[1] &&
-  resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+  process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 
 if (isMain) {
   const customPath = process.argv[2] ? resolve(process.argv[2]) : DEFAULT_JSON_PATH;

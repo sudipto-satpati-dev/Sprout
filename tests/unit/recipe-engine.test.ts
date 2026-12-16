@@ -45,14 +45,86 @@ function makeFood(
 
 describe('Phase 7 Recipe Engine (70% library-first matching + AI curation + review + safety)', () => {
   const eightPantryItems: PantryCandidate[] = [
-    { id: '1', food_id: null, name: 'Paneer', quantity: 250, unit: 'g', grams: 250, expires_on: '2026-12-17', is_staple: false },
-    { id: '2', food_id: null, name: 'Onion', quantity: 3, unit: 'piece', grams: 300, expires_on: null, is_staple: false },
-    { id: '3', food_id: null, name: 'Tomato', quantity: 4, unit: 'piece', grams: 360, expires_on: null, is_staple: false },
-    { id: '4', food_id: null, name: 'Spinach', quantity: 200, unit: 'g', grams: 200, expires_on: null, is_staple: false },
-    { id: '5', food_id: null, name: 'Rolled oats', quantity: 500, unit: 'g', grams: 500, expires_on: null, is_staple: false },
-    { id: '6', food_id: null, name: 'Chickpeas', quantity: 400, unit: 'g', grams: 400, expires_on: null, is_staple: false },
-    { id: '7', food_id: null, name: 'Whole wheat bread', quantity: 6, unit: 'slice', grams: 168, expires_on: null, is_staple: false },
-    { id: '8', food_id: null, name: 'Olive oil', quantity: 250, unit: 'ml', grams: 250, expires_on: null, is_staple: true },
+    {
+      id: '1',
+      food_id: null,
+      name: 'Paneer',
+      quantity: 250,
+      unit: 'g',
+      grams: 250,
+      expires_on: '2026-12-17',
+      is_staple: false,
+    },
+    {
+      id: '2',
+      food_id: null,
+      name: 'Onion',
+      quantity: 3,
+      unit: 'piece',
+      grams: 300,
+      expires_on: null,
+      is_staple: false,
+    },
+    {
+      id: '3',
+      food_id: null,
+      name: 'Tomato',
+      quantity: 4,
+      unit: 'piece',
+      grams: 360,
+      expires_on: null,
+      is_staple: false,
+    },
+    {
+      id: '4',
+      food_id: null,
+      name: 'Spinach',
+      quantity: 200,
+      unit: 'g',
+      grams: 200,
+      expires_on: null,
+      is_staple: false,
+    },
+    {
+      id: '5',
+      food_id: null,
+      name: 'Rolled oats',
+      quantity: 500,
+      unit: 'g',
+      grams: 500,
+      expires_on: null,
+      is_staple: false,
+    },
+    {
+      id: '6',
+      food_id: null,
+      name: 'Chickpeas',
+      quantity: 400,
+      unit: 'g',
+      grams: 400,
+      expires_on: null,
+      is_staple: false,
+    },
+    {
+      id: '7',
+      food_id: null,
+      name: 'Whole wheat bread',
+      quantity: 6,
+      unit: 'slice',
+      grams: 168,
+      expires_on: null,
+      is_staple: false,
+    },
+    {
+      id: '8',
+      food_id: null,
+      name: 'Olive oil',
+      quantity: 250,
+      unit: 'ml',
+      grams: 250,
+      expires_on: null,
+      is_staple: true,
+    },
   ];
 
   const curatedSample: DbRecipeSourceRow[] = (
@@ -62,7 +134,14 @@ describe('Phase 7 Recipe Engine (70% library-first matching + AI curation + revi
       title: string;
       description: string;
       cuisine: string;
-      diet: 'omnivore' | 'vegetarian' | 'eggetarian' | 'vegan' | 'pescatarian' | 'keto' | 'other';
+      diet:
+        | 'omnivore'
+        | 'vegetarian'
+        | 'eggetarian'
+        | 'vegan'
+        | 'pescatarian'
+        | 'keto'
+        | 'other';
       servings: number;
       prep_min: number;
       cook_min: number;
@@ -105,8 +184,22 @@ describe('Phase 7 Recipe Engine (70% library-first matching + AI curation + revi
     searchFoodCandidates: async () =>
       new Map<string, FoodCandidate[]>([
         ['paneer', [makeFood('f-paneer', 'Paneer', 265, 18.3, 1.2, 20.8)]],
-        ['onion', [makeFood('f-onion', 'Onion', 40, 1.1, 9.3, 0.1, [{ unit: 'piece', grams: 100 }])]],
-        ['tomato', [makeFood('f-tomato', 'Tomato', 18, 0.9, 3.9, 0.2, [{ unit: 'piece', grams: 90 }])]],
+        [
+          'onion',
+          [
+            makeFood('f-onion', 'Onion', 40, 1.1, 9.3, 0.1, [
+              { unit: 'piece', grams: 100 },
+            ]),
+          ],
+        ],
+        [
+          'tomato',
+          [
+            makeFood('f-tomato', 'Tomato', 18, 0.9, 3.9, 0.2, [
+              { unit: 'piece', grams: 90 },
+            ]),
+          ],
+        ],
         ['spinach', [makeFood('f-spinach', 'Spinach', 23, 2.9, 3.6, 0.4)]],
         ['olive oil', [makeFood('f-oil', 'Olive oil', 884, 0, 0, 100)]],
         ['peanuts', [makeFood('f-peanut', 'Peanuts', 567, 25.8, 16.1, 49.2)]],
@@ -149,9 +242,9 @@ describe('Phase 7 Recipe Engine (70% library-first matching + AI curation + revi
     for (const r of result.library_recommended) {
       expect(r.pantry_match.pantryMatchRatio).toBeGreaterThanOrEqual(0.7);
     }
-    expect(
-      result.recipes.some((r) => r.title.toLowerCase().includes('peanut')),
-    ).toBe(false);
+    expect(result.recipes.some((r) => r.title.toLowerCase().includes('peanut'))).toBe(
+      false,
+    );
   });
 
   it('calls AI when < 3 library recipes match >= 70% or mode=ai_more, computes DB macros, filters allergens, and submits AI recipes for review', async () => {

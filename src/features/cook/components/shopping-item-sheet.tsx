@@ -31,7 +31,20 @@ interface ShoppingItemSheetProps {
   onDelete: (itemId: string) => Promise<void>;
 }
 
-const COMMON_UNITS = ['', 'g', 'kg', 'ml', 'l', 'piece', 'cup', 'tbsp', 'tsp', 'bunch', 'pack', 'serving'];
+const COMMON_UNITS = [
+  '',
+  'g',
+  'kg',
+  'ml',
+  'l',
+  'piece',
+  'cup',
+  'tbsp',
+  'tsp',
+  'bunch',
+  'pack',
+  'serving',
+];
 
 export function ShoppingItemSheet({
   open,
@@ -42,14 +55,10 @@ export function ShoppingItemSheet({
 }: ShoppingItemSheetProps) {
   const [name, setName] = useState(item?.name ?? '');
   const [quantity, setQuantity] = useState(
-    item?.quantity !== null && item?.quantity !== undefined
-      ? String(item.quantity)
-      : '',
+    item?.quantity !== null && item?.quantity !== undefined ? String(item.quantity) : '',
   );
   const [unit, setUnit] = useState(item?.unit ?? '');
-  const [category, setCategory] = useState<CookingCategory>(
-    item?.category ?? 'Other',
-  );
+  const [category, setCategory] = useState<CookingCategory>(item?.category ?? 'Other');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -57,9 +66,8 @@ export function ShoppingItemSheet({
   if (!open || !item) return null;
 
   const activeItem = item;
-  const unitOptions = unit && !COMMON_UNITS.includes(unit)
-    ? [unit, ...COMMON_UNITS]
-    : COMMON_UNITS;
+  const unitOptions =
+    unit && !COMMON_UNITS.includes(unit) ? [unit, ...COMMON_UNITS] : COMMON_UNITS;
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -132,7 +140,10 @@ export function ShoppingItemSheet({
         ) : null}
 
         <div className="space-y-1.5">
-          <label htmlFor="shopping-edit-name" className="text-xs font-semibold text-foreground">
+          <label
+            htmlFor="shopping-edit-name"
+            className="text-xs font-semibold text-foreground"
+          >
             Item name
           </label>
           <Input
@@ -145,7 +156,10 @@ export function ShoppingItemSheet({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="shopping-edit-qty" className="text-xs font-semibold text-foreground">
+            <label
+              htmlFor="shopping-edit-qty"
+              className="text-xs font-semibold text-foreground"
+            >
               Quantity
             </label>
             <Input
@@ -160,7 +174,10 @@ export function ShoppingItemSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="shopping-edit-unit" className="text-xs font-semibold text-foreground">
+            <label
+              htmlFor="shopping-edit-unit"
+              className="text-xs font-semibold text-foreground"
+            >
               Unit
             </label>
             <select

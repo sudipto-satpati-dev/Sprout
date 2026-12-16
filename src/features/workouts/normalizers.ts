@@ -201,8 +201,7 @@ export function buildExerciseProgressData(
       if (s.is_warmup) continue;
       const w = s.weight_kg ?? 0;
       const r = s.reps ?? 0;
-      const e1rm =
-        s.est_1rm !== null && s.est_1rm > 0 ? s.est_1rm : estimate1RM(w, r);
+      const e1rm = s.est_1rm !== null && s.est_1rm > 0 ? s.est_1rm : estimate1RM(w, r);
 
       if (w > heaviestWeightKg) heaviestWeightKg = w;
       if (r > mostReps) mostReps = r;

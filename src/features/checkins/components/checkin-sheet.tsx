@@ -1,15 +1,7 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Leaf,
-  Loader2,
-  Moon,
-  Sparkles,
-  Sun,
-  Thermometer,
-  X,
-} from 'lucide-react';
+import { Leaf, Loader2, Moon, Sparkles, Sun, Thermometer, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
 import { Button } from '@/components/ui/button';
@@ -117,9 +109,7 @@ function CheckInSheetContent({
     checkinsQuery.data?.history.find((c) => c.log_date === todayIso) ??
     null;
 
-  const [sleepHours, setSleepHours] = useState<number>(
-    existing?.sleep_hours ?? 7.5,
-  );
+  const [sleepHours, setSleepHours] = useState<number>(existing?.sleep_hours ?? 7.5);
   const [bedTime, setBedTime] = useState<string>(
     existing?.bed_time ? existing.bed_time.slice(0, 5) : '23:15',
   );
@@ -130,12 +120,8 @@ function CheckInSheetContent({
   const [energy, setEnergy] = useState<number | null>(existing?.energy ?? 3);
   const [stress, setStress] = useState<number | null>(existing?.stress ?? 2);
   const [note, setNote] = useState<string>(existing?.note ?? '');
-  const [isRestDay, setIsRestDay] = useState<boolean>(
-    Boolean(existing?.is_rest_day),
-  );
-  const [isSickDay, setIsSickDay] = useState<boolean>(
-    Boolean(existing?.is_sick_day),
-  );
+  const [isRestDay, setIsRestDay] = useState<boolean>(Boolean(existing?.is_rest_day));
+  const [isSickDay, setIsSickDay] = useState<boolean>(Boolean(existing?.is_sick_day));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -161,10 +147,8 @@ function CheckInSheetContent({
     const checkinId = existing?.id ?? generateUuid();
     const checkinsKey = ['checkins', userId];
     const habitsKey = ['habits', userId];
-    const previousCheckins =
-      queryClient.getQueryData<CheckinsOverviewData>(checkinsKey);
-    const previousHabits =
-      queryClient.getQueryData<HabitsOverviewData>(habitsKey);
+    const previousCheckins = queryClient.getQueryData<CheckinsOverviewData>(checkinsKey);
+    const previousHabits = queryClient.getQueryData<HabitsOverviewData>(habitsKey);
 
     const newEntry: DailyCheckin = {
       id: checkinId,
@@ -240,9 +224,7 @@ function CheckInSheetContent({
         saveHabitsSnapshot(userId, previousHabits);
       }
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Could not save check-in. Please try again.',
+        err instanceof Error ? err.message : 'Could not save check-in. Please try again.',
       );
     } finally {
       setSaving(false);

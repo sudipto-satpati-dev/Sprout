@@ -853,7 +853,8 @@ export function TodayDashboardView({
               <h3 className="text-sm font-bold text-foreground">Today&apos;s workout</h3>
               {todayWorkouts.length > 0 && todayWorkouts[0] ? (
                 <p className="truncate text-xs text-muted-foreground">
-                  {todayWorkouts[0].name} · {Math.max(1, Math.round(todayWorkouts[0].durationSec / 60))} min
+                  {todayWorkouts[0].name} ·{' '}
+                  {Math.max(1, Math.round(todayWorkouts[0].durationSec / 60))} min
                   {todayWorkouts[0].est_kcal_burned
                     ? ` · ${todayWorkouts[0].est_kcal_burned} kcal`
                     : ''}

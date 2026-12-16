@@ -20,9 +20,7 @@ async function removeUserStorageBucketObjects(
 
   if (error || !files || files.length === 0) return;
 
-  const paths = files
-    .filter((f) => Boolean(f.name))
-    .map((f) => `${userId}/${f.name}`);
+  const paths = files.filter((f) => Boolean(f.name)).map((f) => `${userId}/${f.name}`);
 
   if (paths.length > 0) {
     await adminClient.storage.from(bucket).remove(paths);

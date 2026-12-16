@@ -8,7 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { CustomExerciseSheet } from '@/features/workouts/components/custom-exercise-sheet';
-import { getWorkoutsOverviewClient, saveWorkoutsSnapshot } from '@/features/workouts/queries';
+import {
+  getWorkoutsOverviewClient,
+  saveWorkoutsSnapshot,
+} from '@/features/workouts/queries';
 import type { WorkoutsOverviewData } from '@/features/workouts/types';
 import {
   EQUIPMENT_FILTER_CHIPS,
@@ -57,7 +60,8 @@ export function ExerciseLibraryView({
         if (eq !== equipmentFilter.toLowerCase()) return false;
       }
       if (q) {
-        const haystack = `${ex.name} ${ex.primary_muscle} ${ex.equipment ?? ''}`.toLowerCase();
+        const haystack =
+          `${ex.name} ${ex.primary_muscle} ${ex.equipment ?? ''}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
@@ -211,11 +215,7 @@ export function ExerciseLibraryView({
       ) : (
         <div className="space-y-2.5">
           {filtered.map((ex) => (
-            <Link
-              key={ex.id}
-              href={`/workouts/exercises/${ex.id}`}
-              className="block"
-            >
+            <Link key={ex.id} href={`/workouts/exercises/${ex.id}`} className="block">
               <Card className="flex items-center justify-between gap-3 p-3.5 hover:bg-muted/30 transition-colors">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-primary-soft/60 text-brand-text">

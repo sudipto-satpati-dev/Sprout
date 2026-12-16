@@ -217,7 +217,9 @@ function parseJsonIngredients(raw: Json): RecipeIngredientEntry[] {
       name,
       food_id: typeof rec.food_id === 'string' ? rec.food_id : null,
       quantity:
-        typeof rec.quantity === 'number' && Number.isFinite(rec.quantity) && rec.quantity > 0
+        typeof rec.quantity === 'number' &&
+        Number.isFinite(rec.quantity) &&
+        rec.quantity > 0
           ? rec.quantity
           : 1,
       unit: typeof rec.unit === 'string' && rec.unit.trim() ? rec.unit.trim() : 'g',
@@ -258,7 +260,9 @@ async function createSupabaseIngredientLookupDeps(params: {
   timezone: string;
 }): Promise<IngredientLookupDeps> {
   const { supabase, adminClient, userId, timezone } = params;
-  const { data: genericRows } = await supabase.from('generic_units').select('unit, grams');
+  const { data: genericRows } = await supabase
+    .from('generic_units')
+    .select('unit, grams');
   const genericUnitOverrides: Record<string, number> = {};
   for (const row of genericRows ?? []) {
     genericUnitOverrides[row.unit.toLowerCase()] = Number(row.grams);
@@ -390,7 +394,8 @@ async function resolveAiRecipesThroughFoodEngine(params: {
     for (const ing of recipe.ingredients) {
       const parsed = parseFoodSegment(`${ing.quantity} ${ing.unit} ${ing.name}`);
       const normKey = normalizeText(parsed.phrase || ing.name);
-      const candidates = candidateMap.get(normKey) ?? candidateMap.get(normalizeText(ing.name)) ?? [];
+      const candidates =
+        candidateMap.get(normKey) ?? candidateMap.get(normalizeText(ing.name)) ?? [];
       const firstPass = resolveParsedSegmentWithCandidates({
         segment: {
           ...parsed,
@@ -569,7 +574,10 @@ export async function runRecipeSuggestionEngine(params: {
   readCache?: (key: string) => Promise<AiRecipeSuggestResponse | null>;
   writeCache?: (key: string, response: AiRecipeSuggestResponse) => Promise<void>;
   checkQuota?: () => Promise<{ allowed: boolean }>;
-  recordUsage?: (status: 'ok' | 'error' | 'quota' | 'cache_hit', latencyMs?: number) => Promise<void>;
+  recordUsage?: (
+    status: 'ok' | 'error' | 'quota' | 'cache_hit',
+    latencyMs?: number,
+  ) => Promise<void>;
   generateRecipesJson?: JsonGenerator;
   persistAiRecipes?: (recipes: RecipeSuggestionPayload[]) => Promise<void>;
 }): Promise<RecipeSuggestEngineResponse> {
@@ -735,8 +743,7 @@ export async function runRecipeSuggestionEngine(params: {
 
   const shouldTryAi =
     prioritizedPantry.length > 0 &&
-    (request.mode === 'ai_more' ||
-      (request.mode === 'auto' && !hasEnoughLibraryMatches));
+    (request.mode === 'ai_more' || (request.mode === 'auto' && !hasEnoughLibraryMatches));
 
   if (request.mode === 'auto' && hasEnoughLibraryMatches) {
     aiMessage = `Matched ${libraryRecommended.length} recipes from our library (70%+ pantry match, 0 AI calls).`;
@@ -901,11 +908,7 @@ export async function runRecipeSuggestionEngine(params: {
   const topAiGenerated = aiGeneratedCombined.slice(0, RECIPE_SUGGEST_MAX_RESULTS);
   const topOtherLibrary = otherLibrary.slice(0, 6);
 
-  const combinedFlat = [
-    ...topLibraryRecommended,
-    ...topAiGenerated,
-    ...topOtherLibrary,
-  ];
+  const combinedFlat = [...topLibraryRecommended, ...topAiGenerated, ...topOtherLibrary];
 
   return {
     recipes: combinedFlat,
@@ -917,7 +920,8 @@ export async function runRecipeSuggestionEngine(params: {
     ai_status: aiStatus,
     ...(aiErrorCode ? { ai_error_code: aiErrorCode } : {}),
     ...(aiMessage ? { ai_message: aiMessage } : {}),
-    fallback_used: aiStatus === 'quota' || aiStatus === 'unavailable' || aiStatus === 'fallback',
+    fallback_used:
+      aiStatus === 'quota' || aiStatus === 'unavailable' || aiStatus === 'fallback',
   };
 }
 
@@ -937,9 +941,7 @@ export async function generateAndResolveRecipes(params: {
     await Promise.all([
       supabase
         .from('profiles')
-        .select(
-          'timezone, diet, allergies, cuisines, calorie_target, protein_target_g',
-        )
+        .select('timezone, diet, allergies, cuisines, calorie_target, protein_target_g')
         .eq('id', userId)
         .maybeSingle(),
       supabase
@@ -950,13 +952,17 @@ export async function generateAndResolveRecipes(params: {
         .maybeSingle(),
       supabase
         .from('pantry_items')
-        .select('id, food_id, name, quantity, unit, grams, category, expires_on, is_staple')
+        .select(
+          'id, food_id, name, quantity, unit, grams, category, expires_on, is_staple',
+        )
         .eq('user_id', userId)
         .order('updated_at', { ascending: false }),
       supabase
         .from('recipes')
         .select('*')
-        .or(`user_id.eq.${userId},and(is_public.eq.true,verified.eq.true),user_id.is.null`)
+        .or(
+          `user_id.eq.${userId},and(is_public.eq.true,verified.eq.true),user_id.is.null`,
+        )
         .order('created_at', { ascending: false }),
       supabase.from('recipe_favorites').select('recipe_id').eq('user_id', userId),
     ]);

@@ -1,9 +1,6 @@
 import 'server-only';
 
-import {
-  REMINDER_PRESETS,
-  type ReminderType,
-} from '@/features/notifications/schemas';
+import { REMINDER_PRESETS, type ReminderType } from '@/features/notifications/schemas';
 import { createClient } from '@/lib/supabase/server';
 import type { NotificationRow, ReminderSetting } from '@/types';
 
@@ -51,7 +48,10 @@ export function mergeReminderSettingsWithPresets(
       enabled: existing.enabled,
       time_local: normalizeTimeHHMM(existing.time_local, preset.defaultTimeLocal),
       end_time_local: existing.end_time_local
-        ? normalizeTimeHHMM(existing.end_time_local, preset.defaultEndTimeLocal ?? '20:00')
+        ? normalizeTimeHHMM(
+            existing.end_time_local,
+            preset.defaultEndTimeLocal ?? '20:00',
+          )
         : null,
       interval_minutes: existing.interval_minutes,
       days: existing.days.length > 0 ? existing.days : [...preset.defaultDays],
@@ -74,9 +74,7 @@ export async function getNotificationsServer(
   return data ?? [];
 }
 
-export async function getUnreadNotificationsCountServer(
-  userId: string,
-): Promise<number> {
+export async function getUnreadNotificationsCountServer(userId: string): Promise<number> {
   const supabase = await createClient();
   const { count } = await supabase
     .from('notifications')

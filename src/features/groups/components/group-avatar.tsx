@@ -108,7 +108,11 @@ export function MemberAvatar({
       <img
         src={avatarUrl}
         alt={label}
-        className={cn('shrink-0 rounded-full object-cover bg-muted', sizeClass, className)}
+        className={cn(
+          'shrink-0 rounded-full object-cover bg-muted',
+          sizeClass,
+          className,
+        )}
       />
     );
   }

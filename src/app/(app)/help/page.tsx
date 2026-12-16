@@ -43,8 +43,8 @@ export default function HelpPage() {
             <p className="font-semibold text-foreground">How does food logging work?</p>
             <p>
               Type natural phrases like &ldquo;2 rotis and 1 bowl dal&rdquo; on Add food.
-              Sprout matches verified database items first and clearly marks AI
-              estimates so you can adjust grams anytime.
+              Sprout matches verified database items first and clearly marks AI estimates
+              so you can adjust grams anytime.
             </p>
           </div>
           <div>

@@ -1,9 +1,6 @@
 'use client';
 
-import {
-  dailyCheckinSchema,
-  type DailyCheckinInput,
-} from '@/features/checkins/schemas';
+import { dailyCheckinSchema, type DailyCheckinInput } from '@/features/checkins/schemas';
 import type { CheckinsOverviewData } from '@/features/checkins/types';
 import { shiftIsoDate } from '@/lib/nutrition';
 import { enqueueMutation } from '@/lib/offline/queue';
@@ -19,10 +16,7 @@ function getCheckinsSnapshotKey(userId: string): string {
   return `${CHECKINS_SNAPSHOT_PREFIX}${userId}`;
 }
 
-export function saveCheckinsSnapshot(
-  userId: string,
-  data: CheckinsOverviewData,
-): void {
+export function saveCheckinsSnapshot(userId: string, data: CheckinsOverviewData): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(getCheckinsSnapshotKey(userId), JSON.stringify(data));

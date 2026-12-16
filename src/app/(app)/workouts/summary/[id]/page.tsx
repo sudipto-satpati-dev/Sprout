@@ -15,9 +15,7 @@ interface WorkoutSummaryPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function WorkoutSummaryPage({
-  params,
-}: WorkoutSummaryPageProps) {
+export default async function WorkoutSummaryPage({ params }: WorkoutSummaryPageProps) {
   const profile = await getCurrentProfile();
   if (!profile) {
     redirect('/login');

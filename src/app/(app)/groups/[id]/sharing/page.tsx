@@ -16,9 +16,7 @@ interface GroupSharingPageProps {
   params: Promise<{ id: string }>;
 }
 
-export default async function GroupSharingPage({
-  params,
-}: GroupSharingPageProps) {
+export default async function GroupSharingPage({ params }: GroupSharingPageProps) {
   const profile = await getCurrentProfile();
   if (!profile) {
     redirect('/login');

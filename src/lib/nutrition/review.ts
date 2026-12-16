@@ -78,7 +78,10 @@ export function computeHomeCookedPct(homeMeals: number, totalMeals: number): num
   return Math.min(100, Math.round((Math.max(0, homeMeals) / totalMeals) * 100));
 }
 
-export function computeHabitCompletionPct(doneCount: number, scheduledCount: number): number {
+export function computeHabitCompletionPct(
+  doneCount: number,
+  scheduledCount: number,
+): number {
   if (scheduledCount <= 0) return 0;
   return Math.min(100, Math.round((Math.max(0, doneCount) / scheduledCount) * 100));
 }

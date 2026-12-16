@@ -173,9 +173,7 @@ export async function getGroupsHomeClient(
 
   return {
     groups: groupCards,
-    friends: normalizeFriendRows(
-      (friendsRes.data ?? []) as Record<string, unknown>[],
-    ),
+    friends: normalizeFriendRows((friendsRes.data ?? []) as Record<string, unknown>[]),
   };
 }
 
@@ -292,9 +290,7 @@ export async function getGroupDetailClient(
     leaderboard: normalizeLeaderboardRows(
       (lbRes.data ?? []) as Record<string, unknown>[],
     ),
-    challenges: normalizeChallengeRows(
-      (chalRes.data ?? []) as Record<string, unknown>[],
-    ),
+    challenges: normalizeChallengeRows((chalRes.data ?? []) as Record<string, unknown>[]),
     feed: buildGroupFeedItems(
       (feedRes.data ?? []) as Record<string, unknown>[],
       (reactionsRes.data ?? []) as Reaction[],
@@ -348,10 +344,7 @@ export async function joinGroupClient(codeInput: string): Promise<string> {
   return data;
 }
 
-export async function leaveGroupClient(
-  groupId: string,
-  userId: string,
-): Promise<void> {
+export async function leaveGroupClient(groupId: string, userId: string): Promise<void> {
   const supabase = createClient();
   const { error } = await supabase
     .from('group_members')
@@ -589,10 +582,7 @@ export async function respondFriendRequestClient(
 ): Promise<void> {
   const supabase = createClient();
   if (action === 'decline') {
-    const { error } = await supabase
-      .from('friendships')
-      .delete()
-      .eq('id', friendshipId);
+    const { error } = await supabase.from('friendships').delete().eq('id', friendshipId);
     if (error) throw new Error(error.message);
     return;
   }

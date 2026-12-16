@@ -5,7 +5,7 @@ import type { NextConfig } from 'next';
 function getLocalLanOrigins(): string[] {
   if (process.env.NODE_ENV !== 'development') return [];
 
-  const origins = new Set<string>();
+  const origins = new Set<string>(['localhost', '127.0.0.1']);
   const interfaces = networkInterfaces();
   for (const entries of Object.values(interfaces)) {
     for (const entry of entries ?? []) {

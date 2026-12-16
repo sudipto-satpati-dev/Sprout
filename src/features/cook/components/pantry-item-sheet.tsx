@@ -44,17 +44,13 @@ export function PantryItemSheet({
 }: PantryItemSheetProps) {
   const [name, setName] = useState(item?.name ?? '');
   const [quantity, setQuantity] = useState(
-    item?.quantity !== null && item?.quantity !== undefined
-      ? String(item.quantity)
-      : '1',
+    item?.quantity !== null && item?.quantity !== undefined ? String(item.quantity) : '1',
   );
   const [unit, setUnit] = useState(item?.unit ?? 'g');
   const [grams, setGrams] = useState(
     item?.grams !== null && item?.grams !== undefined ? String(item.grams) : '',
   );
-  const [category, setCategory] = useState<CookingCategory>(
-    item?.category ?? 'Other',
-  );
+  const [category, setCategory] = useState<CookingCategory>(item?.category ?? 'Other');
   const [expiresOn, setExpiresOn] = useState(item?.expires_on ?? '');
   const [isStaple, setIsStaple] = useState(Boolean(item?.is_staple));
   const [error, setError] = useState<string | null>(null);
@@ -179,7 +175,10 @@ export function PantryItemSheet({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="pantry-unit" className="text-xs font-semibold text-foreground">
+            <label
+              htmlFor="pantry-unit"
+              className="text-xs font-semibold text-foreground"
+            >
               Unit
             </label>
             <select

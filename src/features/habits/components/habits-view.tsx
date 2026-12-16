@@ -97,9 +97,7 @@ export function HabitsView({
   }, [todayIso]);
   const [createOpen, setCreateOpen] = useState(false);
   const [createPreset, setCreatePreset] = useState<HabitFormInput | null>(null);
-  const [suggestionsOpen, setSuggestionsOpen] = useState(
-    initialData.habits.length === 0,
-  );
+  const [suggestionsOpen, setSuggestionsOpen] = useState(initialData.habits.length === 0);
   const [suggestionCategory, setSuggestionCategory] =
     useState<HabitSuggestionCategory>('goal');
   const [addingRecId, setAddingRecId] = useState<string | null>(null);
@@ -117,10 +115,7 @@ export function HabitsView({
   });
 
   const data = habitsQuery.data ?? initialData;
-  const protectedSet = useMemo(
-    () => new Set(data.protectedDates),
-    [data.protectedDates],
-  );
+  const protectedSet = useMemo(() => new Set(data.protectedDates), [data.protectedDates]);
   const selectedIsProtected = protectedSet.has(selectedDate);
 
   const logsByHabitId = useMemo(() => {
@@ -383,8 +378,7 @@ export function HabitsView({
     const queryKey = ['habits', userId];
     const checkinsKey = ['checkins', userId];
     const previous = queryClient.getQueryData<HabitsOverviewData>(queryKey) ?? data;
-    const prevCheckins =
-      queryClient.getQueryData<CheckinsOverviewData>(checkinsKey);
+    const prevCheckins = queryClient.getQueryData<CheckinsOverviewData>(checkinsKey);
 
     const existing =
       (selectedDate === todayIso ? previous.todayCheckin : null) ??
@@ -392,9 +386,13 @@ export function HabitsView({
       null;
 
     const nextIsRest =
-      mode === 'rest' ? !(existing?.is_rest_day ?? selectedIsProtected) : Boolean(existing?.is_rest_day);
+      mode === 'rest'
+        ? !(existing?.is_rest_day ?? selectedIsProtected)
+        : Boolean(existing?.is_rest_day);
     const nextIsSick =
-      mode === 'sick' ? !(existing?.is_sick_day ?? false) : Boolean(existing?.is_sick_day);
+      mode === 'sick'
+        ? !(existing?.is_sick_day ?? false)
+        : Boolean(existing?.is_sick_day);
     const nextProtected = nextIsRest || nextIsSick;
 
     const nextProtectedDates = nextProtected
@@ -979,9 +977,7 @@ export function HabitsView({
               <Button
                 type="button"
                 variant="secondary"
-                onClick={() =>
-                  setNumericInput(String(numericHabit.target_value ?? 1))
-                }
+                onClick={() => setNumericInput(String(numericHabit.target_value ?? 1))}
                 className="flex-1"
               >
                 Hit goal

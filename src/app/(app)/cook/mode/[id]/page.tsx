@@ -19,10 +19,7 @@ interface CookModePageProps {
   searchParams: Promise<{ servings?: string }>;
 }
 
-export default async function CookModePage({
-  params,
-  searchParams,
-}: CookModePageProps) {
+export default async function CookModePage({ params, searchParams }: CookModePageProps) {
   const profile = await getCurrentProfile();
   if (!profile) {
     redirect('/login');

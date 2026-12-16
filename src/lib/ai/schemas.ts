@@ -60,7 +60,14 @@ export const aiRecipeIngredientSchema = z.object({
 export const aiRecipeStepSchema = z.object({
   n: z.number().int().positive().max(40),
   text: z.string().trim().min(1).max(600),
-  timer_seconds: z.number().int().positive().max(7200).nullable().optional().default(null),
+  timer_seconds: z
+    .number()
+    .int()
+    .positive()
+    .max(7200)
+    .nullable()
+    .optional()
+    .default(null),
 });
 
 export const aiRecipeItemSchema = z.object({

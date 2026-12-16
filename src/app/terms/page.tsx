@@ -82,7 +82,10 @@ export default function TermsPage() {
 
           <p className="pt-2 text-xs text-muted-foreground">
             See also our{' '}
-            <Link href="/privacy" className="font-semibold text-brand-text hover:underline">
+            <Link
+              href="/privacy"
+              className="font-semibold text-brand-text hover:underline"
+            >
               Privacy Policy
             </Link>
             .

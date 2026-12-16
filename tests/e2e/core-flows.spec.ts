@@ -34,11 +34,15 @@ test.describe('Sprout core v1 E2E flows', () => {
     await page.getByRole('button', { name: 'Next' }).click();
 
     // Step 3: Lifestyle
-    await expect(page.getByRole('heading', { name: 'How active are you?' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'How active are you?' }),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Next' }).click();
 
     // Step 4: Food preferences
-    await expect(page.getByRole('heading', { name: 'Your food preferences' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Your food preferences' }),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Next' }).click();
 
     // Step 5: Your daily plan
@@ -77,7 +81,10 @@ test.describe('Sprout core v1 E2E flows', () => {
     await expect(page.getByRole('heading', { name: 'Workouts' })).toBeVisible();
     await expect(page.getByText('Push Day').first()).toBeVisible();
 
-    await page.getByRole('link', { name: /start workout/i }).first().click();
+    await page
+      .getByRole('link', { name: /start workout/i })
+      .first()
+      .click();
     await page.waitForURL('**/workouts/active**');
 
     await expect(page.getByText('Barbell Bench Press')).toBeVisible();
@@ -113,7 +120,10 @@ test.describe('Sprout core v1 E2E flows', () => {
     await page.goto('/groups');
     await expect(page.getByRole('heading', { name: /groups/i })).toBeVisible();
 
-    await page.getByRole('button', { name: /join with code/i }).first().click();
+    await page
+      .getByRole('button', { name: /join with code/i })
+      .first()
+      .click();
     await page.getByLabel('Invite code').fill('WARR1234');
     await page.getByRole('button', { name: /^join group$/i }).click();
 

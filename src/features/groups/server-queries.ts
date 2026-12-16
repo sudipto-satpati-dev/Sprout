@@ -14,7 +14,11 @@ import type {
   GroupSummaryMember,
   InvitePreviewData,
 } from '@/features/groups/types';
-import { getWeekDates, normalizeShareSettings, type ShareSettings } from '@/lib/nutrition';
+import {
+  getWeekDates,
+  normalizeShareSettings,
+  type ShareSettings,
+} from '@/lib/nutrition';
 import { createClient } from '@/lib/supabase/server';
 import type { Reaction } from '@/types';
 

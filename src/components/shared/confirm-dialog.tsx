@@ -37,12 +37,7 @@ export function ConfirmDialog({
   if (!open) return null;
 
   const isDestructive = variant === 'destructive';
-  const Icon =
-    icon === 'logout'
-      ? LogOut
-      : icon === 'warning'
-        ? AlertTriangle
-        : Trash2;
+  const Icon = icon === 'logout' ? LogOut : icon === 'warning' ? AlertTriangle : Trash2;
 
   return (
     <BottomSheetBackdrop
@@ -65,12 +60,8 @@ export function ConfirmDialog({
             <Icon className="h-5 w-5" strokeWidth={1.85} />
           </div>
           <div className="min-w-0 space-y-1">
-            <h3 className="text-base font-bold leading-snug text-foreground">
-              {title}
-            </h3>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {description}
-            </p>
+            <h3 className="text-base font-bold leading-snug text-foreground">{title}</h3>
+            <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
           </div>
         </div>
 

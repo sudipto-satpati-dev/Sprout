@@ -21,10 +21,6 @@ export default async function GroupsPage() {
   const initialData = await getGroupsHomeServer(profile.id, todayIso);
 
   return (
-    <GroupsHomeView
-      userId={profile.id}
-      todayIso={todayIso}
-      initialData={initialData}
-    />
+    <GroupsHomeView userId={profile.id} todayIso={todayIso} initialData={initialData} />
   );
 }

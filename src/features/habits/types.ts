@@ -1,7 +1,4 @@
-import type {
-  HabitStreakSummary,
-  HabitSchedule,
-} from '@/lib/nutrition';
+import type { HabitStreakSummary, HabitSchedule } from '@/lib/nutrition';
 import type { DailyCheckin, Habit, HabitLog } from '@/types';
 
 export interface HabitsOverviewData {

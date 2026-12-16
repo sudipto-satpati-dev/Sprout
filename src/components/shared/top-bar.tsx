@@ -48,7 +48,10 @@ const ROUTE_TITLES: [string, { title: string; subtitle?: string }][] = [
   ['/review', { title: 'Weekly Review' }],
 ];
 
-function getInitials(displayName?: string | null, username?: string | null): string | null {
+function getInitials(
+  displayName?: string | null,
+  username?: string | null,
+): string | null {
   const source = (displayName?.trim() || username?.trim() || '').trim();
   if (!source) return null;
   const parts = source.split(/\s+/).filter(Boolean);
@@ -65,12 +68,7 @@ interface TopBarProps {
   avatarUrl?: string | null;
 }
 
-export function TopBar({
-  userId,
-  username,
-  displayName,
-  avatarUrl,
-}: TopBarProps) {
+export function TopBar({ userId, username, displayName, avatarUrl }: TopBarProps) {
   const pathname = usePathname();
   const matched = ROUTE_TITLES.find(([route]) => pathname.startsWith(route))?.[1] ?? {
     title: 'Sprout',

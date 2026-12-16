@@ -42,8 +42,8 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p>
               Sprout stores the account details, nutrition logs, workouts, body metrics,
-              habits, pantry items, recipes, and reminder preferences you enter so the
-              app can compute your daily progress and sync across devices.
+              habits, pantry items, recipes, and reminder preferences you enter so the app
+              can compute your daily progress and sync across devices.
             </p>
           </section>
 
@@ -78,7 +78,10 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p>
               You can download all of your data in JSON or CSV format at any time from{' '}
-              <Link href="/settings/data" className="font-semibold text-brand-text hover:underline">
+              <Link
+                href="/settings/data"
+                className="font-semibold text-brand-text hover:underline"
+              >
                 Settings &rarr; Data and account
               </Link>
               , or permanently delete your account and all associated logs and uploaded

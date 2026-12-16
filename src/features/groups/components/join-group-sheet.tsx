@@ -69,9 +69,7 @@ export function JoinGroupSheet({
               <Users className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-foreground">
-                Join with code
-              </h2>
+              <h2 className="text-lg font-semibold text-foreground">Join with code</h2>
               <p className="text-xs text-muted-foreground">
                 Enter an 8-character group invite code
               </p>
@@ -108,8 +106,8 @@ export function JoinGroupSheet({
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Your weight, calories, and progress photos stay private by default. You
-            can adjust sharing anytime inside the group.
+            Your weight, calories, and progress photos stay private by default. You can
+            adjust sharing anytime inside the group.
           </p>
 
           {error ? (

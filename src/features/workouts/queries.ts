@@ -50,10 +50,7 @@ function getActiveDraftKey(userId: string): string {
   return `${ACTIVE_WORKOUT_DRAFT_PREFIX}${userId}`;
 }
 
-export function saveWorkoutsSnapshot(
-  userId: string,
-  data: WorkoutsOverviewData,
-): void {
+export function saveWorkoutsSnapshot(userId: string, data: WorkoutsOverviewData): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(getWorkoutsSnapshotKey(userId), JSON.stringify(data));
@@ -73,10 +70,7 @@ export function readWorkoutsSnapshot(userId: string): WorkoutsOverviewData | nul
   }
 }
 
-export function saveActiveWorkoutDraft(
-  userId: string,
-  draft: ActiveWorkoutDraft,
-): void {
+export function saveActiveWorkoutDraft(userId: string, draft: ActiveWorkoutDraft): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(getActiveDraftKey(userId), JSON.stringify(draft));
@@ -433,20 +427,18 @@ export async function upsertWorkoutTemplateWithOffline(
         .eq('template_id', templateId);
       if (delErr) throw new Error(delErr.message);
 
-      const { error: insErr } = await supabase
-        .from('workout_template_exercises')
-        .insert(
-          normalizedExercises.map((ex) => ({
-            id: ex.id,
-            template_id: templateId,
-            exercise_id: ex.exercise_id,
-            position: ex.position,
-            target_sets: ex.target_sets,
-            target_reps_min: ex.target_reps_min,
-            target_reps_max: ex.target_reps_max,
-            rest_seconds: ex.rest_seconds,
-          })),
-        );
+      const { error: insErr } = await supabase.from('workout_template_exercises').insert(
+        normalizedExercises.map((ex) => ({
+          id: ex.id,
+          template_id: templateId,
+          exercise_id: ex.exercise_id,
+          position: ex.position,
+          target_sets: ex.target_sets,
+          target_reps_min: ex.target_reps_min,
+          target_reps_max: ex.target_reps_max,
+          rest_seconds: ex.rest_seconds,
+        })),
+      );
       if (insErr) throw new Error(insErr.message);
     },
   );
@@ -522,11 +514,7 @@ export async function saveWorkoutSessionWithOffline(
     created_at: parsed.ended_at,
   }));
 
-  const summary = buildWorkoutSessionSummaries(
-    [sessionRow],
-    setRows,
-    exerciseById,
-  )[0];
+  const summary = buildWorkoutSessionSummaries([sessionRow], setRows, exerciseById)[0];
 
   if (!summary) {
     throw new Error('Failed to build workout session summary');
@@ -598,10 +586,7 @@ export async function saveWorkoutSessionWithOffline(
 
   const snap = readWorkoutsSnapshot(userId);
   if (snap) {
-    const nextSessions = [
-      summary,
-      ...snap.sessions.filter((s) => s.id !== summary.id),
-    ];
+    const nextSessions = [summary, ...snap.sessions.filter((s) => s.id !== summary.id)];
     saveWorkoutsSnapshot(userId, {
       ...snap,
       sessions: nextSessions,

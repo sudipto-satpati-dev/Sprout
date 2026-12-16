@@ -70,8 +70,7 @@ export function JoinInviteCard({ initialCode, preview }: JoinInviteCardProps) {
                 {preview.name}
               </h3>
               <p className="text-xs text-muted-foreground">
-                {preview.memberCount}{' '}
-                {preview.memberCount === 1 ? 'member' : 'members'}
+                {preview.memberCount} {preview.memberCount === 1 ? 'member' : 'members'}
               </p>
             </div>
           </div>

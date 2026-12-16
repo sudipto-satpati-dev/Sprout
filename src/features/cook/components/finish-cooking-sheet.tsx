@@ -100,10 +100,7 @@ export function FinishCookingSheet({
   }
 
   return (
-    <BottomSheetBackdrop
-      ariaLabel="Enjoy your meal"
-      onClose={() => onOpenChange(false)}
-    >
+    <BottomSheetBackdrop ariaLabel="Enjoy your meal" onClose={() => onOpenChange(false)}>
       <div className="relative w-full max-w-md rounded-t-[28px] border border-border bg-card p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto safe-bottom">
         <div className="flex items-center justify-between">
           <div className="w-10" />
@@ -120,9 +117,7 @@ export function FinishCookingSheet({
 
         <div className="flex items-center justify-center gap-2 rounded-full bg-primary-soft px-3.5 py-2 text-xs font-semibold text-brand-text">
           <Sparkles className="h-4 w-4" />
-          <span>
-            Home-cooked meal #{homeCookedThisMonth + 1} this month
-          </span>
+          <span>Home-cooked meal #{homeCookedThisMonth + 1} this month</span>
         </div>
 
         {error ? (
@@ -139,7 +134,9 @@ export function FinishCookingSheet({
           {!hideCalories ? (
             <p className="text-xs text-muted-foreground">
               {Math.round(recipe.kcal_per_serving)} kcal per serving ·{' '}
-              <span className="font-semibold text-foreground">{totalKcal} kcal total</span>
+              <span className="font-semibold text-foreground">
+                {totalKcal} kcal total
+              </span>
             </p>
           ) : null}
           <div className="flex flex-wrap gap-1.5">

@@ -35,10 +35,7 @@ import { emitActivityEventClient } from '@/features/groups/activity';
 import { CreateChallengeSheet } from '@/features/groups/components/create-challenge-sheet';
 import { MemberAvatar } from '@/features/groups/components/group-avatar';
 import { GroupMembersSheet } from '@/features/groups/components/group-members-sheet';
-import {
-  formatFeedHeadline,
-  QUICK_CHEER_MESSAGES,
-} from '@/features/groups/normalizers';
+import { formatFeedHeadline, QUICK_CHEER_MESSAGES } from '@/features/groups/normalizers';
 import {
   deleteChallengeClient,
   getGroupDetailClient,
@@ -168,9 +165,7 @@ export function GroupDetailView({
 
   const topThree = detail.leaderboard.slice(0, 3);
   const featuredChallenge =
-    detail.challenges.find((c) => c.endsOn >= todayIso) ??
-    detail.challenges[0] ??
-    null;
+    detail.challenges.find((c) => c.endsOn >= todayIso) ?? detail.challenges[0] ?? null;
 
   async function invalidateDetail() {
     await Promise.all([
@@ -198,19 +193,13 @@ export function GroupDetailView({
       });
       await invalidateDetail();
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : 'Could not update reaction.',
-      );
+      setActionError(err instanceof Error ? err.message : 'Could not update reaction.');
     } finally {
       setBusyAction(null);
     }
   }
 
-  async function handleSendCheer(
-    eventId: string,
-    toUserId: string,
-    message: string,
-  ) {
+  async function handleSendCheer(eventId: string, toUserId: string, message: string) {
     const trimmed = message.trim();
     if (!trimmed) return;
     setActionError(null);
@@ -242,22 +231,16 @@ export function GroupDetailView({
       setPendingDeleteChallenge(null);
       await invalidateDetail();
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : 'Could not delete challenge.',
-      );
+      setActionError(err instanceof Error ? err.message : 'Could not delete challenge.');
     } finally {
       setBusyAction(null);
     }
   }
 
-  function renderPodiumSlot(
-    entry: LeaderboardEntry | undefined,
-    rank: 1 | 2 | 3,
-  ) {
+  function renderPodiumSlot(entry: LeaderboardEntry | undefined, rank: 1 | 2 | 3) {
     if (!entry) return <div />;
     const firstName =
-      (entry.displayName?.trim() || entry.username).split(/\s+/)[0] ??
-      entry.username;
+      (entry.displayName?.trim() || entry.username).split(/\s+/)[0] ?? entry.username;
 
     return (
       <div
@@ -326,8 +309,7 @@ export function GroupDetailView({
               {detail.group.name}
             </h2>
             <p className="text-xs text-muted-foreground">
-              {detail.members.length}{' '}
-              {detail.members.length === 1 ? 'member' : 'members'}
+              {detail.members.length} {detail.members.length === 1 ? 'member' : 'members'}
             </p>
           </div>
         </div>
@@ -439,16 +421,14 @@ export function GroupDetailView({
                 {detail.leaderboard.map((entry, idx) => {
                   const rank = idx + 1;
                   const isMe = entry.userId === userId;
-                  const name =
-                    entry.displayName?.trim() || `@${entry.username}`;
+                  const name = entry.displayName?.trim() || `@${entry.username}`;
 
                   return (
                     <div
                       key={entry.userId}
                       className={cn(
                         'flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2.5',
-                        isMe &&
-                          'border border-emerald/40 bg-primary-soft/70',
+                        isMe && 'border border-emerald/40 bg-primary-soft/70',
                       )}
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
@@ -604,8 +584,7 @@ export function GroupDetailView({
                   </div>
                 </div>
                 <span className="shrink-0 text-xs font-bold text-brand-text tabular-nums">
-                  {Math.round(featuredChallenge.myProgress)} of{' '}
-                  {featuredChallenge.target}
+                  {Math.round(featuredChallenge.myProgress)} of {featuredChallenge.target}
                 </span>
               </div>
               <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-muted">
@@ -734,9 +713,7 @@ export function GroupDetailView({
                       <span>
                         Group total: {Math.round(chal.groupTotal)} {meta.unitPlural}
                       </span>
-                      <span>
-                        {chal.sharingMemberCount} sharing
-                      </span>
+                      <span>{chal.sharingMemberCount} sharing</span>
                     </div>
                   </Card>
                 );
@@ -845,10 +822,7 @@ export function GroupDetailView({
                     {item.cheers.length > 0 ? (
                       <div className="space-y-1.5 border-t border-border/50 pt-2">
                         {item.cheers.map((cheer) => (
-                          <p
-                            key={cheer.id}
-                            className="text-xs text-muted-foreground"
-                          >
+                          <p key={cheer.id} className="text-xs text-muted-foreground">
                             <span className="font-semibold text-foreground">
                               {cheer.fromName}:
                             </span>{' '}
@@ -867,9 +841,7 @@ export function GroupDetailView({
                               key={msg}
                               type="button"
                               disabled={busyAction === `cheer:${item.id}`}
-                              onClick={() =>
-                                handleSendCheer(item.id, item.userId, msg)
-                              }
+                              onClick={() => handleSendCheer(item.id, item.userId, msg)}
                               className="h-9 rounded-full border border-emerald/30 bg-primary-soft px-3 text-xs font-medium text-brand-text transition-colors hover:bg-emerald/20 active:scale-95"
                             >
                               {msg}
@@ -879,11 +851,7 @@ export function GroupDetailView({
                         <form
                           onSubmit={(e: FormEvent) => {
                             e.preventDefault();
-                            void handleSendCheer(
-                              item.id,
-                              item.userId,
-                              customCheerText,
-                            );
+                            void handleSendCheer(item.id, item.userId, customCheerText);
                           }}
                           className="flex gap-2"
                         >
@@ -969,9 +937,7 @@ export function GroupDetailView({
         >
           <div className="relative w-full max-w-md rounded-t-[28px] border border-border bg-card p-5 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto safe-bottom">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-foreground">
-                How scoring works
-              </h3>
+              <h3 className="text-lg font-semibold text-foreground">How scoring works</h3>
               <button
                 type="button"
                 aria-label="Close scoring details"
@@ -982,8 +948,8 @@ export function GroupDetailView({
               </button>
             </div>
             <p className="text-sm text-muted-foreground">
-              Weekly points reward steady consistency. Only categories you choose
-              to share count toward your visible score:
+              Weekly points reward steady consistency. Only categories you choose to share
+              count toward your visible score:
             </p>
             <ul className="space-y-2 rounded-[16px] bg-muted/60 p-4 text-sm text-foreground">
               <li className="flex justify-between">

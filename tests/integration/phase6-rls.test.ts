@@ -134,18 +134,16 @@ describe.skipIf(!hasSupabaseEnv)('Phase 6 workouts RLS isolation', () => {
     });
     expect(tplErr).toBeNull();
 
-    const { error: tplExErr } = await clientA
-      .from('workout_template_exercises')
-      .insert({
-        id: tplExId,
-        template_id: templateId,
-        exercise_id: customExId,
-        position: 0,
-        target_sets: 3,
-        target_reps_min: 8,
-        target_reps_max: 12,
-        rest_seconds: 90,
-      });
+    const { error: tplExErr } = await clientA.from('workout_template_exercises').insert({
+      id: tplExId,
+      template_id: templateId,
+      exercise_id: customExId,
+      position: 0,
+      target_sets: 3,
+      target_reps_min: 8,
+      target_reps_max: 12,
+      rest_seconds: 90,
+    });
     expect(tplExErr).toBeNull();
 
     const { error: sessErr } = await clientA.from('workout_sessions').insert({

@@ -124,9 +124,7 @@ export function WorkoutHistoryView({
       <Card className="p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-foreground">
-              Weekly muscle volume
-            </h2>
+            <h2 className="text-base font-bold text-foreground">Weekly muscle volume</h2>
             <p className="text-xs text-muted-foreground">
               {weekStart.slice(5)} to {weekEnd.slice(5)}
             </p>
@@ -221,8 +219,8 @@ export function WorkoutHistoryView({
                       {session.name}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {formatFriendlyDate(session.log_date, todayIso)} · {durationMin} min ·{' '}
-                      {session.workingSets} sets
+                      {formatFriendlyDate(session.log_date, todayIso)} · {durationMin} min
+                      · {session.workingSets} sets
                       {session.totalVolumeKg > 0
                         ? ` · ${formatVolume(session.totalVolumeKg, unitSystem)}`
                         : ''}

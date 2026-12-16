@@ -1,10 +1,4 @@
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { MeProfileHub } from '@/features/profile/components/me-profile-hub';
@@ -175,9 +169,7 @@ describe('MeProfileHub logout confirmation', () => {
     const confirmDialog = screen.getByRole('dialog', {
       name: 'Log out of Sprout?',
     });
-    fireEvent.click(
-      within(confirmDialog).getByRole('button', { name: 'Log out' }),
-    );
+    fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Log out' }));
 
     await waitFor(() => {
       expect(signOutMock).toHaveBeenCalledTimes(1);

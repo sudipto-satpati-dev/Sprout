@@ -129,7 +129,8 @@ export async function enableBrowserPushClient(
   ) {
     return {
       ok: false,
-      message: 'Web Push is not supported in this browser. Your in-app inbox still works.',
+      message:
+        'Web Push is not supported in this browser. Your in-app inbox still works.',
     };
   }
 

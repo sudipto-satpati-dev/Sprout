@@ -109,10 +109,7 @@ describe('PR detection', () => {
 
   it('picks the strongest PR per exercise across a multi-set session', () => {
     const prior = new Map([
-      [
-        'bench',
-        [{ exercise_id: 'bench', weight_kg: 60, reps: 8, is_warmup: false }],
-      ],
+      ['bench', [{ exercise_id: 'bench', weight_kg: 60, reps: 8, is_warmup: false }]],
     ]);
 
     const { evaluatedSets, exercisePrs } = evaluateSessionSets(

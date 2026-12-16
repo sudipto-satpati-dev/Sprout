@@ -176,8 +176,8 @@ export function DataAccountView() {
           </div>
 
           <p className="text-sm leading-5 text-muted-foreground">
-            All your data — including meals, workouts, progress photos, and group
-            history — will be permanently removed. This action cannot be undone.
+            All your data — including meals, workouts, progress photos, and group history
+            — will be permanently removed. This action cannot be undone.
           </p>
 
           <Button

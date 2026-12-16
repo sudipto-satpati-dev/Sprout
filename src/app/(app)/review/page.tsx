@@ -44,7 +44,9 @@ export default async function WeeklyReviewPage() {
       userId={profile.id}
       currentWeekStart={currentWeekStart}
       initialReview={initialReview}
-      unitSystem={(profile.unit_system === 'imperial' ? 'imperial' : 'metric') as UnitSystem}
+      unitSystem={
+        (profile.unit_system === 'imperial' ? 'imperial' : 'metric') as UnitSystem
+      }
       hideCalories={Boolean(profile.hide_calories)}
       groups={groups}
     />

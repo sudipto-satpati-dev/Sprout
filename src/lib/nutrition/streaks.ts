@@ -1,9 +1,4 @@
-import {
-  getMonthGridDates,
-  getUserLocalDate,
-  getWeekDates,
-  shiftIsoDate,
-} from './date';
+import { getMonthGridDates, getUserLocalDate, getWeekDates, shiftIsoDate } from './date';
 
 export type HabitKind = 'boolean' | 'numeric';
 export type HabitLogStatus = 'done' | 'skipped_protected' | 'missed';
@@ -43,12 +38,7 @@ export interface HabitStreakSummary {
 }
 
 export type HeatmapCellStatus =
-  | 'done'
-  | 'protected'
-  | 'partial'
-  | 'missed'
-  | 'unscheduled'
-  | 'future';
+  'done' | 'protected' | 'partial' | 'missed' | 'unscheduled' | 'future';
 
 export interface HabitHeatmapCell {
   date: string;

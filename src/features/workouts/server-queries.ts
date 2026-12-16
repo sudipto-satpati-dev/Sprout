@@ -34,10 +34,7 @@ export async function getWorkoutsOverviewServer(
   const sinceIso = shiftIsoDate(todayIso, -WORKOUT_HISTORY_LOOKBACK_DAYS);
 
   const [exercisesRes, templatesRes, sessionsRes, latestWeightRes] = await Promise.all([
-    supabase
-      .from('exercises')
-      .select('*')
-      .order('name', { ascending: true }),
+    supabase.from('exercises').select('*').order('name', { ascending: true }),
     supabase
       .from('workout_templates')
       .select('*')

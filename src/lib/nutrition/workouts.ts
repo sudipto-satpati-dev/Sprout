@@ -50,7 +50,12 @@ function round2(value: number): number {
  * Epley 1RM formula: weight * (1 + reps / 30) for reps > 1, or weight for reps === 1.
  */
 export function estimate1RM(weightKg: number, reps: number): number {
-  if (!Number.isFinite(weightKg) || !Number.isFinite(reps) || weightKg <= 0 || reps <= 0) {
+  if (
+    !Number.isFinite(weightKg) ||
+    !Number.isFinite(reps) ||
+    weightKg <= 0 ||
+    reps <= 0
+  ) {
     return 0;
   }
   if (reps === 1) {

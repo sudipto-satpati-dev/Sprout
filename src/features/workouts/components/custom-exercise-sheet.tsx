@@ -79,7 +79,9 @@ export function CustomExerciseSheet({
     });
 
     if (!validation.success) {
-      setError(validation.error.issues[0]?.message ?? 'Please check the exercise details');
+      setError(
+        validation.error.issues[0]?.message ?? 'Please check the exercise details',
+      );
       return;
     }
 
@@ -125,7 +127,10 @@ export function CustomExerciseSheet({
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3.5">
           <div className="space-y-1.5">
-            <label htmlFor="custom-ex-name" className="text-xs font-semibold text-foreground">
+            <label
+              htmlFor="custom-ex-name"
+              className="text-xs font-semibold text-foreground"
+            >
               Exercise name
             </label>
             <Input
@@ -192,7 +197,10 @@ export function CustomExerciseSheet({
 
           <div className="grid grid-cols-2 gap-3 items-end">
             <div className="space-y-1.5">
-              <label htmlFor="custom-ex-met" className="text-xs font-semibold text-foreground">
+              <label
+                htmlFor="custom-ex-met"
+                className="text-xs font-semibold text-foreground"
+              >
                 MET intensity
               </label>
               <Input

@@ -24,10 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { CreateGroupSheet } from '@/features/groups/components/create-group-sheet';
-import {
-  GroupIconBadge,
-  MemberAvatar,
-} from '@/features/groups/components/group-avatar';
+import { GroupIconBadge, MemberAvatar } from '@/features/groups/components/group-avatar';
 import { JoinGroupSheet } from '@/features/groups/components/join-group-sheet';
 import {
   getGroupsHomeClient,
@@ -37,10 +34,7 @@ import {
   sendCheerClient,
   sendFriendRequestClient,
 } from '@/features/groups/queries';
-import type {
-  FriendSummaryItem,
-  GroupsHomeData,
-} from '@/features/groups/types';
+import type { FriendSummaryItem, GroupsHomeData } from '@/features/groups/types';
 import { getChallengeMetricLabel } from '@/lib/nutrition';
 import { cn } from '@/lib/utils/cn';
 
@@ -52,11 +46,7 @@ interface GroupsHomeViewProps {
   initialData: GroupsHomeData;
 }
 
-export function GroupsHomeView({
-  userId,
-  todayIso,
-  initialData,
-}: GroupsHomeViewProps) {
+export function GroupsHomeView({ userId, todayIso, initialData }: GroupsHomeViewProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -78,9 +68,7 @@ export function GroupsHomeView({
   const [friendMessage, setFriendMessage] = useState<string | null>(null);
   const [friendError, setFriendError] = useState<string | null>(null);
   const [busyFriendId, setBusyFriendId] = useState<string | null>(null);
-  const [cheeredFriendIds, setCheeredFriendIds] = useState<Set<string>>(
-    () => new Set(),
-  );
+  const [cheeredFriendIds, setCheeredFriendIds] = useState<Set<string>>(() => new Set());
   const [showRequestsList, setShowRequestsList] = useState(false);
   const [pendingCancelFriendship, setPendingCancelFriendship] = useState<{
     id: string;
@@ -156,7 +144,9 @@ export function GroupsHomeView({
     setBusyFriendId('submit');
     try {
       await sendFriendRequestClient(userId, { username: trimmed });
-      setFriendMessage(`Friend request sent to @${trimmed.replace(/^@/, '').toLowerCase()}.`);
+      setFriendMessage(
+        `Friend request sent to @${trimmed.replace(/^@/, '').toLowerCase()}.`,
+      );
       setUsernameInput('');
       setSearchResults([]);
       await refreshHome();
@@ -194,9 +184,7 @@ export function GroupsHomeView({
       await respondFriendRequestClient(friendshipId, action);
       await refreshHome();
     } catch (err) {
-      setFriendError(
-        err instanceof Error ? err.message : 'Could not update request.',
-      );
+      setFriendError(err instanceof Error ? err.message : 'Could not update request.');
     } finally {
       setBusyFriendId(null);
     }
@@ -335,7 +323,9 @@ export function GroupsHomeView({
                 const challengePct = challenge
                   ? Math.min(
                       100,
-                      Math.round((challenge.groupTotal / Math.max(1, challenge.target)) * 100),
+                      Math.round(
+                        (challenge.groupTotal / Math.max(1, challenge.target)) * 100,
+                      ),
                     )
                   : null;
                 const challengeUnit = challenge
@@ -347,11 +337,7 @@ export function GroupsHomeView({
                 );
 
                 return (
-                  <Link
-                    key={group.id}
-                    href={`/groups/${group.id}`}
-                    className="block"
-                  >
+                  <Link key={group.id} href={`/groups/${group.id}`} className="block">
                     <Card className="space-y-4 p-4 transition-all hover:border-emerald/40 active:scale-[0.99]">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-3">
@@ -700,9 +686,7 @@ export function GroupsHomeView({
                     key={req.friendshipId}
                     className="flex min-h-[52px] items-center justify-between px-4 py-2"
                   >
-                    <span className="text-sm text-foreground">
-                      @{req.username}
-                    </span>
+                    <span className="text-sm text-foreground">@{req.username}</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -750,8 +734,7 @@ export function GroupsHomeView({
         confirmLabel="Cancel request"
         loadingLabel="Cancelling..."
         loading={Boolean(
-          pendingCancelFriendship &&
-            busyFriendId === pendingCancelFriendship.id,
+          pendingCancelFriendship && busyFriendId === pendingCancelFriendship.id,
         )}
         onConfirm={async () => {
           if (!pendingCancelFriendship) return;

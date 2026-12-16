@@ -211,7 +211,9 @@ export function ExerciseProgressView({
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-brand-text">
                   <TrendingUp className="h-3 w-3" />
-                  {chartGeometry.delta > 0 ? `+${chartGeometry.delta}` : chartGeometry.delta}{' '}
+                  {chartGeometry.delta > 0
+                    ? `+${chartGeometry.delta}`
+                    : chartGeometry.delta}{' '}
                   {unitLabel}
                 </span>
                 <span className="text-[11px] text-muted-foreground">
@@ -338,8 +340,7 @@ export function ExerciseProgressView({
                   {chartGeometry.first.label}
                 </text>
               ) : null}
-              {chartGeometry.last &&
-              chartGeometry.last !== chartGeometry.first ? (
+              {chartGeometry.last && chartGeometry.last !== chartGeometry.first ? (
                 <text
                   x={chartGeometry.last.x}
                   y={chartGeometry.height - 4}
@@ -375,9 +376,7 @@ export function ExerciseProgressView({
                   ? formatWeight(data.personalRecords.heaviestWeightKg, unitSystem)
                   : `0 ${unitLabel}`}
               </p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
-                Heaviest weight
-              </p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">Heaviest weight</p>
             </div>
           </Card>
 

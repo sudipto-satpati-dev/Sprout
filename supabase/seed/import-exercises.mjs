@@ -37,7 +37,9 @@ export function parseExercisesJson(jsonText) {
     const item = raw[i];
     const name = typeof item?.name === 'string' ? item.name.trim() : '';
     const primaryMuscle =
-      typeof item?.primary_muscle === 'string' ? item.primary_muscle.trim().toLowerCase() : '';
+      typeof item?.primary_muscle === 'string'
+        ? item.primary_muscle.trim().toLowerCase()
+        : '';
 
     if (!name) {
       throw new Error(`Exercise index ${i}: missing name`);
@@ -53,9 +55,7 @@ export function parseExercisesJson(jsonText) {
     seen.add(key);
 
     const secondaryMuscles = Array.isArray(item.secondary_muscles)
-      ? item.secondary_muscles
-          .map((m) => String(m).trim().toLowerCase())
-          .filter(Boolean)
+      ? item.secondary_muscles.map((m) => String(m).trim().toLowerCase()).filter(Boolean)
       : [];
 
     const equipment =
@@ -156,8 +156,7 @@ async function importExercises(jsonPath = DEFAULT_JSON_PATH) {
 }
 
 const isMain =
-  process.argv[1] &&
-  resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+  process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
 
 if (isMain) {
   const customPath = process.argv[2] ? resolve(process.argv[2]) : DEFAULT_JSON_PATH;

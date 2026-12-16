@@ -136,7 +136,9 @@ export async function getCookOverviewClient(
       supabase
         .from('recipes')
         .select('*')
-        .or(`user_id.eq.${userId},and(is_public.eq.true,verified.eq.true),user_id.is.null`)
+        .or(
+          `user_id.eq.${userId},and(is_public.eq.true,verified.eq.true),user_id.is.null`,
+        )
         .order('created_at', { ascending: false }),
       supabase.from('recipe_favorites').select('recipe_id').eq('user_id', userId),
       supabase
@@ -224,10 +226,7 @@ export async function getShoppingListClient(userId: string): Promise<ShoppingIte
     const titleMap = new Map<string, string>(
       (recipesRes.data ?? []).map((r) => [r.id, r.title]),
     );
-    return normalizeShoppingItems(
-      (shoppingRes.data ?? []) as ShoppingItem[],
-      titleMap,
-    );
+    return normalizeShoppingItems((shoppingRes.data ?? []) as ShoppingItem[], titleMap);
   } catch (err) {
     const snapshot = readCookSnapshot(userId);
     if (snapshot) return snapshot.shoppingItems;
@@ -244,8 +243,7 @@ export async function requestRecipeSuggestions(
     body: JSON.stringify(request),
   });
   const body = (await response.json()) as
-    | RecipeSuggestEngineResponse
-    | { error?: { message?: string } };
+    RecipeSuggestEngineResponse | { error?: { message?: string } };
 
   if (!response.ok) {
     const msg =
@@ -451,8 +449,7 @@ export async function ensureRecipeSavedInDb(
     source: recipe.source === 'curated' ? 'ai' : recipe.source,
     is_public: false,
     verified: false,
-    review_status:
-      recipe.source === 'ai' ? 'pending_review' : recipe.review_status,
+    review_status: recipe.source === 'ai' ? 'pending_review' : recipe.review_status,
   });
 
   if (error) {
@@ -486,10 +483,12 @@ export async function toggleRecipeFavorite(
   const supabase = createClient();
   if (nextFavorite) {
     const recipeId = await ensureRecipeSavedInDb(userId, recipe);
-    const { error } = await supabase.from('recipe_favorites').upsert(
-      { user_id: userId, recipe_id: recipeId },
-      { onConflict: 'user_id,recipe_id' },
-    );
+    const { error } = await supabase
+      .from('recipe_favorites')
+      .upsert(
+        { user_id: userId, recipe_id: recipeId },
+        { onConflict: 'user_id,recipe_id' },
+      );
     if (error) throw new Error(error.message);
   } else {
     const { error } = await supabase

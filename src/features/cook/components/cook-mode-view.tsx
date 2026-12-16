@@ -183,9 +183,7 @@ export function CookModeView({
     return (
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0E1512] px-6 text-center text-[#F3F7F4]">
         <p className="text-lg font-bold">Recipe steps unavailable</p>
-        <p className="mt-2 text-sm text-[#9CA9A1]">
-          Return to Cook to pick a recipe.
-        </p>
+        <p className="mt-2 text-sm text-[#9CA9A1]">Return to Cook to pick a recipe.</p>
         <Button
           type="button"
           onClick={() => router.push('/cook')}

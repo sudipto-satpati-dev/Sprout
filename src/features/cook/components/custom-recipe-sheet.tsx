@@ -137,7 +137,10 @@ export function CustomRecipeSheet({
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="recipe-prep" className="text-xs font-semibold text-foreground">
+            <label
+              htmlFor="recipe-prep"
+              className="text-xs font-semibold text-foreground"
+            >
               Prep (m)
             </label>
             <Input
@@ -149,7 +152,10 @@ export function CustomRecipeSheet({
             />
           </div>
           <div className="space-y-1">
-            <label htmlFor="recipe-cook" className="text-xs font-semibold text-foreground">
+            <label
+              htmlFor="recipe-cook"
+              className="text-xs font-semibold text-foreground"
+            >
               Cook (m)
             </label>
             <Input

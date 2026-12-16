@@ -35,12 +35,8 @@ export default async function SettingsSharingPage() {
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div>
-          <h2 className="text-lg font-bold text-foreground">
-            Privacy &amp; sharing
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Choose what each group can see
-          </p>
+          <h2 className="text-lg font-bold text-foreground">Privacy &amp; sharing</h2>
+          <p className="text-xs text-muted-foreground">Choose what each group can see</p>
         </div>
       </div>
 
@@ -49,9 +45,8 @@ export default async function SettingsSharingPage() {
           <Lock className="h-4 w-4" />
         </div>
         <p className="text-xs text-muted-foreground">
-          By default, habits, workouts, water, streaks, and home cooking are
-          shared in groups, while calories, weight, and progress photos stay
-          strictly private.
+          By default, habits, workouts, water, streaks, and home cooking are shared in
+          groups, while calories, weight, and progress photos stay strictly private.
         </p>
       </Card>
 

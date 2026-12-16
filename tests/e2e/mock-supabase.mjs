@@ -207,7 +207,12 @@ function createInitialDb() {
     ],
     food_aliases: [
       { id: randomUUID(), food_id: FOOD_ROTI_ID, alias: 'roti', alias_norm: 'roti' },
-      { id: randomUUID(), food_id: FOOD_ROTI_ID, alias: 'chapati', alias_norm: 'chapati' },
+      {
+        id: randomUUID(),
+        food_id: FOOD_ROTI_ID,
+        alias: 'chapati',
+        alias_norm: 'chapati',
+      },
       { id: randomUUID(), food_id: FOOD_DAL_ID, alias: 'dal', alias_norm: 'dal' },
       { id: randomUUID(), food_id: FOOD_OATS_ID, alias: 'oats', alias_norm: 'oats' },
     ],
@@ -800,7 +805,8 @@ export function startMockSupabaseServer(port = 54399) {
 
         const headers = {};
         if (prefer.includes('count=exact')) {
-          headers['Content-Range'] = `0-${Math.max(0, enriched.length - 1)}/${enriched.length}`;
+          headers['Content-Range'] =
+            `0-${Math.max(0, enriched.length - 1)}/${enriched.length}`;
         }
 
         if (wantsHead) {

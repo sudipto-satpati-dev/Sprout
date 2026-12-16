@@ -143,7 +143,7 @@ export async function createHabitClient(
       color: parsed.color,
       kind: parsed.kind,
       target_value: parsed.kind === 'numeric' ? parsed.targetValue : null,
-      unit: parsed.kind === 'numeric' ? (parsed.unit?.trim() || null) : null,
+      unit: parsed.kind === 'numeric' ? parsed.unit?.trim() || null : null,
       schedule: parsed.schedule,
       reminder_time: parsed.reminderTime,
       is_active: true,
@@ -173,7 +173,7 @@ export async function updateHabitClient(
       color: parsed.color,
       kind: parsed.kind,
       target_value: parsed.kind === 'numeric' ? parsed.targetValue : null,
-      unit: parsed.kind === 'numeric' ? (parsed.unit?.trim() || null) : null,
+      unit: parsed.kind === 'numeric' ? parsed.unit?.trim() || null : null,
       schedule: parsed.schedule,
       reminder_time: parsed.reminderTime,
     })
@@ -188,10 +188,7 @@ export async function updateHabitClient(
   return normalizeHabit(data);
 }
 
-export async function deleteHabitClient(
-  userId: string,
-  habitId: string,
-): Promise<void> {
+export async function deleteHabitClient(userId: string, habitId: string): Promise<void> {
   const supabase = createClient();
   const { error } = await supabase
     .from('habits')

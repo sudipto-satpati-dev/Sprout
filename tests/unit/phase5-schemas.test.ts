@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { bodyMeasurementInputSchema, progressPhotoMetaSchema } from '@/features/body/schemas';
+import {
+  bodyMeasurementInputSchema,
+  progressPhotoMetaSchema,
+} from '@/features/body/schemas';
 import { dailyCheckinSchema } from '@/features/checkins/schemas';
 import { habitFormSchema, habitLogMutationSchema } from '@/features/habits/schemas';
 

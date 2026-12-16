@@ -29,11 +29,15 @@ async function main() {
   };
 
   const nextBin = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  const nextProc = spawn(nextBin, ['next', 'dev', '--webpack', '--port', String(APP_PORT)], {
-    env: nextEnv,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  });
+  const nextProc = spawn(
+    nextBin,
+    ['next', 'dev', '--webpack', '--port', String(APP_PORT)],
+    {
+      env: nextEnv,
+      stdio: 'inherit',
+      shell: process.platform === 'win32',
+    },
+  );
 
   const shutdown = () => {
     nextProc.kill('SIGTERM');

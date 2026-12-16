@@ -58,7 +58,8 @@ export function ExercisePickerSheet({
         if (eq !== equipmentFilter.toLowerCase()) return false;
       }
       if (q) {
-        const haystack = `${ex.name} ${ex.primary_muscle} ${ex.equipment ?? ''}`.toLowerCase();
+        const haystack =
+          `${ex.name} ${ex.primary_muscle} ${ex.equipment ?? ''}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;

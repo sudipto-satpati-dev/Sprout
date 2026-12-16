@@ -79,10 +79,7 @@ export function getUserLocalTimeSlot(
   }).formatToParts(now);
 
   const weekdayText = parts.find((p) => p.type === 'weekday')?.value ?? 'Mon';
-  const rawHour = Number.parseInt(
-    parts.find((p) => p.type === 'hour')?.value ?? '0',
-    10,
-  );
+  const rawHour = Number.parseInt(parts.find((p) => p.type === 'hour')?.value ?? '0', 10);
   const hour = rawHour === 24 ? 0 : rawHour;
   const minute = Number.parseInt(
     parts.find((p) => p.type === 'minute')?.value ?? '0',

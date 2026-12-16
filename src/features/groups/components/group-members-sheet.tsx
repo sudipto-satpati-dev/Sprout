@@ -1,15 +1,6 @@
 'use client';
 
-import {
-  Check,
-  Copy,
-  Loader2,
-  LogOut,
-  Share2,
-  Trash2,
-  UserMinus,
-  X,
-} from 'lucide-react';
+import { Check, Copy, Loader2, LogOut, Share2, Trash2, UserMinus, X } from 'lucide-react';
 import { useState } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
@@ -229,8 +220,7 @@ export function GroupMembersSheet({
             {members.map((member) => {
               const isMe = member.userId === currentUserId;
               const name = member.displayName?.trim() || `@${member.username}`;
-              const removable =
-                canManage && !isMe && member.role !== 'owner';
+              const removable = canManage && !isMe && member.role !== 'owner';
 
               return (
                 <div
@@ -355,9 +345,7 @@ export function GroupMembersSheet({
         description={`They will no longer see "${groupName}" or appear on its leaderboard.`}
         confirmLabel="Remove member"
         loadingLabel="Removing..."
-        loading={Boolean(
-          pendingRemoveMember && busyId === pendingRemoveMember.userId,
-        )}
+        loading={Boolean(pendingRemoveMember && busyId === pendingRemoveMember.userId)}
         onConfirm={async () => {
           if (!pendingRemoveMember) return;
           const uid = pendingRemoveMember.userId;

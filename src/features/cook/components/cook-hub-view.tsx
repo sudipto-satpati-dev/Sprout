@@ -41,23 +41,13 @@ import {
   upsertPantryItemWithOffline,
 } from '@/features/cook/queries';
 import { eatingOutCostSchema, pantryQuickAddSchema } from '@/features/cook/schemas';
-import type {
-  CookOverviewData,
-  PantryItemView,
-  RecipeView,
-} from '@/features/cook/types';
+import type { CookOverviewData, PantryItemView, RecipeView } from '@/features/cook/types';
 import { COOKING_CATEGORIES, diffIsoDays, type CookingCategory } from '@/lib/nutrition';
 import { cn } from '@/lib/utils/cn';
 
 type CookSegment = 'suggestions' | 'pantry' | 'saved';
 type FilterChipId =
-  | 'all'
-  | 'breakfast'
-  | 'lunch'
-  | 'dinner'
-  | 'snack'
-  | 'under20'
-  | 'high_protein';
+  'all' | 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'under20' | 'high_protein';
 
 interface CookHubViewProps {
   userId: string;
@@ -176,18 +166,14 @@ export function CookHubView({
       filteredSuggestions
         .filter(
           (r) =>
-            (r.source !== 'ai' || r.verified) &&
-            r.pantry_match.pantryMatchRatio >= 0.7,
+            (r.source !== 'ai' || r.verified) && r.pantry_match.pantryMatchRatio >= 0.7,
         )
         .slice(0, 6),
     [filteredSuggestions],
   );
 
   const aiGeneratedRecipes = useMemo(
-    () =>
-      filteredSuggestions
-        .filter((r) => r.source === 'ai' && !r.verified)
-        .slice(0, 6),
+    () => filteredSuggestions.filter((r) => r.source === 'ai' && !r.verified).slice(0, 6),
     [filteredSuggestions],
   );
 
@@ -196,18 +182,14 @@ export function CookHubView({
       filteredSuggestions
         .filter(
           (r) =>
-            (r.source !== 'ai' || r.verified) &&
-            r.pantry_match.pantryMatchRatio < 0.7,
+            (r.source !== 'ai' || r.verified) && r.pantry_match.pantryMatchRatio < 0.7,
         )
         .slice(0, 8),
     [filteredSuggestions],
   );
 
   const savedRecipes = useMemo(
-    () =>
-      overview.recipes.filter(
-        (r) => r.is_favorite || r.user_id === userId,
-      ),
+    () => overview.recipes.filter((r) => r.is_favorite || r.user_id === userId),
     [overview.recipes, userId],
   );
 
@@ -238,9 +220,7 @@ export function CookHubView({
     const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
     if (isOffline) {
       setSuggestLoading(false);
-      setAiNotice(
-        'Offline right now — showing best matches from our recipe library.',
-      );
+      setAiNotice('Offline right now — showing best matches from our recipe library.');
       return;
     }
 
@@ -318,7 +298,9 @@ export function CookHubView({
     }
 
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      setPantryError('Quick text parsing needs network — tap "+ Add" for manual offline entry.');
+      setPantryError(
+        'Quick text parsing needs network — tap "+ Add" for manual offline entry.',
+      );
       return;
     }
 
@@ -406,9 +388,7 @@ export function CookHubView({
           <p className="text-xs text-muted-foreground">
             {overview.pantryItems.length} pantry{' '}
             {overview.pantryItems.length === 1 ? 'item' : 'items'}
-            {expiringPantryCount > 0
-              ? ` · ${expiringPantryCount} expiring soon`
-              : ''}
+            {expiringPantryCount > 0 ? ` · ${expiringPantryCount} expiring soon` : ''}
           </p>
         </div>
 
@@ -486,7 +466,9 @@ export function CookHubView({
               <button
                 type="button"
                 disabled={suggestLoading}
-                onClick={() => void handleRunSuggestions(preferences, 'auto', aiRecipes.length > 0)}
+                onClick={() =>
+                  void handleRunSuggestions(preferences, 'auto', aiRecipes.length > 0)
+                }
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-xs font-bold text-[#047857] shadow-xs transition-all hover:bg-white/95 active:scale-95 disabled:opacity-70"
               >
                 {suggestLoading ? (
@@ -557,7 +539,8 @@ export function CookHubView({
                 No recipes match that filter
               </p>
               <p className="text-xs text-muted-foreground">
-                Try switching back to &ldquo;All&rdquo; or tapping &ldquo;Suggest recipes&rdquo; for AI ideas.
+                Try switching back to &ldquo;All&rdquo; or tapping &ldquo;Suggest
+                recipes&rdquo; for AI ideas.
               </p>
               <Button
                 type="button"
@@ -590,13 +573,16 @@ export function CookHubView({
                 {libraryRecommendedRecipes.length === 0 ? (
                   <Card className="p-4 space-y-2.5">
                     <p className="text-xs text-muted-foreground">
-                      No library recipe reached 70% pantry match yet. Add more ingredients or let AI curate custom recipes from what you have.
+                      No library recipe reached 70% pantry match yet. Add more ingredients
+                      or let AI curate custom recipes from what you have.
                     </p>
                     <Button
                       type="button"
                       size="sm"
                       disabled={suggestLoading}
-                      onClick={() => void handleRunSuggestions(preferences, 'ai_more', true)}
+                      onClick={() =>
+                        void handleRunSuggestions(preferences, 'ai_more', true)
+                      }
                       className="h-9 rounded-full text-xs font-semibold"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
@@ -618,7 +604,9 @@ export function CookHubView({
                       type="button"
                       variant="secondary"
                       disabled={suggestLoading}
-                      onClick={() => void handleRunSuggestions(preferences, 'ai_more', true)}
+                      onClick={() =>
+                        void handleRunSuggestions(preferences, 'ai_more', true)
+                      }
                       className="h-11 w-full rounded-full text-xs font-semibold"
                     >
                       {suggestLoading ? (
@@ -749,10 +737,7 @@ export function CookHubView({
             </div>
 
             {editingCost ? (
-              <form
-                onSubmit={handleSaveAvgCost}
-                className="flex items-center gap-2 pt-1"
-              >
+              <form onSubmit={handleSaveAvgCost} className="flex items-center gap-2 pt-1">
                 <Input
                   type="number"
                   step="any"
@@ -860,7 +845,8 @@ export function CookHubView({
               <AlertTriangle className="h-4 w-4 shrink-0" />
               <span>
                 {expiringPantryCount}{' '}
-                {expiringPantryCount === 1 ? 'item is' : 'items are'} expiring soon or expired — recipes using them get boosted.
+                {expiringPantryCount === 1 ? 'item is' : 'items are'} expiring soon or
+                expired — recipes using them get boosted.
               </span>
             </div>
           ) : null}
@@ -881,7 +867,8 @@ export function CookHubView({
                     : `No items in ${pantryCategory}`}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Type items above like &ldquo;200g paneer, 2 tomatoes, 4 eggs&rdquo; or add manually.
+                  Type items above like &ldquo;200g paneer, 2 tomatoes, 4 eggs&rdquo; or
+                  add manually.
                 </p>
               </div>
             </Card>
@@ -920,9 +907,7 @@ export function CookHubView({
                           </span>
                         ) : item.expiry_status === 'expiring_soon' ? (
                           <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
-                            {daysLeft === 0
-                              ? 'Expires today'
-                              : `${daysLeft}d left`}
+                            {daysLeft === 0 ? 'Expires today' : `${daysLeft}d left`}
                           </span>
                         ) : null}
                       </div>
@@ -989,7 +974,8 @@ export function CookHubView({
                   No saved recipes yet
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Tap the heart on any suggested recipe or create your own personal favorite.
+                  Tap the heart on any suggested recipe or create your own personal
+                  favorite.
                 </p>
               </div>
               <Button

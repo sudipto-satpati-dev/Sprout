@@ -11,11 +11,7 @@ export function register() {
   });
 }
 
-export const onRequestError: Instrumentation.onRequestError = (
-  err,
-  request,
-  context,
-) => {
+export const onRequestError: Instrumentation.onRequestError = (err, request, context) => {
   if (!process.env.SENTRY_DSN?.trim()) return;
   Sentry.captureRequestError(err, request, context);
 };

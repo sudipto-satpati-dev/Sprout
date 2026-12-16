@@ -81,10 +81,7 @@ export function WeightTab({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pendingDeleteEntry, setPendingDeleteEntry] = useState<WeightLog | null>(null);
 
-  const fullTrend = useMemo(
-    () => computeWeightEwmaTrend(weightHistory),
-    [weightHistory],
-  );
+  const fullTrend = useMemo(() => computeWeightEwmaTrend(weightHistory), [weightHistory]);
 
   const visiblePoints = useMemo(
     () => filterWeightTrendByRange(fullTrend, range, todayIso),
@@ -94,8 +91,7 @@ export function WeightTab({
   const latestPoint = fullTrend[fullTrend.length - 1] ?? null;
   const currentRawKg = latestPoint?.raw_kg ?? startWeightKg;
   const currentTrendKg = latestPoint?.trend_kg ?? currentRawKg;
-  const baselineStartKg =
-    startWeightKg ?? fullTrend[0]?.raw_kg ?? currentRawKg;
+  const baselineStartKg = startWeightKg ?? fullTrend[0]?.raw_kg ?? currentRawKg;
 
   const sinceStartDeltaKg =
     currentRawKg !== null && baselineStartKg !== null
@@ -186,9 +182,7 @@ export function WeightTab({
       yTicks,
       xLabels: [
         formatHeaderDate(firstDate).replace(/^[A-Za-z]+,\s*/, ''),
-        pts.length >= 3
-          ? formatHeaderDate(midDate).replace(/^[A-Za-z]+,\s*/, '')
-          : '',
+        pts.length >= 3 ? formatHeaderDate(midDate).replace(/^[A-Za-z]+,\s*/, '') : '',
         lastDate === todayIso
           ? 'Today'
           : formatHeaderDate(lastDate).replace(/^[A-Za-z]+,\s*/, ''),
@@ -453,7 +447,10 @@ export function WeightTab({
       </Card>
 
       {/* Goal Progress Card */}
-      {goalProgress && targetWeightKg !== null && baselineStartKg !== null && currentRawKg !== null ? (
+      {goalProgress &&
+      targetWeightKg !== null &&
+      baselineStartKg !== null &&
+      currentRawKg !== null ? (
         <Card className="p-4 space-y-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-foreground">Goal progress</h2>
@@ -495,11 +492,7 @@ export function WeightTab({
       ) : null}
 
       {/* Primary Log Weight CTA */}
-      <Button
-        type="button"
-        onClick={onOpenLogWeight}
-        className="w-full fab-shadow"
-      >
+      <Button type="button" onClick={onOpenLogWeight} className="w-full fab-shadow">
         <Plus className="h-4 w-4" />
         Log weight
       </Button>
@@ -515,8 +508,8 @@ export function WeightTab({
               BMI {bmiResult.bmi} · {bmiResult.label}
             </p>
             <p className="text-muted-foreground leading-relaxed">
-              BMI is a general height-to-weight estimate and doesn&apos;t distinguish muscle
-              from body fat.
+              BMI is a general height-to-weight estimate and doesn&apos;t distinguish
+              muscle from body fat.
             </p>
           </div>
         </Card>
@@ -527,8 +520,8 @@ export function WeightTab({
           <Lightbulb className="h-4 w-4" />
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Weigh in at the same time each morning, and focus on the smooth trend rather than
-          day-to-day water fluctuations.
+          Weigh in at the same time each morning, and focus on the smooth trend rather
+          than day-to-day water fluctuations.
         </p>
       </Card>
 

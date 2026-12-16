@@ -89,10 +89,7 @@ export function WeeklyReviewView({
     mutationFn: () =>
       fetchWeeklyReviewClient({ weekStart: selectedWeekStart, refresh: true }),
     onSuccess: (nextData) => {
-      queryClient.setQueryData(
-        reviewQueryKeys.week(userId, selectedWeekStart),
-        nextData,
-      );
+      queryClient.setQueryData(reviewQueryKeys.week(userId, selectedWeekStart), nextData);
     },
   });
 
@@ -332,7 +329,10 @@ export function WeeklyReviewView({
             <div className="relative z-10 grid h-32 grid-cols-7 items-end gap-2">
               {stats.daily_calories.map((day) => {
                 const heightPct = day.logged
-                  ? Math.max(8, Math.min(100, Math.round((day.kcal / maxChartKcal) * 100)))
+                  ? Math.max(
+                      8,
+                      Math.min(100, Math.round((day.kcal / maxChartKcal) * 100)),
+                    )
                   : 4;
                 return (
                   <div
@@ -439,7 +439,9 @@ export function WeeklyReviewView({
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-soft text-sky">
             <Droplets className="h-4 w-4" strokeWidth={1.75} />
           </div>
-          <span className="text-[11px] font-medium text-muted-foreground">Water days</span>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            Water days
+          </span>
           <span className="text-base font-bold text-foreground">
             {stats.water_days} of 7
           </span>
@@ -449,7 +451,9 @@ export function WeeklyReviewView({
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-brand-text">
             <ChefHat className="h-4 w-4" strokeWidth={1.75} />
           </div>
-          <span className="text-[11px] font-medium text-muted-foreground">Home-cooked</span>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            Home-cooked
+          </span>
           <span className="text-base font-bold text-foreground">{homeCookedPct}%</span>
         </Card>
       </div>

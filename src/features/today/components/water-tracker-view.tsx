@@ -1,7 +1,15 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Droplets, Flame, Loader2, Plus, Settings2, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Droplets,
+  Flame,
+  Loader2,
+  Plus,
+  Settings2,
+  Trash2,
+} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -267,7 +275,12 @@ export function WaterTrackerView({
           <span className="text-xs font-semibold text-muted-foreground shrink-0">
             {isImperial ? 'fl oz' : 'ml'}
           </span>
-          <Button type="button" size="sm" disabled={addingWater} onClick={handleCustomSubmit}>
+          <Button
+            type="button"
+            size="sm"
+            disabled={addingWater}
+            onClick={handleCustomSubmit}
+          >
             {addingWater ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add'}
           </Button>
         </Card>

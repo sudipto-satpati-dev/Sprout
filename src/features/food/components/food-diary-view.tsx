@@ -588,9 +588,7 @@ export function FoodDiaryView({
                 className="h-16 w-16 shrink-0 object-contain"
               />
               <div className="min-w-0 space-y-0.5">
-                <p className="text-sm font-bold text-foreground">
-                  No meals logged yet
-                </p>
+                <p className="text-sm font-bold text-foreground">No meals logged yet</p>
                 <p className="text-xs text-muted-foreground">
                   Tap Add food above or pick a meal slot below to start logging.
                 </p>
@@ -696,9 +694,7 @@ export function FoodDiaryView({
                           <button
                             type="button"
                             disabled={deletingItemId === item.id}
-                            onClick={() =>
-                              setPendingDeleteTarget({ meal: mealId, item })
-                            }
+                            onClick={() => setPendingDeleteTarget({ meal: mealId, item })}
                             aria-label={`Delete ${item.name}`}
                             className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                           >

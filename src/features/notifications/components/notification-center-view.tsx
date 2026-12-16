@@ -157,7 +157,8 @@ export function NotificationCenterView({
       const nowIso = new Date().toISOString();
       queryClient.setQueryData<NotificationRow[]>(
         notificationQueryKeys.list(userId),
-        (old) => (old ?? []).map((item) => ({ ...item, read_at: item.read_at ?? nowIso })),
+        (old) =>
+          (old ?? []).map((item) => ({ ...item, read_at: item.read_at ?? nowIso })),
       );
       return { prev };
     },

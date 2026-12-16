@@ -106,11 +106,7 @@ describe('Phase 8 Groups UI components', () => {
     };
 
     renderWithQuery(
-      <GroupsHomeView
-        userId="u1"
-        todayIso="2026-12-16"
-        initialData={homeData}
-      />,
+      <GroupsHomeView userId="u1" todayIso="2026-12-16" initialData={homeData} />,
     );
 
     expect(screen.getByText('Morning Warriors')).toBeInTheDocument();

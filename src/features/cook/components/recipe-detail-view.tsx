@@ -72,9 +72,7 @@ export function RecipeDetailView({
     return findCachedAiRecipeById(userId, recipeId);
   }, [overview, initialRecipe, userId, recipeId]);
 
-  const [servings, setServings] = useState<number>(
-    resolvedRecipe?.servings ?? 2,
-  );
+  const [servings, setServings] = useState<number>(resolvedRecipe?.servings ?? 2);
   const [favoritePending, setFavoritePending] = useState(false);
   const [reviewPending, setReviewPending] = useState(false);
   const [submittedForReview, setSubmittedForReview] = useState(
@@ -97,7 +95,8 @@ export function RecipeDetailView({
         <Card className="p-6 text-center space-y-3">
           <p className="text-base font-bold text-foreground">Recipe not found</p>
           <p className="text-sm text-muted-foreground">
-            This suggestion may have expired before it was saved. Generate fresh ideas from your pantry.
+            This suggestion may have expired before it was saved. Generate fresh ideas
+            from your pantry.
           </p>
           <Button asChild className="rounded-full">
             <Link href="/cook">Browse recipes</Link>
@@ -122,7 +121,9 @@ export function RecipeDetailView({
       const nextFav = !recipe.is_favorite;
       await toggleRecipeFavorite(userId, recipe, nextFav);
       setBanner(nextFav ? 'Saved to your recipes.' : 'Removed from saved recipes.');
-      await queryClient.invalidateQueries({ queryKey: ['cook-overview', userId, todayIso] });
+      await queryClient.invalidateQueries({
+        queryKey: ['cook-overview', userId, todayIso],
+      });
     } catch (err) {
       setBanner(err instanceof Error ? err.message : 'Could not update favorite.');
     } finally {
@@ -322,9 +323,7 @@ export function RecipeDetailView({
             <span className="text-xs font-medium text-muted-foreground">per serving</span>
           </div>
         ) : (
-          <p className="text-sm font-semibold text-foreground">
-            Macros per serving
-          </p>
+          <p className="text-sm font-semibold text-foreground">Macros per serving</p>
         )}
 
         <div className="grid grid-cols-3 gap-2.5">

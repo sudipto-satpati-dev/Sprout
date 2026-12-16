@@ -19,10 +19,7 @@ import { useMemo, useState } from 'react';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Card } from '@/components/ui/card';
 import { HabitFormSheet } from '@/features/habits/components/habit-form-sheet';
-import {
-  deleteHabitClient,
-  upsertHabitLogWithOffline,
-} from '@/features/habits/queries';
+import { deleteHabitClient, upsertHabitLogWithOffline } from '@/features/habits/queries';
 import {
   buildHabitHeatmap,
   computeHabitStreak,

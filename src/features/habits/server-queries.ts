@@ -97,9 +97,7 @@ export async function getHabitDetailServer(
     ? {
         ...habitRes.data,
         target_value:
-          habitRes.data.target_value !== null
-            ? Number(habitRes.data.target_value)
-            : null,
+          habitRes.data.target_value !== null ? Number(habitRes.data.target_value) : null,
       }
     : null;
 

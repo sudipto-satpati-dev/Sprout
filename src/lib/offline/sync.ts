@@ -136,16 +136,8 @@ export async function executeQueuedMutation(
     }
 
     case 'upsert_body_measurement': {
-      const {
-        id,
-        logDate,
-        waistCm,
-        chestCm,
-        hipsCm,
-        armCm,
-        thighCm,
-        bodyFatPct,
-      } = mutation.payload;
+      const { id, logDate, waistCm, chestCm, hipsCm, armCm, thighCm, bodyFatPct } =
+        mutation.payload;
       const { error } = await supabase.from('body_measurements').upsert(
         {
           id,

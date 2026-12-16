@@ -71,14 +71,8 @@ describe('Phase 9 reminder schedule evaluation', () => {
   });
 
   it('evaluates recurring water interval windows accurately', () => {
-    const slotAt10 = getUserLocalTimeSlot(
-      'UTC',
-      new Date('2026-12-16T10:05:00.000Z'),
-    );
-    const slotAt11 = getUserLocalTimeSlot(
-      'UTC',
-      new Date('2026-12-16T11:05:00.000Z'),
-    );
+    const slotAt10 = getUserLocalTimeSlot('UTC', new Date('2026-12-16T10:05:00.000Z'));
+    const slotAt11 = getUserLocalTimeSlot('UTC', new Date('2026-12-16T11:05:00.000Z'));
 
     const waterSetting = {
       type: 'water' as const,

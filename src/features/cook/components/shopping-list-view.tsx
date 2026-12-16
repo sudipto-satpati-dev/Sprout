@@ -222,7 +222,11 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
           size="sm"
           className="h-10 shrink-0 rounded-full px-4"
         >
-          {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+          {adding ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Plus className="h-4 w-4" />
+          )}
           {adding ? 'Adding...' : 'Add'}
         </Button>
       </form>
@@ -245,9 +249,12 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
             height={112}
             className="mx-auto h-24 w-24 object-contain"
           />
-          <p className="text-base font-bold text-foreground">Your shopping list is empty</p>
+          <p className="text-base font-bold text-foreground">
+            Your shopping list is empty
+          </p>
           <p className="text-xs text-muted-foreground">
-            Add groceries above or tap &ldquo;Add to list&rdquo; on any missing recipe ingredient.
+            Add groceries above or tap &ldquo;Add to list&rdquo; on any missing recipe
+            ingredient.
           </p>
         </Card>
       ) : null}

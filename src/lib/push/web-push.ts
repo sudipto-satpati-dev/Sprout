@@ -100,10 +100,7 @@ export async function sendWebPushToUser(params: {
   );
 
   if (staleIds.length > 0) {
-    await params.adminClient
-      .from('push_subscriptions')
-      .delete()
-      .in('id', staleIds);
+    await params.adminClient.from('push_subscriptions').delete().in('id', staleIds);
   }
 
   return {

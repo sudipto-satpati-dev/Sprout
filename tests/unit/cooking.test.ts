@@ -272,7 +272,11 @@ describe('Phase 7 pantry matching, scoring, expiry, deductions, and stats', () =
       resolve(process.cwd(), 'supabase/seed/recipes.json'),
       'utf8',
     );
-    const parsed = JSON.parse(jsonText) as { title: string; ingredients: unknown[]; steps: unknown[] }[];
+    const parsed = JSON.parse(jsonText) as {
+      title: string;
+      ingredients: unknown[];
+      steps: unknown[];
+    }[];
     expect(parsed.length).toBeGreaterThanOrEqual(60);
     const titles = new Set(parsed.map((r) => r.title.toLowerCase()));
     expect(titles.size).toBe(parsed.length);

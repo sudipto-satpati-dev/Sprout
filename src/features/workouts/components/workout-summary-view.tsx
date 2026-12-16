@@ -91,12 +91,10 @@ export function WorkoutSummaryView({
     const map = new Map<string, WorkoutSetWithExercise>();
     for (const s of session.sets) {
       if (!s.is_pr || s.is_warmup) continue;
-      const e1rm =
-        s.est_1rm ?? estimate1RM(s.weight_kg ?? 0, s.reps ?? 0);
+      const e1rm = s.est_1rm ?? estimate1RM(s.weight_kg ?? 0, s.reps ?? 0);
       const existing = map.get(s.exercise_id);
       const existing1rm = existing
-        ? (existing.est_1rm ??
-          estimate1RM(existing.weight_kg ?? 0, existing.reps ?? 0))
+        ? (existing.est_1rm ?? estimate1RM(existing.weight_kg ?? 0, existing.reps ?? 0))
         : -1;
       if (!existing || e1rm > existing1rm) {
         map.set(s.exercise_id, s);
@@ -297,9 +295,7 @@ export function WorkoutSummaryView({
                       </div>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {formatWeight(prSet.weight_kg, unitSystem)} × {prSet.reps ?? 0}
-                        {e1rm > 0
-                          ? ` · Est. 1RM: ${formatWeight(e1rm, unitSystem)}`
-                          : ''}
+                        {e1rm > 0 ? ` · Est. 1RM: ${formatWeight(e1rm, unitSystem)}` : ''}
                       </p>
                     </div>
                   </Card>

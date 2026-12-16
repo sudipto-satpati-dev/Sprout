@@ -96,7 +96,10 @@ export function AdminModerationView({
   const { data } = useQuery({
     queryKey: ['admin-moderation', mergeSearch],
     queryFn: async () => {
-      const qs = mergeSearch.trim().length >= 2 ? `?merge_q=${encodeURIComponent(mergeSearch.trim())}` : '';
+      const qs =
+        mergeSearch.trim().length >= 2
+          ? `?merge_q=${encodeURIComponent(mergeSearch.trim())}`
+          : '';
       const res = await fetch(`/api/admin/foods${qs}`);
       if (!res.ok) throw new Error('Could not load moderation queue.');
       return (await res.json()) as {
@@ -131,10 +134,17 @@ export function AdminModerationView({
   const filteredFoods = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return foods.filter((f) => {
-      if (q && !f.name.toLowerCase().includes(q) && !(f.cuisine ?? '').toLowerCase().includes(q)) {
+      if (
+        q &&
+        !f.name.toLowerCase().includes(q) &&
+        !(f.cuisine ?? '').toLowerCase().includes(q)
+      ) {
         return false;
       }
-      if (confidenceFilter !== 'all' && getConfidenceTier(f.confidence) !== confidenceFilter) {
+      if (
+        confidenceFilter !== 'all' &&
+        getConfidenceTier(f.confidence) !== confidenceFilter
+      ) {
         return false;
       }
       if (minUsage > 0 && Number(f.usage_count) < minUsage) {
@@ -151,8 +161,7 @@ export function AdminModerationView({
     initialFoods[0]?.id ?? null,
   );
   const selectedFood = useMemo(
-    () =>
-      filteredFoods.find((f) => f.id === selectedFoodId) ?? filteredFoods[0] ?? null,
+    () => filteredFoods.find((f) => f.id === selectedFoodId) ?? filteredFoods[0] ?? null,
     [filteredFoods, selectedFoodId],
   );
 
@@ -232,7 +241,9 @@ export function AdminModerationView({
         setStatusMessage('Food removed from moderation queue.');
       } else if (payload.action === 'review_recipe') {
         setStatusMessage(
-          payload.decision === 'approve' ? 'Recipe approved for library.' : 'Recipe rejected.',
+          payload.decision === 'approve'
+            ? 'Recipe approved for library.'
+            : 'Recipe rejected.',
         );
       }
       void queryClient.invalidateQueries({ queryKey: ['admin-moderation'] });
@@ -791,9 +802,7 @@ export function AdminModerationView({
                         <Button
                           type="button"
                           variant="secondary"
-                          disabled={
-                            !selectedMergeTargetId || actionMutation.isPending
-                          }
+                          disabled={!selectedMergeTargetId || actionMutation.isPending}
                           onClick={() =>
                             actionMutation.mutate({
                               action: 'merge',

@@ -79,7 +79,10 @@ function formatDaysSummary(days: number[]): string {
   const sorted = [...days].sort((a, b) => a - b);
   if (sorted.length === 7) return 'Daily';
   const names = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  return sorted.map((d) => names[d] ?? '').filter(Boolean).join(', ');
+  return sorted
+    .map((d) => names[d] ?? '')
+    .filter(Boolean)
+    .join(', ');
 }
 
 function buildRowChipText(item: HydratedReminderSetting): string {
@@ -243,10 +246,7 @@ export function RemindersSettingsView({
           return (
             <div
               key={item.type}
-              className={cn(
-                'p-4 transition-colors',
-                expanded && 'bg-muted/35',
-              )}
+              className={cn('p-4 transition-colors', expanded && 'bg-muted/35')}
             >
               <div className="flex items-center justify-between gap-3">
                 <button

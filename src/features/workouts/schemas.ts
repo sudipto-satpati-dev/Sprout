@@ -22,10 +22,7 @@ export const customExerciseSchema = z.object({
       'full_body',
     ])
     .default('chest'),
-  secondary_muscles: z
-    .array(z.string().trim().min(1).max(40))
-    .max(6)
-    .default([]),
+  secondary_muscles: z.array(z.string().trim().min(1).max(40)).max(6).default([]),
   equipment: z
     .enum([
       'barbell',

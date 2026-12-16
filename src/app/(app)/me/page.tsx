@@ -44,15 +44,11 @@ export default async function MePage() {
     logsByHabitId.set(l.habit_id, list);
   }
 
-  const currentStreak = computeOverallHabitStreak(
-    habitsOverview.habits,
-    logsByHabitId,
-    {
-      todayIso,
-      timezone: profile.timezone,
-      protectedDates: new Set(habitsOverview.protectedDates),
-    },
-  );
+  const currentStreak = computeOverallHabitStreak(habitsOverview.habits, logsByHabitId, {
+    todayIso,
+    timezone: profile.timezone,
+    protectedDates: new Set(habitsOverview.protectedDates),
+  });
 
   return (
     <MeProfileHub

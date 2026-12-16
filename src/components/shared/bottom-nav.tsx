@@ -360,21 +360,23 @@ export function BottomNav({ isAdmin = false }: BottomNavProps) {
               <Menu
                 className={cn(
                   'h-5 w-5 transition-all duration-200',
-                  menuOpen ? 'scale-0 rotate-90 opacity-0' : 'scale-100 rotate-0 opacity-100',
+                  menuOpen
+                    ? 'scale-0 rotate-90 opacity-0'
+                    : 'scale-100 rotate-0 opacity-100',
                 )}
                 strokeWidth={menuOpen || isMoreRouteActive ? 2.1 : 1.75}
               />
               <X
                 className={cn(
                   'absolute h-5 w-5 transition-all duration-200',
-                  menuOpen ? 'scale-100 rotate-0 opacity-100' : 'scale-0 -rotate-90 opacity-0',
+                  menuOpen
+                    ? 'scale-100 rotate-0 opacity-100'
+                    : 'scale-0 -rotate-90 opacity-0',
                 )}
                 strokeWidth={2.1}
               />
             </span>
-            <span className="text-[11px] leading-[14px] tracking-[0.01em]">
-              More
-            </span>
+            <span className="text-[11px] leading-[14px] tracking-[0.01em]">More</span>
           </button>
         </div>
       </nav>

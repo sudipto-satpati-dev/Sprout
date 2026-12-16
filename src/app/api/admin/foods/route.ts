@@ -33,9 +33,7 @@ export async function GET(request: NextRequest) {
         error: {
           code: auth.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
           message:
-            auth.status === 401
-              ? 'Please sign in first.'
-              : 'Admin permissions required.',
+            auth.status === 401 ? 'Please sign in first.' : 'Admin permissions required.',
         },
       },
       { status: auth.status },
@@ -94,9 +92,7 @@ export async function POST(request: NextRequest) {
         error: {
           code: auth.status === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
           message:
-            auth.status === 401
-              ? 'Please sign in first.'
-              : 'Admin permissions required.',
+            auth.status === 401 ? 'Please sign in first.' : 'Admin permissions required.',
         },
       },
       { status: auth.status },

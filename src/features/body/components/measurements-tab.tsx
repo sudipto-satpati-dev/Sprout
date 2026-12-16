@@ -37,11 +37,7 @@ const MEASUREMENT_FIELDS: {
   { key: 'body_fat_pct', label: 'Body fat', isPct: true },
 ];
 
-function formatVal(
-  val: number | null,
-  isImperial: boolean,
-  isPct?: boolean,
-): string {
+function formatVal(val: number | null, isImperial: boolean, isPct?: boolean): string {
   if (val === null || !Number.isFinite(val)) return '—';
   if (isPct) return `${round1(val)}%`;
   return isImperial ? `${cmToIn(val, 1)} in` : `${round1(val)} cm`;
@@ -98,9 +94,7 @@ export function MeasurementsTab({
           const currentVal = latest ? latest[field.key] : null;
           const prevVal = previous ? previous[field.key] : null;
           const delta =
-            currentVal !== null && prevVal !== null
-              ? round1(currentVal - prevVal)
-              : null;
+            currentVal !== null && prevVal !== null ? round1(currentVal - prevVal) : null;
 
           return (
             <Card key={field.key} className="p-4 space-y-1">
@@ -126,11 +120,7 @@ export function MeasurementsTab({
         })}
       </div>
 
-      <Button
-        type="button"
-        onClick={onOpenLogMeasurements}
-        className="w-full fab-shadow"
-      >
+      <Button type="button" onClick={onOpenLogMeasurements} className="w-full fab-shadow">
         <Plus className="h-4 w-4" />
         Log measurements
       </Button>
@@ -142,7 +132,8 @@ export function MeasurementsTab({
           </div>
           <p className="text-sm font-semibold text-foreground">No measurements yet</p>
           <p className="text-xs text-muted-foreground max-w-xs">
-            Measurements help show progress when the scale fluctuates from water or muscle.
+            Measurements help show progress when the scale fluctuates from water or
+            muscle.
           </p>
         </Card>
       ) : (
@@ -152,9 +143,7 @@ export function MeasurementsTab({
             {measurements.map((entry) => {
               const summaryParts = MEASUREMENT_FIELDS.filter(
                 (f) => entry[f.key] !== null,
-              ).map(
-                (f) => `${f.label}: ${formatVal(entry[f.key], isImperial, f.isPct)}`,
-              );
+              ).map((f) => `${f.label}: ${formatVal(entry[f.key], isImperial, f.isPct)}`);
 
               return (
                 <div

@@ -220,9 +220,7 @@ export function computeLeaderboardScore(
   return Number((workoutPts + habitPts + waterPts + loggingPts + homeMealPts).toFixed(1));
 }
 
-export function getShareKeyForChallengeMetric(
-  metric: ChallengeMetric,
-): ShareSettingKey {
+export function getShareKeyForChallengeMetric(metric: ChallengeMetric): ShareSettingKey {
   switch (metric) {
     case 'workouts':
       return 'workouts';
@@ -298,10 +296,7 @@ export function getChallengeMetricLabel(metric: ChallengeMetric): {
   }
 }
 
-export function formatRelativeTimeShort(
-  isoTimestamp: string,
-  now = new Date(),
-): string {
+export function formatRelativeTimeShort(isoTimestamp: string, now = new Date()): string {
   const ts = Date.parse(isoTimestamp);
   if (!Number.isFinite(ts)) return 'just now';
   const diffSec = Math.max(0, Math.floor((now.getTime() - ts) / 1000));
@@ -316,10 +311,7 @@ export function formatRelativeTimeShort(
   return `${diffWk}w ago`;
 }
 
-export function formatWeekCountdown(
-  weekEndIso: string,
-  now = new Date(),
-): string {
+export function formatWeekCountdown(weekEndIso: string, now = new Date()): string {
   const [y, m, d] = weekEndIso.split('-').map(Number);
   if (!y || !m || !d) return 'Ends this week';
   const endUtc = Date.UTC(y, m - 1, d, 23, 59, 59);

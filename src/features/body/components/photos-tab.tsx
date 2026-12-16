@@ -1,15 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  Camera,
-  Columns2,
-  GripVertical,
-  Loader2,
-  Lock,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { Camera, Columns2, GripVertical, Loader2, Lock, Trash2, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
@@ -65,8 +57,7 @@ export function PhotosTab({ userId, todayIso, photos }: PhotosTabProps) {
 
   const resolvedBefore =
     validPhotos.find((p) => p.id === beforeId) ?? defaultBefore ?? null;
-  const resolvedAfter =
-    validPhotos.find((p) => p.id === afterId) ?? defaultAfter ?? null;
+  const resolvedAfter = validPhotos.find((p) => p.id === afterId) ?? defaultAfter ?? null;
 
   function openUploadWithFile(file: File | null) {
     if (!file) return;
@@ -211,9 +202,7 @@ export function PhotosTab({ userId, todayIso, photos }: PhotosTabProps) {
             </label>
 
             <label className="space-y-1">
-              <span className="text-[11px] font-medium text-muted-foreground">
-                After
-              </span>
+              <span className="text-[11px] font-medium text-muted-foreground">After</span>
               <select
                 aria-label="Select after photo"
                 value={resolvedAfter.id}

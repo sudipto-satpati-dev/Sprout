@@ -9,8 +9,7 @@ const CSV_FORMULA_PREFIX_RE = /^[=+\-@\t\r]/;
 
 export function escapeCsvCell(value: unknown): string {
   if (value === null || value === undefined) return '';
-  let str =
-    typeof value === 'object' ? JSON.stringify(value) : String(value);
+  let str = typeof value === 'object' ? JSON.stringify(value) : String(value);
   if (CSV_FORMULA_PREFIX_RE.test(str)) {
     str = `'${str}`;
   }

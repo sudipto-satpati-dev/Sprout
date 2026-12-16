@@ -69,9 +69,7 @@ function HabitFormSheetContent({
   const [name, setName] = useState(editingHabit?.name ?? preset?.name ?? '');
   const [icon, setIcon] = useState<HabitIconName>(() => {
     const raw = editingHabit?.icon ?? preset?.icon ?? 'check';
-    return HABIT_ICONS.includes(raw as HabitIconName)
-      ? (raw as HabitIconName)
-      : 'check';
+    return HABIT_ICONS.includes(raw as HabitIconName) ? (raw as HabitIconName) : 'check';
   });
   const [color, setColor] = useState<HabitColorName>(() => {
     const raw = editingHabit?.color ?? preset?.color ?? 'green';
@@ -89,12 +87,10 @@ function HabitFormSheetContent({
         ? String(preset.targetValue)
         : '8000',
   );
-  const [unit, setUnit] = useState<string>(
-    editingHabit?.unit ?? preset?.unit ?? 'steps',
+  const [unit, setUnit] = useState<string>(editingHabit?.unit ?? preset?.unit ?? 'steps');
+  const [scheduleType, setScheduleType] = useState<'daily' | 'weekdays' | 'weekly_count'>(
+    initialSchedule.type,
   );
-  const [scheduleType, setScheduleType] = useState<
-    'daily' | 'weekdays' | 'weekly_count'
-  >(initialSchedule.type);
   const [selectedWeekdays, setSelectedWeekdays] = useState<number[]>(
     initialSchedule.type === 'weekdays' ? initialSchedule.days : [1, 3, 5],
   );
@@ -266,7 +262,9 @@ function HabitFormSheetContent({
                   onClick={() => setColor(colorKey)}
                   className={cn(
                     'flex h-9 w-9 items-center justify-center rounded-full transition-transform',
-                    active ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card scale-105' : '',
+                    active
+                      ? 'ring-2 ring-foreground ring-offset-2 ring-offset-card scale-105'
+                      : '',
                   )}
                 >
                   <span className={cn('h-7 w-7 rounded-full', style.dot)} />

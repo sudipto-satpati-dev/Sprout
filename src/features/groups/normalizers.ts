@@ -16,11 +16,7 @@ import type { Reaction } from '@/types';
 
 export const DEFAULT_FEED_EMOJIS = ['🔥', '👏', '💪'] as const;
 
-export const QUICK_CHEER_MESSAGES = [
-  'Great job!',
-  'Keep going!',
-  'Beast mode!',
-] as const;
+export const QUICK_CHEER_MESSAGES = ['Great job!', 'Keep going!', 'Beast mode!'] as const;
 
 export function normalizeGroupIcon(value: string | null | undefined): GroupIcon {
   if (value && (GROUP_ICONS as readonly string[]).includes(value)) {
@@ -156,14 +152,14 @@ export function buildGroupFeedItems(
       }
     }
 
-    const reactionList: GroupFeedReactionCount[] = Array.from(
-      emojiCounts.entries(),
-    ).map(([emoji, info]) => ({
-      emoji,
-      count: info.count,
-      reactedByMe: info.reactedByMe,
-      myReactionId: info.myReactionId,
-    }));
+    const reactionList: GroupFeedReactionCount[] = Array.from(emojiCounts.entries()).map(
+      ([emoji, info]) => ({
+        emoji,
+        count: info.count,
+        reactedByMe: info.reactedByMe,
+        myReactionId: info.myReactionId,
+      }),
+    );
 
     const payload =
       ev.payload && typeof ev.payload === 'object' && !Array.isArray(ev.payload)
@@ -200,7 +196,8 @@ export function formatFeedHeadline(item: GroupFeedItem): {
       const volumeKg = typeof p.total_volume_kg === 'number' ? p.total_volume_kg : null;
       const sets = typeof p.total_sets === 'number' ? p.total_sets : null;
       const parts: string[] = [];
-      if (volumeKg && volumeKg > 0) parts.push(`${Math.round(volumeKg).toLocaleString()} kg volume`);
+      if (volumeKg && volumeKg > 0)
+        parts.push(`${Math.round(volumeKg).toLocaleString()} kg volume`);
       else if (sets && sets > 0) parts.push(`${sets} sets`);
       return {
         title: `${actor} finished ${name}`,

@@ -14,14 +14,7 @@ export const HABIT_ICONS = [
   'flame',
 ] as const;
 
-export const HABIT_COLORS = [
-  'green',
-  'sky',
-  'indigo',
-  'amber',
-  'coral',
-  'teal',
-] as const;
+export const HABIT_COLORS = ['green', 'sky', 'indigo', 'amber', 'coral', 'teal'] as const;
 
 export const HABIT_STATUSES = ['done', 'skipped_protected', 'missed'] as const;
 
@@ -50,7 +43,11 @@ export const habitFormSchema = z
     icon: z.enum(HABIT_ICONS),
     color: z.enum(HABIT_COLORS),
     kind: z.enum(['boolean', 'numeric']),
-    targetValue: z.number().positive('Target must be greater than 0.').max(1_000_000).nullable(),
+    targetValue: z
+      .number()
+      .positive('Target must be greater than 0.')
+      .max(1_000_000)
+      .nullable(),
     unit: z.string().trim().max(24, 'Unit must be 24 characters or less.').nullable(),
     schedule: habitScheduleSchema,
     reminderTime: z
@@ -59,7 +56,8 @@ export const habitFormSchema = z
       .nullable(),
   })
   .refine(
-    (data) => data.kind === 'boolean' || (data.targetValue !== null && data.targetValue > 0),
+    (data) =>
+      data.kind === 'boolean' || (data.targetValue !== null && data.targetValue > 0),
     {
       message: 'Enter a target number for numeric habits.',
       path: ['targetValue'],

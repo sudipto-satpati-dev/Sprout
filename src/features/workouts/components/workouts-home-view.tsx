@@ -20,7 +20,13 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useMemo, useState, useSyncExternalStore, type WheelEvent } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type WheelEvent,
+} from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -376,7 +382,10 @@ export function WorkoutsHomeView({
       )}
 
       {/* Quick Start Row */}
-      <section aria-label="Quick start" className="flex items-center justify-between gap-3">
+      <section
+        aria-label="Quick start"
+        className="flex items-center justify-between gap-3"
+      >
         <div>
           <h3 className="text-sm font-bold text-foreground">Quick start</h3>
           <p className="text-xs text-muted-foreground">Log exercises as you go</p>
@@ -467,7 +476,10 @@ export function WorkoutsHomeView({
                     </div>
                   </div>
                 ) : (
-                  <Link href={`/workouts/active?template=${tpl.id}`} className="block group">
+                  <Link
+                    href={`/workouts/active?template=${tpl.id}`}
+                    className="block group"
+                  >
                     <p className="truncate text-sm font-bold text-foreground group-hover:text-brand-text">
                       {tpl.name}
                     </p>
@@ -615,7 +627,8 @@ export function WorkoutsHomeView({
                         {session.name}
                       </p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {formatFriendlyDate(session.log_date, todayIso)} · {durationMin} min
+                        {formatFriendlyDate(session.log_date, todayIso)} · {durationMin}{' '}
+                        min
                         {session.totalVolumeKg > 0
                           ? ` · ${formatVolume(session.totalVolumeKg, unitSystem)}`
                           : ''}

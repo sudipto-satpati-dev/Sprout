@@ -50,7 +50,9 @@ export function parseRecipeIngredientsJson(raw: Json): RecipeIngredientEntry[] {
       name,
       food_id: typeof rec.food_id === 'string' ? rec.food_id : null,
       quantity:
-        typeof rec.quantity === 'number' && Number.isFinite(rec.quantity) && rec.quantity > 0
+        typeof rec.quantity === 'number' &&
+        Number.isFinite(rec.quantity) &&
+        rec.quantity > 0
           ? rec.quantity
           : 1,
       unit: typeof rec.unit === 'string' && rec.unit.trim() ? rec.unit.trim() : 'g',
@@ -182,11 +184,8 @@ export function buildRecipeViews(params: {
     });
 
     const difficulty =
-      row.difficulty === 'medium' || row.difficulty === 'hard'
-        ? row.difficulty
-        : 'easy';
-    const source =
-      row.source === 'curated' || row.source === 'user' ? row.source : 'ai';
+      row.difficulty === 'medium' || row.difficulty === 'hard' ? row.difficulty : 'easy';
+    const source = row.source === 'curated' || row.source === 'user' ? row.source : 'ai';
     const reviewStatus =
       row.review_status === 'pending_review' ||
       row.review_status === 'approved' ||

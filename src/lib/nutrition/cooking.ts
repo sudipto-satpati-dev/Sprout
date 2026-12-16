@@ -307,7 +307,17 @@ const GLUTEN_WHEAT_KEYWORDS = [
   'tortilla',
 ];
 
-const SOY_KEYWORDS = ['soy', 'soya', 'soybean', 'tofu', 'edamame', 'tempeh', 'miso', 'soy sauce', 'tamari'];
+const SOY_KEYWORDS = [
+  'soy',
+  'soya',
+  'soybean',
+  'tofu',
+  'edamame',
+  'tempeh',
+  'miso',
+  'soy sauce',
+  'tamari',
+];
 
 const SESAME_KEYWORDS = ['sesame', 'tahini', 'til'];
 
@@ -356,8 +366,25 @@ const ALLERGEN_SYNONYMS: Record<string, string[]> = {
   lentil: ['lentil', 'lentils', 'dal', 'toor dal', 'moong dal', 'masoor dal', 'urad dal'],
 };
 
-const PLANT_MILK_PREFIXES = ['almond', 'oat', 'soy', 'soya', 'coconut', 'cashew', 'rice', 'hemp'];
-const NUT_BUTTER_PREFIXES = ['peanut', 'almond', 'cashew', 'sunflower', 'cocoa', 'shea', 'coconut'];
+const PLANT_MILK_PREFIXES = [
+  'almond',
+  'oat',
+  'soy',
+  'soya',
+  'coconut',
+  'cashew',
+  'rice',
+  'hemp',
+];
+const NUT_BUTTER_PREFIXES = [
+  'peanut',
+  'almond',
+  'cashew',
+  'sunflower',
+  'cocoa',
+  'shea',
+  'coconut',
+];
 
 export function normalizeCookingPhrase(value: string): string {
   return value
@@ -418,7 +445,10 @@ function textMatchesKeyword(normalizedText: string, keyword: string): boolean {
   return pattern.test(normalizedText);
 }
 
-function textMatchesAnyKeyword(normalizedText: string, keywords: string[]): string | null {
+function textMatchesAnyKeyword(
+  normalizedText: string,
+  keywords: string[],
+): string | null {
   for (const kw of keywords) {
     if (textMatchesKeyword(normalizedText, kw)) {
       return kw;
@@ -456,7 +486,10 @@ export function checkRecipeSafety(
 
   // Check allergies strictly across all recipe text & ingredients
   for (const allergy of allergies) {
-    const synonyms = ALLERGEN_SYNONYMS[allergy] ?? [allergy, normalizeIngredientCore(allergy)];
+    const synonyms = ALLERGEN_SYNONYMS[allergy] ?? [
+      allergy,
+      normalizeIngredientCore(allergy),
+    ];
     const hit = searchableSegments.some((seg) =>
       Boolean(textMatchesAnyKeyword(seg, synonyms)),
     );
@@ -481,12 +514,16 @@ export function checkRecipeSafety(
       ...DAIRY_KEYWORDS,
       'honey',
     ];
-    if (allDietSegments.some((seg) => Boolean(textMatchesAnyKeyword(seg, veganForbidden)))) {
+    if (
+      allDietSegments.some((seg) => Boolean(textMatchesAnyKeyword(seg, veganForbidden)))
+    ) {
       violations.push('Not suitable for vegan diet');
     }
   } else if (diet === 'vegetarian') {
     const vegForbidden = [...MEAT_KEYWORDS, ...FISH_SEAFOOD_KEYWORDS, ...EGG_KEYWORDS];
-    if (allDietSegments.some((seg) => Boolean(textMatchesAnyKeyword(seg, vegForbidden)))) {
+    if (
+      allDietSegments.some((seg) => Boolean(textMatchesAnyKeyword(seg, vegForbidden)))
+    ) {
       violations.push('Not suitable for vegetarian diet');
     }
   } else if (diet === 'eggetarian') {
@@ -497,7 +534,9 @@ export function checkRecipeSafety(
       violations.push('Not suitable for eggetarian diet');
     }
   } else if (diet === 'pescatarian') {
-    if (allDietSegments.some((seg) => Boolean(textMatchesAnyKeyword(seg, MEAT_KEYWORDS)))) {
+    if (
+      allDietSegments.some((seg) => Boolean(textMatchesAnyKeyword(seg, MEAT_KEYWORDS)))
+    ) {
       violations.push('Not suitable for pescatarian diet');
     }
   } else if (diet === 'keto') {
@@ -612,7 +651,9 @@ export function computePantryMatch(
         (p) =>
           (ingredient.food_id && p.food_id && ingredient.food_id === p.food_id) ||
           doIngredientNamesMatch(p.name, ingredient.name) ||
-          (ingredient.aliases ?? []).some((alias) => doIngredientNamesMatch(p.name, alias)),
+          (ingredient.aliases ?? []).some((alias) =>
+            doIngredientNamesMatch(p.name, alias),
+          ),
       ) ?? null;
 
     const inPantry = Boolean(matchedPantry) || isUniversalStaple;
