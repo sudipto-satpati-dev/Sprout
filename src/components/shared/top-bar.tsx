@@ -1,18 +1,26 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { Bell } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ThemeToggle } from '@/components/shared/theme-toggle';
-import { Button } from '@/components/ui/button';
+import {
+  getUnreadNotificationsCountClient,
+  notificationQueryKeys,
+} from '@/features/notifications/queries';
 
 const ROUTE_TITLES: [string, { title: string; subtitle?: string }][] = [
   ['/settings/profile', { title: 'Edit profile' }],
   ['/settings/goals', { title: 'Goals & targets' }],
   ['/settings/preferences', { title: 'Units & theme' }],
   ['/settings/sharing', { title: 'Privacy & sharing' }],
+  ['/settings/reminders', { title: 'Reminders' }],
+  ['/settings/data', { title: 'Data & account' }],
   ['/settings', { title: 'Settings' }],
+  ['/notifications', { title: 'Notifications' }],
+  ['/help', { title: 'Help & guidance' }],
   ['/today', { title: 'Today', subtitle: 'Small steps count' }],
   ['/water', { title: 'Water' }],
   ['/food/add', { title: 'Add food' }],
@@ -39,11 +47,23 @@ const ROUTE_TITLES: [string, { title: string; subtitle?: string }][] = [
   ['/review', { title: 'Weekly Review' }],
 ];
 
-export function TopBar() {
+interface TopBarProps {
+  userId?: string | null;
+}
+
+export function TopBar({ userId }: TopBarProps) {
   const pathname = usePathname();
   const matched = ROUTE_TITLES.find(([route]) => pathname.startsWith(route))?.[1] ?? {
     title: 'Sprout',
   };
+
+  const { data: unreadCount = 0 } = useQuery({
+    queryKey: notificationQueryKeys.unreadCount(userId ?? 'anon'),
+    queryFn: () =>
+      userId ? getUnreadNotificationsCountClient(userId) : Promise.resolve(0),
+    enabled: Boolean(userId),
+    staleTime: 30_000,
+  });
 
   return (
     <header className="sticky top-0 z-40 w-full bg-background/95 backdrop-blur-md border-b border-border/40 safe-top">
@@ -76,16 +96,21 @@ export function TopBar() {
 
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Notifications (coming in Phase 9)"
-            title="Notifications arrive in Phase 9"
-            className="rounded-full text-muted-foreground hover:text-foreground"
+          <Link
+            href="/notifications"
+            aria-label={
+              unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'
+            }
+            className="relative flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <Bell className="h-5 w-5" strokeWidth={1.75} />
-          </Button>
+            {unreadCount > 0 ? (
+              <span
+                aria-hidden="true"
+                className="absolute right-2.5 top-2.5 h-2.5 w-2.5 rounded-full bg-coral ring-2 ring-background"
+              />
+            ) : null}
+          </Link>
         </div>
       </div>
     </header>

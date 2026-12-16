@@ -824,6 +824,40 @@ export type Database = {
           },
         ]
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          data: NonNullable<Json>
+          id: string
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          created_at?: string
+          data?: NonNullable<Json>
+          id?: string
+          read_at?: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          data?: NonNullable<Json>
+          id?: string
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       pantry_items: {
         Row: {
           category: string | null
@@ -993,6 +1027,34 @@ export type Database = {
           id?: string
           log_date?: string
           storage_path?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          created_at: string
+          endpoint: string
+          id: string
+          keys: NonNullable<Json>
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          endpoint: string
+          id?: string
+          keys: NonNullable<Json>
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          endpoint?: string
+          id?: string
+          keys?: NonNullable<Json>
+          user_agent?: string | null
           user_id?: string
         }
         Relationships: []
@@ -1191,6 +1253,43 @@ export type Database = {
         }
         Relationships: []
       }
+      reminder_settings: {
+        Row: {
+          days: number[]
+          enabled: boolean
+          end_time_local: string | null
+          interval_minutes: number | null
+          last_sent_slot: string | null
+          time_local: string
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          days?: number[]
+          enabled?: boolean
+          end_time_local?: string | null
+          interval_minutes?: number | null
+          last_sent_slot?: string | null
+          time_local?: string
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          days?: number[]
+          enabled?: boolean
+          end_time_local?: string | null
+          interval_minutes?: number | null
+          last_sent_slot?: string | null
+          time_local?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       shopping_items: {
         Row: {
           category: string | null
@@ -1258,6 +1357,40 @@ export type Database = {
           id?: string
           log_date?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      weekly_reviews: {
+        Row: {
+          ai_insights: Json | null
+          challenge_created_id: string | null
+          created_at: string
+          id: string
+          stats: NonNullable<Json>
+          updated_at: string
+          user_id: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          ai_insights?: Json | null
+          challenge_created_id?: string | null
+          created_at?: string
+          id?: string
+          stats: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+          week_start: string
+        }
+        Update: {
+          ai_insights?: Json | null
+          challenge_created_id?: string | null
+          created_at?: string
+          id?: string
+          stats?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+          week_start?: string
         }
         Relationships: []
       }
@@ -1520,6 +1653,33 @@ export type Database = {
       }
     }
     Functions: {
+      admin_list_moderation_foods: {
+        Args: { p_limit?: number }
+        Returns: {
+          brand: string
+          carbs_100: number
+          confidence: number
+          created_at: string
+          cuisine: string
+          default_serving_g: number
+          default_serving_label: string
+          fat_100: number
+          fiber_100: number
+          id: string
+          is_liquid: boolean
+          kcal_100: number
+          name: string
+          open_report_count: number
+          protein_100: number
+          source: Database["public"]["Enums"]["food_source_t"]
+          usage_count: number
+          verified: boolean
+        }[]
+      }
+      admin_merge_food: {
+        Args: { p_source_id: string; p_target_id: string }
+        Returns: undefined
+      }
       friends_summary: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1534,6 +1694,7 @@ export type Database = {
           username: string
         }[]
       }
+      get_weekly_review_stats: { Args: { p_week_start: string }; Returns: Json }
       group_challenges_progress: {
         Args: { p_group: string }
         Returns: {

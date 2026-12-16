@@ -16,6 +16,8 @@ const PROTECTED_APP_PREFIXES = [
   '/groups',
   '/review',
   '/settings',
+  '/notifications',
+  '/help',
   '/admin',
 ];
 

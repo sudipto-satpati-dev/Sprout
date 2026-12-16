@@ -5,6 +5,7 @@ export * from './cooking';
 export * from './correlations';
 export * from './date';
 export * from './food';
+export * from './review';
 export * from './social';
 export * from './streaks';
 export * from './targets';

@@ -97,3 +97,28 @@ export type AiRecipeStep = z.infer<typeof aiRecipeStepSchema>;
 export type AiRecipeItem = z.infer<typeof aiRecipeItemSchema>;
 export type AiRecipeSuggestResponse = z.infer<typeof aiRecipeSuggestResponseSchema>;
 export type RecipeSuggestRequest = z.infer<typeof recipeSuggestRequestSchema>;
+
+export const WEEKLY_FOCUS_METRICS = [
+  'workouts',
+  'water_days',
+  'habit_completion',
+  'logging_days',
+  'home_meals',
+  'steps',
+  'sleep_days',
+] as const;
+
+export const aiWeeklyInsightsResponseSchema = z.object({
+  insights: z.array(z.string().trim().min(8).max(220)).min(2).max(4),
+  focus_title: z.string().trim().min(4).max(120),
+  focus_metric: z.enum(WEEKLY_FOCUS_METRICS),
+  focus_target: z.number().int().min(1).max(100000),
+});
+
+export const weeklyInsightsRequestSchema = z.object({
+  week_start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD week_start.'),
+  refresh: z.boolean().optional().default(false),
+});
+
+export type AiWeeklyInsightsResponse = z.infer<typeof aiWeeklyInsightsResponseSchema>;
+export type WeeklyInsightsRequest = z.infer<typeof weeklyInsightsRequestSchema>;

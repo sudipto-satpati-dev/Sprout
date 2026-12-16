@@ -20,7 +20,7 @@ interface AppShellProps {
 export function AppShell({ children, userContext }: AppShellProps) {
   return (
     <div className="min-h-dvh bg-background text-foreground flex flex-col">
-      <TopBar />
+      <TopBar userId={userContext?.userId ?? null} />
       <main className="mx-auto w-full max-w-md flex-1 px-4 pt-4 pb-28">
         <PwaInstallPrompt />
         {userContext ? (

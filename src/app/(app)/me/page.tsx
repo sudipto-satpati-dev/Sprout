@@ -5,6 +5,7 @@ import { MeProfileHub } from '@/features/profile/components/me-profile-hub';
 import { getCurrentProfile } from '@/features/profile/queries';
 import { getWorkoutsCountThisMonthServer } from '@/features/workouts/server-queries';
 import { computeOverallHabitStreak, getUserLocalDate } from '@/lib/nutrition';
+import { createClient } from '@/lib/supabase/server';
 import type { HabitLog } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -21,10 +22,21 @@ export default async function MePage() {
   }
 
   const todayIso = getUserLocalDate(profile.timezone);
-  const [habitsOverview, workoutsThisMonth] = await Promise.all([
+  const monthStartIso = `${todayIso.slice(0, 7)}-01`;
+  const supabase = await createClient();
+
+  const [habitsOverview, workoutsThisMonth, homeMealsRes] = await Promise.all([
     getHabitsOverviewServer(profile.id, todayIso),
     getWorkoutsCountThisMonthServer(profile.id, todayIso),
+    supabase
+      .from('meal_logs')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', profile.id)
+      .eq('is_home_cooked', true)
+      .gte('log_date', monthStartIso)
+      .lte('log_date', todayIso),
   ]);
+
   const logsByHabitId = new Map<string, HabitLog[]>();
   for (const l of habitsOverview.logs) {
     const list = logsByHabitId.get(l.habit_id) ?? [];
@@ -47,6 +59,7 @@ export default async function MePage() {
       profile={profile}
       currentStreak={currentStreak}
       workoutsThisMonth={workoutsThisMonth}
+      homeMealsThisMonth={homeMealsRes.count ?? 0}
     />
   );
 }

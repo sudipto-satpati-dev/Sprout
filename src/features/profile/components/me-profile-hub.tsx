@@ -14,6 +14,7 @@ import {
   Pencil,
   Scale,
   Shield,
+  ShieldCheck,
   SlidersHorizontal,
   Target,
   Users,
@@ -23,7 +24,6 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { createClient } from '@/lib/supabase/client';
 import type { Profile } from '@/types';
@@ -32,6 +32,7 @@ interface MeProfileHubProps {
   profile: Profile;
   currentStreak?: number;
   workoutsThisMonth?: number;
+  homeMealsThisMonth?: number;
 }
 
 function getInitials(displayName: string | null, username: string): string {
@@ -43,23 +44,11 @@ function getInitials(displayName: string | null, username: string): string {
   return source.slice(0, 2).toUpperCase();
 }
 
-const COMING_SOON_ITEMS_GROUP_1 = [
-  { label: 'Weekly review', icon: BarChart3, badge: 'Phase 9' },
-];
-
-const COMING_SOON_ITEMS_GROUP_2 = [
-  { label: 'Reminders', icon: Bell, badge: 'Coming soon' },
-];
-
-const COMING_SOON_ITEMS_GROUP_3 = [
-  { label: 'Export my data', icon: Download, badge: 'Coming soon' },
-  { label: 'Help and feedback', icon: HelpCircle, badge: 'Coming soon' },
-];
-
 export function MeProfileHub({
   profile,
   currentStreak = 0,
   workoutsThisMonth = 0,
+  homeMealsThisMonth = 0,
 }: MeProfileHubProps) {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -155,17 +144,21 @@ export function MeProfileHub({
           </Card>
         </Link>
 
-        <Card className="flex flex-col justify-between p-3.5">
-          <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-soft text-sky">
-            <UtensilsCrossed className="h-4 w-4" strokeWidth={1.75} />
-          </div>
-          <div>
-            <p className="text-base font-semibold text-foreground">—</p>
-            <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
-              Home meals
-            </p>
-          </div>
-        </Card>
+        <Link href="/cook" className="block">
+          <Card className="flex h-full flex-col justify-between p-3.5 transition-colors hover:bg-muted/40">
+            <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-sky-soft text-sky">
+              <UtensilsCrossed className="h-4 w-4" strokeWidth={1.75} />
+            </div>
+            <div>
+              <p className="text-base font-semibold text-foreground">
+                {homeMealsThisMonth}
+              </p>
+              <p className="mt-0.5 text-[11px] font-medium text-muted-foreground">
+                Home meals
+              </p>
+            </div>
+          </Card>
+        </Link>
       </section>
 
       {/* Trackers & Food Database Section */}
@@ -258,36 +251,30 @@ export function MeProfileHub({
           <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
         </Link>
 
-        {COMING_SOON_ITEMS_GROUP_1.map(({ label, icon: Icon, badge }) => (
-          <div
-            key={label}
-            aria-disabled="true"
-            className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 opacity-75"
-          >
-            <span className="flex items-center gap-3">
-              <Icon className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
-              <span className="text-base text-foreground">{label}</span>
-            </span>
-            <Badge variant="outline">{badge}</Badge>
-          </div>
-        ))}
+        <Link
+          href="/review"
+          className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3">
+            <BarChart3 className="h-5 w-5 text-brand-text" strokeWidth={1.75} />
+            <span className="text-base text-foreground">Weekly review</span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+        </Link>
       </Card>
 
       {/* Menu List Group 2 */}
       <Card className="divide-y divide-border/60 overflow-hidden p-0">
-        {COMING_SOON_ITEMS_GROUP_2.map(({ label, icon: Icon, badge }) => (
-          <div
-            key={label}
-            aria-disabled="true"
-            className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 opacity-75"
-          >
-            <span className="flex items-center gap-3">
-              <Icon className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
-              <span className="text-base text-foreground">{label}</span>
-            </span>
-            <Badge variant="outline">{badge}</Badge>
-          </div>
-        ))}
+        <Link
+          href="/settings/reminders"
+          className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3">
+            <Bell className="h-5 w-5 text-brand-text" strokeWidth={1.75} />
+            <span className="text-base text-foreground">Reminders</span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+        </Link>
 
         <Link
           href="/settings/sharing"
@@ -314,19 +301,40 @@ export function MeProfileHub({
 
       {/* Menu List Group 3 */}
       <Card className="divide-y divide-border/60 overflow-hidden p-0">
-        {COMING_SOON_ITEMS_GROUP_3.map(({ label, icon: Icon, badge }) => (
-          <div
-            key={label}
-            aria-disabled="true"
-            className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 opacity-75"
+        <Link
+          href="/settings/data"
+          className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3">
+            <Download className="h-5 w-5 text-brand-text" strokeWidth={1.75} />
+            <span className="text-base text-foreground">Export my data</span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+        </Link>
+
+        <Link
+          href="/help"
+          className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3">
+            <HelpCircle className="h-5 w-5 text-brand-text" strokeWidth={1.75} />
+            <span className="text-base text-foreground">Help and guidance</span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+        </Link>
+
+        {profile.role === 'admin' ? (
+          <Link
+            href="/admin"
+            className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
           >
             <span className="flex items-center gap-3">
-              <Icon className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
-              <span className="text-base text-foreground">{label}</span>
+              <ShieldCheck className="h-5 w-5 text-brand-text" strokeWidth={1.75} />
+              <span className="text-base text-foreground">Admin moderation</span>
             </span>
-            <Badge variant="outline">{badge}</Badge>
-          </div>
-        ))}
+            <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+          </Link>
+        ) : null}
 
         <button
           type="button"

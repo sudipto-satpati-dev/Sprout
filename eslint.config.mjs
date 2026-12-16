@@ -6,12 +6,15 @@ const eslintConfig = [
   {
     ignores: [
       '.next/**',
+      '.next-e2e/**',
       'node_modules/**',
       'public/sw.js',
       'public/sw.js.map',
       'public/swe-worker-*.js',
       'designs/**',
       'assets/**',
+      'playwright-report/**',
+      'test-results/**',
       'next-env.d.ts',
     ],
   },

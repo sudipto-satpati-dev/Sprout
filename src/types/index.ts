@@ -67,6 +67,15 @@ export type ActivityEventInsert = TablesInsert<'activity_events'>;
 export type Reaction = Tables<'reactions'>;
 export type ReactionInsert = TablesInsert<'reactions'>;
 
+export type PushSubscriptionRow = Tables<'push_subscriptions'>;
+export type PushSubscriptionInsert = TablesInsert<'push_subscriptions'>;
+export type ReminderSetting = Tables<'reminder_settings'>;
+export type ReminderSettingInsert = TablesInsert<'reminder_settings'>;
+export type NotificationRow = Tables<'notifications'>;
+export type NotificationInsert = TablesInsert<'notifications'>;
+export type WeeklyReview = Tables<'weekly_reviews'>;
+export type WeeklyReviewInsert = TablesInsert<'weekly_reviews'>;
+
 export type SexEnum = Database['public']['Enums']['sex_t'];
 export type GoalEnum = Database['public']['Enums']['goal_t'];
 export type ActivityEnum = Database['public']['Enums']['activity_t'];

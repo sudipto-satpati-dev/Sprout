@@ -1,4 +1,12 @@
-import { ChevronRight, Shield, SlidersHorizontal, Target, User } from 'lucide-react';
+import {
+  Bell,
+  ChevronRight,
+  Download,
+  Shield,
+  SlidersHorizontal,
+  Target,
+  User,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -25,6 +33,12 @@ const SETTINGS_LINKS = [
     icon: Target,
   },
   {
+    href: '/settings/reminders',
+    title: 'Reminders & notifications',
+    subtitle: 'Meal, water, gym, weigh-in, and push alerts',
+    icon: Bell,
+  },
+  {
     href: '/settings/preferences',
     title: 'Units & theme',
     subtitle: 'Metric or imperial, light or dark mode',
@@ -35,6 +49,12 @@ const SETTINGS_LINKS = [
     title: 'Privacy & sharing',
     subtitle: 'Control what each group can see',
     icon: Shield,
+  },
+  {
+    href: '/settings/data',
+    title: 'Data & account',
+    subtitle: 'Export JSON/CSV or delete account',
+    icon: Download,
   },
 ];
 

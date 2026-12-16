@@ -4,6 +4,7 @@ node_modules/
 
 # Next.js
 .next/
+.next-e2e/
 out/
 
 # Serwist generated service worker
@@ -20,6 +21,8 @@ public/swe-worker-*.js
 
 # Testing & logs
 coverage/
+playwright-report/
+test-results/
 *.log
 .DS_Store
 Thumbs.db

@@ -277,7 +277,21 @@ export function SignupForm({ googleEnabled }: SignupFormProps) {
                   className="h-5 w-5 rounded border-input accent-primary cursor-pointer"
                 />
                 <span className="text-sm text-muted-foreground">
-                  I agree to Sprout&apos;s wellness terms and privacy practices.
+                  I agree to Sprout&apos;s{' '}
+                  <Link
+                    href="/terms"
+                    className="font-semibold text-brand-text hover:underline"
+                  >
+                    Terms
+                  </Link>{' '}
+                  and{' '}
+                  <Link
+                    href="/privacy"
+                    className="font-semibold text-brand-text hover:underline"
+                  >
+                    Privacy Policy
+                  </Link>
+                  .
                 </span>
               </label>
               {fieldErrors.acceptTerms ? (

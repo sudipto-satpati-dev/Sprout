@@ -15,6 +15,7 @@ export const clientEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: optionalUrlSchema,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: optionalStringSchema,
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: optionalStringSchema,
+  NEXT_PUBLIC_SENTRY_DSN: optionalUrlSchema,
 });
 
 export const serverEnvSchema = clientEnvSchema.extend({
@@ -24,8 +25,10 @@ export const serverEnvSchema = clientEnvSchema.extend({
   AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().positive().default(30),
   VAPID_PUBLIC_KEY: optionalStringSchema,
   VAPID_PRIVATE_KEY: optionalStringSchema,
+  VAPID_SUBJECT: z.string().trim().default('mailto:hello@sprout.app'),
+  CRON_SECRET: optionalStringSchema,
   RESEND_API_KEY: optionalStringSchema,
-  SENTRY_DSN: optionalStringSchema,
+  SENTRY_DSN: optionalUrlSchema,
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
@@ -36,6 +39,7 @@ export function parseClientEnv(
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
+    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
   },
 ): ClientEnv {
   return clientEnvSchema.parse(raw);

@@ -87,7 +87,14 @@ export function WelcomeScreen() {
             <Link href="/login">I already have an account</Link>
           </Button>
           <p className="mt-0.5 px-4 text-center text-[11px] leading-4 text-muted-foreground">
-            Sprout gives general wellness guidance, not medical advice.
+            Sprout gives general wellness guidance, not medical advice.{' '}
+            <Link href="/terms" className="underline hover:text-foreground">
+              Terms
+            </Link>{' '}
+            &middot;{' '}
+            <Link href="/privacy" className="underline hover:text-foreground">
+              Privacy
+            </Link>
           </p>
         </footer>
       </main>
