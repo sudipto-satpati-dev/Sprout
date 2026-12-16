@@ -1,4 +1,5 @@
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { resolve } from 'node:path';
 import { startMockSupabaseServer } from './mock-supabase.mjs';
 
 const MOCK_PORT = 54399;
@@ -28,29 +29,58 @@ async function main() {
         }),
   };
 
-  const nextBin = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+  const nextBin = resolve(process.cwd(), 'node_modules/next/dist/bin/next');
   const nextProc = spawn(
-    nextBin,
-    ['next', 'dev', '--webpack', '--port', String(APP_PORT)],
+    process.execPath,
+    [nextBin, 'dev', '--webpack', '--port', String(APP_PORT)],
     {
       env: nextEnv,
       stdio: 'inherit',
-      shell: process.platform === 'win32',
     },
   );
 
+  let shuttingDown = false;
   const shutdown = () => {
-    nextProc.kill('SIGTERM');
-    if (mockServer) mockServer.close();
+    if (shuttingDown) return;
+    shuttingDown = true;
+
+    if (nextProc.pid) {
+      if (process.platform === 'win32') {
+        try {
+          execFileSync('taskkill', ['/PID', String(nextProc.pid), '/T', '/F'], {
+            stdio: 'ignore',
+          });
+        } catch {
+          nextProc.kill('SIGKILL');
+        }
+      } else {
+        nextProc.kill('SIGTERM');
+      }
+    }
+
+    if (mockServer) {
+      if (typeof mockServer.closeAllConnections === 'function') {
+        mockServer.closeAllConnections();
+      }
+      mockServer.close();
+    }
     process.exit(0);
   };
 
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
+  process.on('exit', shutdown);
 
   nextProc.on('exit', (code) => {
-    if (mockServer) mockServer.close();
-    process.exit(code ?? 0);
+    if (mockServer) {
+      if (typeof mockServer.closeAllConnections === 'function') {
+        mockServer.closeAllConnections();
+      }
+      mockServer.close();
+    }
+    if (!shuttingDown) {
+      process.exit(code ?? 0);
+    }
   });
 }
 

@@ -25,32 +25,32 @@ test.describe('Sprout core v1 E2E flows', () => {
 
     // Step 1: About you
     await expect(page.getByRole('heading', { name: 'Tell us about you' })).toBeVisible();
-    await page.getByRole('radio', { name: 'Male' }).click();
+    await page.getByRole('radio', { name: 'Male', exact: true }).click();
     await page.getByLabel('Date of birth').fill('1995-04-12');
-    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     // Step 2: Goal
     await expect(page.getByRole('heading', { name: "What's your goal?" })).toBeVisible();
-    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     // Step 3: Lifestyle
     await expect(
       page.getByRole('heading', { name: 'How active are you?' }),
     ).toBeVisible();
-    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     // Step 4: Food preferences
     await expect(
       page.getByRole('heading', { name: 'Your food preferences' }),
     ).toBeVisible();
-    await page.getByRole('button', { name: 'Next' }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
 
     // Step 5: Your daily plan
     await expect(page.getByRole('heading', { name: 'Your daily plan' })).toBeVisible();
-    await page.getByRole('button', { name: 'Start my journey' }).click();
+    await page.getByRole('button', { name: 'Start my journey', exact: true }).click();
 
     await page.waitForURL('**/today');
-    await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   });
 
   test('2. Log food via natural language ("2 roti, 1 bowl dal")', async ({ page }) => {
@@ -58,19 +58,21 @@ test.describe('Sprout core v1 E2E flows', () => {
     await page.waitForURL('**/today');
 
     await page.goto('/food/add?meal=lunch');
-    await expect(page.getByRole('heading', { name: 'Add food' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Add food', exact: true }).first(),
+    ).toBeVisible();
 
     const mealInput = page.getByLabel('Describe what you ate');
     await mealInput.fill('2 roti, 1 bowl dal');
     await mealInput.press('Enter');
 
     await expect(page.getByRole('heading', { name: 'Review your meal' })).toBeVisible();
-    await expect(page.getByText('Roti / Chapati')).toBeVisible();
-    await expect(page.getByText('Tadka Dal')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Roti / Chapati' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tadka Dal' })).toBeVisible();
 
     await page.getByRole('button', { name: /save to lunch/i }).click();
     await page.waitForURL('**/food**');
-    await expect(page.getByText('Roti / Chapati')).toBeVisible();
+    await expect(page.getByText('Roti / Chapati').first()).toBeVisible();
   });
 
   test('3. Log workout from template and finish to summary', async ({ page }) => {
@@ -109,8 +111,14 @@ test.describe('Sprout core v1 E2E flows', () => {
     await expect(page.getByRole('heading', { name: 'Enjoy your meal' })).toBeVisible();
 
     await page.getByRole('button', { name: /log meal/i }).click();
+    await expect(page.getByText(/logged as home-cooked meal/i)).toBeVisible();
+
+    await page
+      .getByRole('navigation', { name: 'Primary navigation' })
+      .getByRole('link', { name: 'Food' })
+      .click();
     await page.waitForURL('**/food**');
-    await expect(page.getByText(/Warm Cinnamon Oatmeal Bowl/i)).toBeVisible();
+    await expect(page.getByText(/Warm Cinnamon Oatmeal Bowl/i).first()).toBeVisible();
   });
 
   test('5. Join group with invite code and view leaderboard', async ({ page }) => {
@@ -118,7 +126,7 @@ test.describe('Sprout core v1 E2E flows', () => {
     await page.waitForURL('**/today');
 
     await page.goto('/groups');
-    await expect(page.getByRole('heading', { name: /groups/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Friends & groups' })).toBeVisible();
 
     await page
       .getByRole('button', { name: /join with code/i })

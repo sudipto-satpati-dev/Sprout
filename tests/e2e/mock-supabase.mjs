@@ -433,6 +433,44 @@ function decodeUserIdFromReq(req) {
   }
 }
 
+function splitTopLevelCommas(str) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === '(') depth++;
+    else if (ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === ',' && depth === 0) {
+      parts.push(str.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(str.slice(start));
+  return parts.map((s) => s.trim()).filter(Boolean);
+}
+
+function matchFilterExpr(row, expr) {
+  if (expr.startsWith('and(') && expr.endsWith(')')) {
+    const subParts = splitTopLevelCommas(expr.slice(4, -1));
+    return subParts.every((sub) => matchFilterExpr(row, sub));
+  }
+  if (expr.startsWith('or(') && expr.endsWith(')')) {
+    const subParts = splitTopLevelCommas(expr.slice(3, -1));
+    return subParts.some((sub) => matchFilterExpr(row, sub));
+  }
+  const dotIdx = expr.indexOf('.');
+  if (dotIdx <= 0) return false;
+  const col = expr.slice(0, dotIdx);
+  const opVal = expr.slice(dotIdx + 1);
+  if (opVal.startsWith('eq.')) return String(row[col]) === opVal.slice(3);
+  if (opVal.startsWith('neq.')) return String(row[col]) !== opVal.slice(4);
+  if (opVal === 'is.null') return row[col] === null || row[col] === undefined;
+  if (opVal === 'is.true') return row[col] === true;
+  if (opVal === 'is.false') return row[col] === false;
+  return false;
+}
+
 function applyPostgrestFilters(rows, searchParams) {
   let result = [...rows];
   for (const [key, val] of searchParams.entries()) {
@@ -448,17 +486,8 @@ function applyPostgrestFilters(rows, searchParams) {
 
     if (key === 'or') {
       const inner = val.replace(/^\(/, '').replace(/\)$/, '');
-      const parts = inner.split(',');
-      result = result.filter((row) =>
-        parts.some((expr) => {
-          const dotIdx = expr.indexOf('.');
-          if (dotIdx <= 0) return false;
-          const col = expr.slice(0, dotIdx);
-          const opVal = expr.slice(dotIdx + 1);
-          if (opVal.startsWith('eq.')) return String(row[col]) === opVal.slice(3);
-          return false;
-        }),
-      );
+      const parts = splitTopLevelCommas(inner);
+      result = result.filter((row) => parts.some((expr) => matchFilterExpr(row, expr)));
       continue;
     }
 
