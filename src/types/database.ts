@@ -912,14 +912,14 @@ export type Database = {
           difficulty: string | null
           fat_per_serving: number | null
           id: string
-          ingredients: Json
+          ingredients: NonNullable<Json>
           is_public: boolean
           kcal_per_serving: number | null
           prep_min: number | null
           protein_per_serving: number | null
           servings: number
           source: string
-          steps: Json
+          steps: NonNullable<Json>
           tags: string[]
           title: string
           user_id: string | null
@@ -935,14 +935,14 @@ export type Database = {
           difficulty?: string | null
           fat_per_serving?: number | null
           id?: string
-          ingredients?: Json
+          ingredients?: NonNullable<Json>
           is_public?: boolean
           kcal_per_serving?: number | null
           prep_min?: number | null
           protein_per_serving?: number | null
           servings?: number
           source?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           tags?: string[]
           title: string
           user_id?: string | null
@@ -957,14 +957,14 @@ export type Database = {
           difficulty?: string | null
           fat_per_serving?: number | null
           id?: string
-          ingredients?: Json
+          ingredients?: NonNullable<Json>
           is_public?: boolean
           kcal_per_serving?: number | null
           prep_min?: number | null
           protein_per_serving?: number | null
           servings?: number
           source?: string
-          steps?: Json
+          steps?: NonNullable<Json>
           tags?: string[]
           title?: string
           user_id?: string | null
