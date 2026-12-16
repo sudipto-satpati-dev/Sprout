@@ -146,6 +146,8 @@ export function parseRecipesJson(jsonText) {
           : null,
       source: 'curated',
       is_public: true,
+      verified: true,
+      review_status: 'approved',
     });
   }
 

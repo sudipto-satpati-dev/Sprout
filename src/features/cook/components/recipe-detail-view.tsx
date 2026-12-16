@@ -30,6 +30,7 @@ import {
   getCookOverviewClient,
   logRecipeAsMealAndDeductPantry,
   readCookSnapshot,
+  submitRecipeForLibraryReview,
   toggleRecipeFavorite,
 } from '@/features/cook/queries';
 import type { CookOverviewData, RecipeView } from '@/features/cook/types';
@@ -75,6 +76,10 @@ export function RecipeDetailView({
     resolvedRecipe?.servings ?? 2,
   );
   const [favoritePending, setFavoritePending] = useState(false);
+  const [reviewPending, setReviewPending] = useState(false);
+  const [submittedForReview, setSubmittedForReview] = useState(
+    resolvedRecipe?.review_status === 'pending_review',
+  );
   const [addedToListNames, setAddedToListNames] = useState<Set<string>>(new Set());
   const [logSheetOpen, setLogSheetOpen] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
@@ -244,16 +249,29 @@ export function RecipeDetailView({
                 {recipe.cuisine}
               </span>
             ) : null}
-            <span className="inline-flex items-center gap-1 rounded-full bg-card/85 px-2.5 py-0.5 text-[11px] font-semibold text-brand-text">
-              {recipe.source === 'ai' ? (
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full bg-card/85 px-2.5 py-0.5 text-[11px] font-semibold',
+                recipe.source === 'ai' && !recipe.verified
+                  ? 'text-macro-protein'
+                  : 'text-brand-text',
+              )}
+            >
+              {recipe.source === 'ai' && !recipe.verified ? (
                 <>
                   <Sparkles className="h-3 w-3" />
-                  AI idea
+                  {submittedForReview || recipe.review_status === 'pending_review'
+                    ? 'AI generated · Pending review'
+                    : 'AI generated'}
                 </>
               ) : (
                 <>
                   <ChefHat className="h-3 w-3" />
-                  {recipe.source === 'curated' ? 'Curated' : 'My recipe'}
+                  {recipe.source === 'curated' || recipe.verified
+                    ? 'Library verified'
+                    : submittedForReview || recipe.review_status === 'pending_review'
+                      ? 'My recipe · Pending review'
+                      : 'My recipe'}
                 </>
               )}
             </span>
@@ -330,9 +348,36 @@ export function RecipeDetailView({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-          <ShieldCheck className="h-3.5 w-3.5 text-brand-text" />
-          <span>Calculated from our food database</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5 text-brand-text" />
+            <span>Calculated from our food database</span>
+          </div>
+          {recipe.source === 'user' &&
+          !recipe.verified &&
+          !submittedForReview &&
+          recipe.review_status === 'private' ? (
+            <button
+              type="button"
+              disabled={reviewPending}
+              onClick={async () => {
+                setReviewPending(true);
+                try {
+                  await submitRecipeForLibraryReview(userId, recipe.id);
+                  setSubmittedForReview(true);
+                  setBanner('Submitted to the recipe library for review.');
+                  void queryClient.invalidateQueries({
+                    queryKey: ['cook-overview', userId, todayIso],
+                  });
+                } finally {
+                  setReviewPending(false);
+                }
+              }}
+              className="text-[11px] font-semibold text-brand-text hover:underline disabled:opacity-50"
+            >
+              {reviewPending ? 'Submitting...' : 'Submit for library review'}
+            </button>
+          ) : null}
         </div>
       </Card>
 

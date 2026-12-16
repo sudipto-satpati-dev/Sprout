@@ -267,13 +267,13 @@ describe('Phase 7 pantry matching, scoring, expiry, deductions, and stats', () =
     expect(stats.estimatedMoneySaved).toBe(37.5);
   });
 
-  it('validates that supabase/seed/recipes.json contains at least 30 unique curated recipes', () => {
+  it('validates that supabase/seed/recipes.json contains at least 60 unique curated recipes', () => {
     const jsonText = readFileSync(
       resolve(process.cwd(), 'supabase/seed/recipes.json'),
       'utf8',
     );
     const parsed = JSON.parse(jsonText) as { title: string; ingredients: unknown[]; steps: unknown[] }[];
-    expect(parsed.length).toBeGreaterThanOrEqual(30);
+    expect(parsed.length).toBeGreaterThanOrEqual(60);
     const titles = new Set(parsed.map((r) => r.title.toLowerCase()));
     expect(titles.size).toBe(parsed.length);
     for (const recipe of parsed) {

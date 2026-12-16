@@ -936,5 +936,680 @@
       { "n": 1, "text": "Melt butter in a skillet and sear cubed paneer for 4 minutes until golden.", "timer_seconds": 240 },
       { "n": 2, "text": "Add minced garlic and spinach; toss 3 minutes until wilted and glossy.", "timer_seconds": 180 }
     ]
+  },
+  {
+    "title": "Overnight Oats with Milk and Banana",
+    "description": "Creamy no-cook rolled oats soaked in milk with sliced banana and chia seeds.",
+    "cuisine": "Continental",
+    "diet": "vegetarian",
+    "servings": 1,
+    "prep_min": 5,
+    "cook_min": 0,
+    "difficulty": "easy",
+    "tags": ["breakfast", "quick"],
+    "kcal_per_serving": 348,
+    "protein_per_serving": 12.6,
+    "carbs_per_serving": 56.4,
+    "fat_per_serving": 8.4,
+    "ingredients": [
+      { "name": "Rolled oats", "quantity": 50, "unit": "g", "grams": 50, "optional": false },
+      { "name": "Milk", "quantity": 180, "unit": "ml", "grams": 180, "optional": false },
+      { "name": "Banana", "quantity": 1, "unit": "piece", "grams": 100, "optional": false },
+      { "name": "Chia seeds", "quantity": 1, "unit": "tsp", "grams": 5, "optional": true }
+    ],
+    "steps": [
+      { "n": 1, "text": "Stir rolled oats, milk, and chia seeds in a jar and refrigerate overnight." },
+      { "n": 2, "text": "Top with freshly sliced banana before serving." }
+    ]
+  },
+  {
+    "title": "Spinach and Tomato Vegetable Omelette",
+    "description": "Fluffy three-egg omelette folded with baby spinach, tomatoes, and onions.",
+    "cuisine": "Continental",
+    "diet": "eggetarian",
+    "servings": 1,
+    "prep_min": 5,
+    "cook_min": 6,
+    "difficulty": "easy",
+    "tags": ["breakfast", "high_protein", "quick"],
+    "kcal_per_serving": 286,
+    "protein_per_serving": 19.8,
+    "carbs_per_serving": 6.4,
+    "fat_per_serving": 19.6,
+    "ingredients": [
+      { "name": "Eggs", "quantity": 3, "unit": "piece", "grams": 150, "optional": false },
+      { "name": "Spinach", "quantity": 60, "unit": "g", "grams": 60, "optional": false },
+      { "name": "Tomato", "quantity": 1, "unit": "piece", "grams": 80, "optional": false },
+      { "name": "Onion", "quantity": 0.5, "unit": "piece", "grams": 45, "optional": true },
+      { "name": "Olive oil", "quantity": 1, "unit": "tsp", "grams": 5, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Whisk eggs with salt and pepper in a bowl." },
+      { "n": 2, "text": "Sauté onion, tomato, and spinach in olive oil for 2 minutes.", "timer_seconds": 120 },
+      { "n": 3, "text": "Pour eggs over vegetables and cook 3 minutes until set, then fold and serve.", "timer_seconds": 180 }
+    ]
+  },
+  {
+    "title": "Quick Egg Fried Rice with Peas and Carrots",
+    "description": "Savory skillet fried rice tossed with scrambled eggs, green peas, carrots, and soy sauce.",
+    "cuisine": "Asian",
+    "diet": "eggetarian",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 10,
+    "difficulty": "easy",
+    "tags": ["lunch", "dinner", "quick"],
+    "kcal_per_serving": 392,
+    "protein_per_serving": 15.8,
+    "carbs_per_serving": 55.2,
+    "fat_per_serving": 11.6,
+    "ingredients": [
+      { "name": "White rice", "quantity": 140, "unit": "g", "grams": 140, "optional": false },
+      { "name": "Eggs", "quantity": 3, "unit": "piece", "grams": 150, "optional": false },
+      { "name": "Carrot", "quantity": 1, "unit": "piece", "grams": 70, "optional": false },
+      { "name": "Green peas", "quantity": 60, "unit": "g", "grams": 60, "optional": false },
+      { "name": "Soy sauce", "quantity": 1, "unit": "tbsp", "grams": 15, "optional": false },
+      { "name": "Olive oil", "quantity": 2, "unit": "tsp", "grams": 10, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Cook and cool rice if not using leftover cooked rice.", "timer_seconds": 600 },
+      { "n": 2, "text": "Scramble eggs in hot oil for 2 minutes, then stir-fry diced carrot and peas for 3 minutes.", "timer_seconds": 180 },
+      { "n": 3, "text": "Toss in rice and soy sauce over high heat for 3 minutes until aromatic.", "timer_seconds": 180 }
+    ]
+  },
+  {
+    "title": "Homestyle Chicken and Rice Meal Prep Bowl",
+    "description": "High-protein seared chicken breast over steamed rice with sautéed bell peppers and onions.",
+    "cuisine": "Continental",
+    "diet": "omnivore",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 15,
+    "difficulty": "easy",
+    "tags": ["lunch", "dinner", "high_protein"],
+    "kcal_per_serving": 462,
+    "protein_per_serving": 39.4,
+    "carbs_per_serving": 48.2,
+    "fat_per_serving": 11.4,
+    "ingredients": [
+      { "name": "Chicken breast", "quantity": 300, "unit": "g", "grams": 300, "optional": false },
+      { "name": "White rice", "quantity": 120, "unit": "g", "grams": 120, "optional": false },
+      { "name": "Bell pepper", "quantity": 1, "unit": "piece", "grams": 120, "optional": false },
+      { "name": "Onion", "quantity": 1, "unit": "piece", "grams": 80, "optional": false },
+      { "name": "Olive oil", "quantity": 1, "unit": "tbsp", "grams": 14, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Simmer rinsed rice in 240 ml water for 12 minutes until tender.", "timer_seconds": 720 },
+      { "n": 2, "text": "Sauté seasoned chicken strips in olive oil for 6 minutes until cooked through.", "timer_seconds": 360 },
+      { "n": 3, "text": "Add sliced onion and bell pepper for 3 minutes, then serve over rice.", "timer_seconds": 180 }
+    ]
+  },
+  {
+    "title": "Keto Garlic Butter Chicken and Broccoli",
+    "description": "Low-carb one-pan garlic butter chicken thighs and tender roasted broccoli florets.",
+    "cuisine": "Continental",
+    "diet": "keto",
+    "servings": 2,
+    "prep_min": 6,
+    "cook_min": 12,
+    "difficulty": "easy",
+    "tags": ["dinner", "lunch", "high_protein", "quick"],
+    "kcal_per_serving": 334,
+    "protein_per_serving": 36.8,
+    "carbs_per_serving": 6.8,
+    "fat_per_serving": 17.8,
+    "ingredients": [
+      { "name": "Chicken breast", "quantity": 320, "unit": "g", "grams": 320, "optional": false },
+      { "name": "Broccoli", "quantity": 220, "unit": "g", "grams": 220, "optional": false },
+      { "name": "Butter", "quantity": 1, "unit": "tbsp", "grams": 14, "optional": false },
+      { "name": "Garlic", "quantity": 3, "unit": "piece", "grams": 12, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Melt butter in a large skillet and sear cubed chicken breast for 6 minutes.", "timer_seconds": 360 },
+      { "n": 2, "text": "Add broccoli florets and minced garlic; cover and cook 5 minutes until crisp-tender.", "timer_seconds": 300 }
+    ]
+  },
+  {
+    "title": "Paneer and Bell Pepper Stir Fry",
+    "description": "Golden pan-seared paneer cubes tossed with crunchy bell peppers, onion, and soy-garlic glaze.",
+    "cuisine": "Asian",
+    "diet": "vegetarian",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 8,
+    "difficulty": "easy",
+    "tags": ["dinner", "lunch", "high_protein", "quick"],
+    "kcal_per_serving": 348,
+    "protein_per_serving": 19.6,
+    "carbs_per_serving": 12.2,
+    "fat_per_serving": 24.4,
+    "ingredients": [
+      { "name": "Paneer", "quantity": 200, "unit": "g", "grams": 200, "optional": false },
+      { "name": "Bell pepper", "quantity": 1, "unit": "piece", "grams": 140, "optional": false },
+      { "name": "Onion", "quantity": 1, "unit": "piece", "grams": 90, "optional": false },
+      { "name": "Soy sauce", "quantity": 1, "unit": "tbsp", "grams": 15, "optional": false },
+      { "name": "Olive oil", "quantity": 2, "unit": "tsp", "grams": 10, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Sear paneer cubes in hot olive oil for 4 minutes until golden.", "timer_seconds": 240 },
+      { "n": 2, "text": "Toss in sliced onion and bell pepper for 3 minutes, splash with soy sauce, and serve.", "timer_seconds": 180 }
+    ]
+  },
+  {
+    "title": "Dal Palak (Spinach Yellow Lentil Stew)",
+    "description": "Nourishing toor dal simmered with tender baby spinach, tomatoes, and garlic tempering.",
+    "cuisine": "Indian",
+    "diet": "vegan",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 18,
+    "difficulty": "easy",
+    "tags": ["lunch", "dinner"],
+    "kcal_per_serving": 286,
+    "protein_per_serving": 15.2,
+    "carbs_per_serving": 41.6,
+    "fat_per_serving": 6.4,
+    "ingredients": [
+      { "name": "Toor dal", "quantity": 120, "unit": "g", "grams": 120, "optional": false },
+      { "name": "Spinach", "quantity": 160, "unit": "g", "grams": 160, "optional": false },
+      { "name": "Tomato", "quantity": 1, "unit": "piece", "grams": 90, "optional": false },
+      { "name": "Garlic", "quantity": 3, "unit": "piece", "grams": 12, "optional": false },
+      { "name": "Olive oil", "quantity": 2, "unit": "tsp", "grams": 10, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Simmer rinsed toor dal with turmeric and 420 ml water for 14 minutes until soft.", "timer_seconds": 840 },
+      { "n": 2, "text": "Stir in chopped spinach and tomato; simmer 3 minutes until spinach wilts.", "timer_seconds": 180 },
+      { "n": 3, "text": "Warm olive oil with sliced garlic and pour over the hot dal palak." }
+    ]
+  },
+  {
+    "title": "Peanut Butter Banana Whole Wheat Toast",
+    "description": "Warm whole wheat toast spread with natural peanut butter and topped with banana slices.",
+    "cuisine": "Continental",
+    "diet": "vegan",
+    "servings": 1,
+    "prep_min": 3,
+    "cook_min": 2,
+    "difficulty": "easy",
+    "tags": ["breakfast", "snack", "quick"],
+    "kcal_per_serving": 388,
+    "protein_per_serving": 13.8,
+    "carbs_per_serving": 49.4,
+    "fat_per_serving": 16.4,
+    "ingredients": [
+      { "name": "Whole wheat bread", "quantity": 2, "unit": "slice", "grams": 56, "optional": false },
+      { "name": "Peanut butter", "quantity": 2, "unit": "tbsp", "grams": 32, "optional": false },
+      { "name": "Banana", "quantity": 1, "unit": "piece", "grams": 100, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Toast whole wheat bread slices until crisp and golden." },
+      { "n": 2, "text": "Spread peanut butter evenly and top with sliced banana." }
+    ]
+  },
+  {
+    "title": "Tomato Garlic Whole Wheat Pasta",
+    "description": "Al dente whole wheat pasta tossed in a fresh simmered tomato, garlic, and olive oil sauce.",
+    "cuisine": "Mediterranean",
+    "diet": "vegan",
+    "servings": 2,
+    "prep_min": 6,
+    "cook_min": 14,
+    "difficulty": "easy",
+    "tags": ["dinner", "lunch", "quick"],
+    "kcal_per_serving": 356,
+    "protein_per_serving": 11.8,
+    "carbs_per_serving": 59.4,
+    "fat_per_serving": 8.4,
+    "ingredients": [
+      { "name": "Whole wheat pasta", "quantity": 150, "unit": "g", "grams": 150, "optional": false },
+      { "name": "Tomato", "quantity": 3, "unit": "piece", "grams": 270, "optional": false },
+      { "name": "Garlic", "quantity": 3, "unit": "piece", "grams": 12, "optional": false },
+      { "name": "Olive oil", "quantity": 1, "unit": "tbsp", "grams": 14, "optional": false },
+      { "name": "Spinach", "quantity": 60, "unit": "g", "grams": 60, "optional": true }
+    ],
+    "steps": [
+      { "n": 1, "text": "Boil whole wheat pasta in salted water for 10 minutes until al dente.", "timer_seconds": 600 },
+      { "n": 2, "text": "Sauté minced garlic and diced tomatoes in olive oil for 6 minutes until saucy.", "timer_seconds": 360 },
+      { "n": 3, "text": "Toss pasta and optional spinach into the sauce with a splash of pasta water." }
+    ]
+  },
+  {
+    "title": "Chickpea and Cucumber Yogurt Raita Bowl",
+    "description": "Cooling high-fiber bowl of boiled chickpeas, crisp cucumber, tomato, and spiced yogurt.",
+    "cuisine": "Indian",
+    "diet": "vegetarian",
+    "servings": 2,
+    "prep_min": 7,
+    "cook_min": 0,
+    "difficulty": "easy",
+    "tags": ["lunch", "snack", "quick"],
+    "kcal_per_serving": 254,
+    "protein_per_serving": 13.4,
+    "carbs_per_serving": 34.8,
+    "fat_per_serving": 6.2,
+    "ingredients": [
+      { "name": "Chickpeas", "quantity": 200, "unit": "g", "grams": 200, "optional": false },
+      { "name": "Plain yogurt", "quantity": 200, "unit": "g", "grams": 200, "optional": false },
+      { "name": "Cucumber", "quantity": 1, "unit": "piece", "grams": 120, "optional": false },
+      { "name": "Tomato", "quantity": 1, "unit": "piece", "grams": 90, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Whisk plain yogurt with roasted cumin powder and salt." },
+      { "n": 2, "text": "Dice cucumber and tomato and fold into the yogurt along with rinsed chickpeas." }
+    ]
+  },
+  {
+    "title": "Sweet Potato and Chickpea Roast",
+    "description": "Caramelized roasted sweet potato cubes and spiced chickpeas with wilted baby spinach.",
+    "cuisine": "Mediterranean",
+    "diet": "vegan",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 22,
+    "difficulty": "easy",
+    "tags": ["dinner", "lunch"],
+    "kcal_per_serving": 342,
+    "protein_per_serving": 11.4,
+    "carbs_per_serving": 57.6,
+    "fat_per_serving": 7.8,
+    "ingredients": [
+      { "name": "Sweet potato", "quantity": 260, "unit": "g", "grams": 260, "optional": false },
+      { "name": "Chickpeas", "quantity": 200, "unit": "g", "grams": 200, "optional": false },
+      { "name": "Spinach", "quantity": 80, "unit": "g", "grams": 80, "optional": false },
+      { "name": "Olive oil", "quantity": 1, "unit": "tbsp", "grams": 14, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Toss diced sweet potato and chickpeas with olive oil, cumin, and salt." },
+      { "n": 2, "text": "Roast at 200°C for 22 minutes until tender and crisp on the edges.", "timer_seconds": 1320 },
+      { "n": 3, "text": "Toss hot tray with fresh baby spinach so it wilts gently." }
+    ]
+  },
+  {
+    "title": "Mushroom and Garlic Egg Omelette",
+    "description": "Savory golden omelette filled with sautéed sliced mushrooms, garlic, and spinach.",
+    "cuisine": "Continental",
+    "diet": "eggetarian",
+    "servings": 1,
+    "prep_min": 5,
+    "cook_min": 7,
+    "difficulty": "easy",
+    "tags": ["breakfast", "high_protein", "quick"],
+    "kcal_per_serving": 274,
+    "protein_per_serving": 20.6,
+    "carbs_per_serving": 4.8,
+    "fat_per_serving": 19.2,
+    "ingredients": [
+      { "name": "Eggs", "quantity": 3, "unit": "piece", "grams": 150, "optional": false },
+      { "name": "Mushrooms", "quantity": 100, "unit": "g", "grams": 100, "optional": false },
+      { "name": "Garlic", "quantity": 2, "unit": "piece", "grams": 8, "optional": false },
+      { "name": "Spinach", "quantity": 40, "unit": "g", "grams": 40, "optional": true },
+      { "name": "Olive oil", "quantity": 1, "unit": "tsp", "grams": 5, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Sauté sliced mushrooms and garlic in olive oil for 3 minutes until browned.", "timer_seconds": 180 },
+      { "n": 2, "text": "Pour in whisked eggs and spinach; cook 3 minutes until set and fold.", "timer_seconds": 180 }
+    ]
+  },
+  {
+    "title": "Masala Boiled Eggs with Cucumber Salad",
+    "description": "Hard-boiled eggs dusted with warm chaat spices alongside crisp cucumber and tomato.",
+    "cuisine": "Indian",
+    "diet": "eggetarian",
+    "servings": 1,
+    "prep_min": 4,
+    "cook_min": 9,
+    "difficulty": "easy",
+    "tags": ["snack", "breakfast", "high_protein", "quick"],
+    "kcal_per_serving": 184,
+    "protein_per_serving": 14.2,
+    "carbs_per_serving": 6.4,
+    "fat_per_serving": 10.8,
+    "ingredients": [
+      { "name": "Eggs", "quantity": 2, "unit": "piece", "grams": 100, "optional": false },
+      { "name": "Cucumber", "quantity": 1, "unit": "piece", "grams": 100, "optional": false },
+      { "name": "Tomato", "quantity": 1, "unit": "piece", "grams": 80, "optional": false },
+      { "name": "Lemon", "quantity": 0.5, "unit": "piece", "grams": 22, "optional": true }
+    ],
+    "steps": [
+      { "n": 1, "text": "Boil eggs for 9 minutes, cool in water, peel, and halve.", "timer_seconds": 540 },
+      { "n": 2, "text": "Serve with sliced cucumber, tomato, salt, pepper, and lemon." }
+    ]
+  },
+  {
+    "title": "Soya Bhurji with Whole Wheat Roti",
+    "description": "High-protein vegan crumbled soya granules sautéed with onions, tomatoes, and peas.",
+    "cuisine": "Indian",
+    "diet": "vegan",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 12,
+    "difficulty": "easy",
+    "tags": ["lunch", "dinner", "high_protein"],
+    "kcal_per_serving": 368,
+    "protein_per_serving": 28.4,
+    "carbs_per_serving": 46.8,
+    "fat_per_serving": 6.8,
+    "ingredients": [
+      { "name": "Soya chunks", "quantity": 80, "unit": "g", "grams": 80, "optional": false },
+      { "name": "Whole wheat roti", "quantity": 3, "unit": "piece", "grams": 120, "optional": false },
+      { "name": "Onion", "quantity": 1, "unit": "piece", "grams": 80, "optional": false },
+      { "name": "Tomato", "quantity": 2, "unit": "piece", "grams": 150, "optional": false },
+      { "name": "Olive oil", "quantity": 2, "unit": "tsp", "grams": 10, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Soak soya chunks in hot water for 5 minutes, squeeze dry, and pulse coarsely.", "timer_seconds": 300 },
+      { "n": 2, "text": "Sauté onion and tomato in oil for 5 minutes with spices.", "timer_seconds": 300 },
+      { "n": 3, "text": "Stir in crushed soya and cook 5 minutes; serve with whole wheat rotis.", "timer_seconds": 300 }
+    ]
+  },
+  {
+    "title": "Banana Oat Milk Smoothie",
+    "description": "Quick energizing blended smoothie of rolled oats, ripe banana, and milk.",
+    "cuisine": "Continental",
+    "diet": "vegetarian",
+    "servings": 1,
+    "prep_min": 4,
+    "cook_min": 0,
+    "difficulty": "easy",
+    "tags": ["breakfast", "snack", "quick"],
+    "kcal_per_serving": 304,
+    "protein_per_serving": 10.8,
+    "carbs_per_serving": 54.6,
+    "fat_per_serving": 5.2,
+    "ingredients": [
+      { "name": "Banana", "quantity": 1, "unit": "piece", "grams": 110, "optional": false },
+      { "name": "Rolled oats", "quantity": 35, "unit": "g", "grams": 35, "optional": false },
+      { "name": "Milk", "quantity": 220, "unit": "ml", "grams": 220, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Combine banana, rolled oats, and chilled milk in a blender and blend 45 seconds until smooth." }
+    ]
+  },
+  {
+    "title": "Quinoa Chickpea Mediterranean Salad",
+    "description": "Chilled fluffy quinoa tossed with chickpeas, cucumber, tomatoes, and lemon dressing.",
+    "cuisine": "Mediterranean",
+    "diet": "vegan",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 14,
+    "difficulty": "easy",
+    "tags": ["lunch", "dinner"],
+    "kcal_per_serving": 362,
+    "protein_per_serving": 13.8,
+    "carbs_per_serving": 54.4,
+    "fat_per_serving": 9.8,
+    "ingredients": [
+      { "name": "Quinoa", "quantity": 100, "unit": "g", "grams": 100, "optional": false },
+      { "name": "Chickpeas", "quantity": 180, "unit": "g", "grams": 180, "optional": false },
+      { "name": "Cucumber", "quantity": 1, "unit": "piece", "grams": 120, "optional": false },
+      { "name": "Tomato", "quantity": 2, "unit": "piece", "grams": 160, "optional": false },
+      { "name": "Olive oil", "quantity": 1, "unit": "tbsp", "grams": 14, "optional": false },
+      { "name": "Lemon", "quantity": 1, "unit": "piece", "grams": 45, "optional": true }
+    ],
+    "steps": [
+      { "n": 1, "text": "Simmer rinsed quinoa in 200 ml water for 14 minutes, then fluff and cool.", "timer_seconds": 840 },
+      { "n": 2, "text": "Toss quinoa with chickpeas, diced cucumber, tomato, olive oil, and lemon juice." }
+    ]
+  },
+  {
+    "title": "Hearty Chicken Spinach Vegetable Soup",
+    "description": "Light, nourishing clear broth soup with shredded chicken, carrots, spinach, and garlic.",
+    "cuisine": "Continental",
+    "diet": "omnivore",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 15,
+    "difficulty": "easy",
+    "tags": ["dinner", "lunch", "high_protein"],
+    "kcal_per_serving": 236,
+    "protein_per_serving": 32.8,
+    "carbs_per_serving": 8.8,
+    "fat_per_serving": 7.4,
+    "ingredients": [
+      { "name": "Chicken breast", "quantity": 260, "unit": "g", "grams": 260, "optional": false },
+      { "name": "Carrot", "quantity": 1, "unit": "piece", "grams": 80, "optional": false },
+      { "name": "Spinach", "quantity": 100, "unit": "g", "grams": 100, "optional": false },
+      { "name": "Onion", "quantity": 1, "unit": "piece", "grams": 80, "optional": false },
+      { "name": "Garlic", "quantity": 2, "unit": "piece", "grams": 8, "optional": false },
+      { "name": "Olive oil", "quantity": 1, "unit": "tsp", "grams": 5, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Sauté chopped onion, carrot, and garlic in oil for 3 minutes.", "timer_seconds": 180 },
+      { "n": 2, "text": "Add 600 ml water and diced chicken breast; simmer 12 minutes until cooked.", "timer_seconds": 720 },
+      { "n": 3, "text": "Stir in spinach leaves until wilted and season with black pepper." }
+    ]
+  },
+  {
+    "title": "Creamy Paneer Tomato Whole Wheat Pasta",
+    "description": "Protein-boosted whole wheat pasta in a savory tomato-garlic sauce with seared paneer.",
+    "cuisine": "Continental",
+    "diet": "vegetarian",
+    "servings": 2,
+    "prep_min": 8,
+    "cook_min": 14,
+    "difficulty": "easy",
+    "tags": ["dinner", "lunch", "high_protein"],
+    "kcal_per_serving": 482,
+    "protein_per_serving": 22.4,
+    "carbs_per_serving": 56.8,
+    "fat_per_serving": 17.6,
+    "ingredients": [
+      { "name": "Whole wheat pasta", "quantity": 140, "unit": "g", "grams": 140, "optional": false },
+      { "name": "Paneer", "quantity": 140, "unit": "g", "grams": 140, "optional": false },
+      { "name": "Tomato", "quantity": 3, "unit": "piece", "grams": 240, "optional": false },
+      { "name": "Garlic", "quantity": 2, "unit": "piece", "grams": 8, "optional": false },
+      { "name": "Olive oil", "quantity": 2, "unit": "tsp", "grams": 10, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Boil whole wheat pasta for 10 minutes until tender.", "timer_seconds": 600 },
+      { "n": 2, "text": "Sauté garlic, tomatoes, and cubed paneer in olive oil for 6 minutes.", "timer_seconds": 360 },
+      { "n": 3, "text": "Toss cooked pasta with the paneer-tomato sauce and serve warm." }
+    ]
+  },
+  {
+    "title": "Spiced Aloo Matar with Whole Wheat Roti",
+    "description": "Comforting homestyle potato and green pea curry cooked in tomato-onion gravy.",
+    "cuisine": "Indian",
+    "diet": "vegan",
+    "servings": 2,
+    "prep_min": 10,
+    "cook_min": 16,
+    "difficulty": "easy",
+    "tags": ["lunch", "dinner"],
+    "kcal_per_serving": 384,
+    "protein_per_serving": 10.6,
+    "carbs_per_serving": 67.2,
+    "fat_per_serving": 7.6,
+    "ingredients": [
+      { "name": "Potato", "quantity": 220, "unit": "g", "grams": 220, "optional": false },
+      { "name": "Green peas", "quantity": 100, "unit": "g", "grams": 100, "optional": false },
+      { "name": "Whole wheat roti", "quantity": 3, "unit": "piece", "grams": 120, "optional": false },
+      { "name": "Onion", "quantity": 1, "unit": "piece", "grams": 80, "optional": false },
+      { "name": "Tomato", "quantity": 1, "unit": "piece", "grams": 90, "optional": false },
+      { "name": "Olive oil", "quantity": 2, "unit": "tsp", "grams": 10, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Sauté chopped onion and tomato in oil for 4 minutes with turmeric and cumin.", "timer_seconds": 240 },
+      { "n": 2, "text": "Add diced potato, green peas, and 140 ml water; simmer covered for 12 minutes.", "timer_seconds": 720 },
+      { "n": 3, "text": "Serve hot with whole wheat rotis." }
+    ]
+  },
+  {
+    "title": "Lemon Herb Tuna Whole Wheat Sandwich",
+    "description": "Protein-packed tuna salad mixed with yogurt, cucumber, and lemon between whole wheat bread.",
+    "cuisine": "Continental",
+    "diet": "pescatarian",
+    "servings": 1,
+    "prep_min": 6,
+    "cook_min": 0,
+    "difficulty": "easy",
+    "tags": ["lunch", "high_protein", "quick"],
+    "kcal_per_serving": 318,
+    "protein_per_serving": 28.4,
+    "carbs_per_serving": 30.2,
+    "fat_per_serving": 7.8,
+    "ingredients": [
+      { "name": "Tuna", "quantity": 100, "unit": "g", "grams": 100, "optional": false },
+      { "name": "Whole wheat bread", "quantity": 2, "unit": "slice", "grams": 56, "optional": false },
+      { "name": "Plain yogurt", "quantity": 30, "unit": "g", "grams": 30, "optional": false },
+      { "name": "Cucumber", "quantity": 0.5, "unit": "piece", "grams": 60, "optional": true },
+      { "name": "Lemon", "quantity": 0.5, "unit": "piece", "grams": 22, "optional": true }
+    ],
+    "steps": [
+      { "n": 1, "text": "Flake drained tuna and mix with yogurt, diced cucumber, lemon juice, and black pepper." },
+      { "n": 2, "text": "Spread onto whole wheat bread slices and serve." }
+    ]
+  },
+  {
+    "title": "Tofu Spinach Garlic Scramble",
+    "description": "High-protein vegan crumbled tofu sautéed with turmeric, onion, tomato, and baby spinach.",
+    "cuisine": "Indian",
+    "diet": "vegan",
+    "servings": 2,
+    "prep_min": 6,
+    "cook_min": 8,
+    "difficulty": "easy",
+    "tags": ["breakfast", "dinner", "high_protein", "quick"],
+    "kcal_per_serving": 224,
+    "protein_per_serving": 17.6,
+    "carbs_per_serving": 11.4,
+    "fat_per_serving": 12.2,
+    "ingredients": [
+      { "name": "Tofu", "quantity": 240, "unit": "g", "grams": 240, "optional": false },
+      { "name": "Spinach", "quantity": 120, "unit": "g", "grams": 120, "optional": false },
+      { "name": "Onion", "quantity": 1, "unit": "piece", "grams": 80, "optional": false },
+      { "name": "Tomato", "quantity": 1, "unit": "piece", "grams": 90, "optional": false },
+      { "name": "Olive oil", "quantity": 2, "unit": "tsp", "grams": 10, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Crumble pressed tofu and sauté onion and tomato in olive oil for 3 minutes.", "timer_seconds": 180 },
+      { "n": 2, "text": "Fold in crumbled tofu, turmeric, and spinach; cook 4 minutes until heated through.", "timer_seconds": 240 }
+    ]
+  },
+  {
+    "title": "Apple Cinnamon Oatmeal Bowl",
+    "description": "Warm stovetop rolled oats cooked with milk and diced crisp apple with cinnamon.",
+    "cuisine": "Continental",
+    "diet": "vegetarian",
+    "servings": 1,
+    "prep_min": 4,
+    "cook_min": 6,
+    "difficulty": "easy",
+    "tags": ["breakfast", "quick"],
+    "kcal_per_serving": 316,
+    "protein_per_serving": 11.2,
+    "carbs_per_serving": 54.2,
+    "fat_per_serving": 6.4,
+    "ingredients": [
+      { "name": "Rolled oats", "quantity": 50, "unit": "g", "grams": 50, "optional": false },
+      { "name": "Apple", "quantity": 1, "unit": "piece", "grams": 150, "optional": false },
+      { "name": "Milk", "quantity": 180, "unit": "ml", "grams": 180, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Simmer rolled oats, diced apple, cinnamon, and milk in a small pot for 6 minutes until creamy.", "timer_seconds": 360 }
+    ]
+  },
+  {
+    "title": "Garlic Shrimp with Broccoli and Lemon",
+    "description": "Fast 10-minute skillet shrimp and crisp broccoli florets tossed in garlic olive oil and lemon.",
+    "cuisine": "Mediterranean",
+    "diet": "pescatarian",
+    "servings": 2,
+    "prep_min": 6,
+    "cook_min": 8,
+    "difficulty": "easy",
+    "tags": ["dinner", "high_protein", "quick"],
+    "kcal_per_serving": 238,
+    "protein_per_serving": 29.4,
+    "carbs_per_serving": 8.4,
+    "fat_per_serving": 9.2,
+    "ingredients": [
+      { "name": "Shrimp", "quantity": 260, "unit": "g", "grams": 260, "optional": false },
+      { "name": "Broccoli", "quantity": 200, "unit": "g", "grams": 200, "optional": false },
+      { "name": "Garlic", "quantity": 3, "unit": "piece", "grams": 12, "optional": false },
+      { "name": "Olive oil", "quantity": 1, "unit": "tbsp", "grams": 14, "optional": false },
+      { "name": "Lemon", "quantity": 1, "unit": "piece", "grams": 45, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Steam or sauté broccoli florets in olive oil for 4 minutes.", "timer_seconds": 240 },
+      { "n": 2, "text": "Add peeled shrimp and minced garlic; sear 3 minutes until pink and curl.", "timer_seconds": 180 },
+      { "n": 3, "text": "Finish with fresh lemon juice and black pepper." }
+    ]
+  },
+  {
+    "title": "Keto Zucchini and Paneer Skillet",
+    "description": "Low-carb sautéed zucchini ribbons and golden paneer cubes seasoned with garlic and herbs.",
+    "cuisine": "Mediterranean",
+    "diet": "keto",
+    "servings": 2,
+    "prep_min": 6,
+    "cook_min": 8,
+    "difficulty": "easy",
+    "tags": ["dinner", "lunch", "high_protein", "quick"],
+    "kcal_per_serving": 346,
+    "protein_per_serving": 20.2,
+    "carbs_per_serving": 6.4,
+    "fat_per_serving": 26.8,
+    "ingredients": [
+      { "name": "Paneer", "quantity": 200, "unit": "g", "grams": 200, "optional": false },
+      { "name": "Zucchini", "quantity": 220, "unit": "g", "grams": 220, "optional": false },
+      { "name": "Garlic", "quantity": 2, "unit": "piece", "grams": 8, "optional": false },
+      { "name": "Olive oil", "quantity": 1, "unit": "tbsp", "grams": 14, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Sear paneer cubes in olive oil for 4 minutes until browned.", "timer_seconds": 240 },
+      { "n": 2, "text": "Toss in sliced zucchini and garlic for 4 minutes until tender-crisp.", "timer_seconds": 240 }
+    ]
+  },
+  {
+    "title": "Greek Yogurt Cucumber Savory Dip Bowl",
+    "description": "Cool protein-rich tzatziki-style yogurt bowl with grated cucumber, garlic, and whole wheat toast.",
+    "cuisine": "Mediterranean",
+    "diet": "vegetarian",
+    "servings": 1,
+    "prep_min": 5,
+    "cook_min": 2,
+    "difficulty": "easy",
+    "tags": ["snack", "breakfast", "high_protein", "quick"],
+    "kcal_per_serving": 298,
+    "protein_per_serving": 21.8,
+    "carbs_per_serving": 32.4,
+    "fat_per_serving": 8.6,
+    "ingredients": [
+      { "name": "Greek yogurt", "quantity": 180, "unit": "g", "grams": 180, "optional": false },
+      { "name": "Cucumber", "quantity": 1, "unit": "piece", "grams": 100, "optional": false },
+      { "name": "Whole wheat bread", "quantity": 2, "unit": "slice", "grams": 56, "optional": false },
+      { "name": "Olive oil", "quantity": 1, "unit": "tsp", "grams": 5, "optional": true }
+    ],
+    "steps": [
+      { "n": 1, "text": "Mix Greek yogurt with finely diced cucumber, olive oil, lemon, and salt." },
+      { "n": 2, "text": "Serve with crisp toasted whole wheat bread slices." }
+    ]
+  },
+  {
+    "title": "Egg and Spinach Whole Wheat Toast",
+    "description": "Soft scrambled eggs folded with wilted spinach over toasted whole wheat bread.",
+    "cuisine": "Continental",
+    "diet": "eggetarian",
+    "servings": 1,
+    "prep_min": 4,
+    "cook_min": 6,
+    "difficulty": "easy",
+    "tags": ["breakfast", "high_protein", "quick"],
+    "kcal_per_serving": 318,
+    "protein_per_serving": 19.4,
+    "carbs_per_serving": 25.8,
+    "fat_per_serving": 15.2,
+    "ingredients": [
+      { "name": "Eggs", "quantity": 2, "unit": "piece", "grams": 100, "optional": false },
+      { "name": "Spinach", "quantity": 70, "unit": "g", "grams": 70, "optional": false },
+      { "name": "Whole wheat bread", "quantity": 2, "unit": "slice", "grams": 56, "optional": false },
+      { "name": "Olive oil", "quantity": 1, "unit": "tsp", "grams": 5, "optional": false }
+    ],
+    "steps": [
+      { "n": 1, "text": "Wilt spinach in olive oil for 1 minute, add whisked eggs and scramble gently for 3 minutes.", "timer_seconds": 180 },
+      { "n": 2, "text": "Spoon onto toasted whole wheat bread and serve warm." }
+    ]
   }
 ]

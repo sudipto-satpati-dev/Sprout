@@ -163,5 +163,10 @@
    - `runRecipeSuggestionEngine` resolves all unique AI-generated ingredients through `search_foods` + `food_units` + `food_aliases` first, batching only DB misses into at most one `estimateAndPersistFoodsWithAI` call, then computes `kcal_per_serving` and macros deterministically and ranks candidates using the `05_AI_AND_FOOD_ENGINE.md` §5 weighted score.
 
 3. **On-Demand AI Recipe Persistence & Offline Cooking Sync:**
-   - AI-generated recipe suggestions are cached locally (`sprout_cook_ai_recipes_v1_<userId>`) so `/cook/recipes/[id]` and `/cook/mode/[id]` open immediately, and are inserted into `public.recipes` (`source = 'ai'`) when the user favorites, adds linked shopping items, or logs the recipe as a home-cooked meal.
+   - AI-generated recipe suggestions are cached locally (`sprout_cook_ai_recipes_v1_<userId>`) so `/cook/recipes/[id]` and `/cook/mode/[id]` open immediately, and are inserted into `public.recipes` (`source = 'ai'`) when generated or logged as a home-cooked meal.
    - Extended `QueuedMutation` and `executeQueuedMutation` with `upsert_pantry_item`, `delete_pantry_item`, `upsert_shopping_item`, `toggle_shopping_item`, `delete_shopping_item`, `log_recipe_cook`, and optional `recipeId` on `add_meal`.
+
+4. **Library-First Recipe Matching (70% Threshold) & Review Queue (`0013_recipe_library_review.sql`):**
+   - Expanded `supabase/seed/recipes.json` to 60 curated verified recipes (`verified = true`, `review_status = 'approved'`).
+   - `runRecipeSuggestionEngine` evaluates the verified recipe library first (`RECIPE_LIBRARY_MATCH_THRESHOLD = 0.70`, `RECIPE_LIBRARY_MIN_MATCH_COUNT = 3`). When 3+ library recipes reach 70%+ pantry match in `auto` mode, it skips Gemini (`ai_calls = 0`, `ai_status = 'library_matched'`). When fewer than 3 match or the user requests `ai_more`, Gemini curates new recipes that are immediately persisted as `source = 'ai'`, `verified = false`, `is_public = false`, `review_status = 'pending_review'` (private to the creator until approved into the shared library).
+   - `CookHubView` displays three separate sections with distinct badges: **Recommended from library** (70%+ match), **AI-curated for your pantry** (`AI generated` + `Pending library review`), and **More from recipe library** (< 70% match).

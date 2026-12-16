@@ -18,7 +18,10 @@ interface SuggestPreferencesSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   value: SuggestionPreferencesState;
-  onApply: (next: SuggestionPreferencesState, mode: 'auto' | 'fallback') => void;
+  onApply: (
+    next: SuggestionPreferencesState,
+    mode: 'auto' | 'ai_more' | 'fallback',
+  ) => void;
   loading: boolean;
 }
 
@@ -244,7 +247,7 @@ export function SuggestPreferencesSheet({
             className="h-12 w-full rounded-full text-sm font-semibold"
           >
             <Sparkles className="h-4 w-4" />
-            {loading ? 'Finding recipes...' : 'Suggest with AI'}
+            {loading ? 'Finding recipes...' : 'Match library (AI if needed)'}
           </Button>
           <Button
             type="button"
@@ -252,11 +255,23 @@ export function SuggestPreferencesSheet({
             disabled={loading}
             onClick={() => {
               onOpenChange(false);
-              onApply(draft, 'fallback');
+              onApply(draft, 'ai_more');
             }}
             className="h-11 w-full rounded-full text-sm font-semibold"
           >
-            Rank curated &amp; saved only (0 AI calls)
+            Curate new recipes with AI
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={loading}
+            onClick={() => {
+              onOpenChange(false);
+              onApply(draft, 'fallback');
+            }}
+            className="h-10 w-full rounded-full text-xs font-semibold text-muted-foreground"
+          >
+            Library &amp; saved only (0 AI calls)
           </Button>
         </div>
       </div>

@@ -917,12 +917,14 @@ export type Database = {
           kcal_per_serving: number | null
           prep_min: number | null
           protein_per_serving: number | null
+          review_status: string
           servings: number
           source: string
           steps: NonNullable<Json>
           tags: string[]
           title: string
           user_id: string | null
+          verified: boolean
         }
         ComputedFields: never
         Insert: {
@@ -940,12 +942,14 @@ export type Database = {
           kcal_per_serving?: number | null
           prep_min?: number | null
           protein_per_serving?: number | null
+          review_status?: string
           servings?: number
           source?: string
           steps?: NonNullable<Json>
           tags?: string[]
           title: string
           user_id?: string | null
+          verified?: boolean
         }
         Update: {
           carbs_per_serving?: number | null
@@ -962,12 +966,14 @@ export type Database = {
           kcal_per_serving?: number | null
           prep_min?: number | null
           protein_per_serving?: number | null
+          review_status?: string
           servings?: number
           source?: string
           steps?: NonNullable<Json>
           tags?: string[]
           title?: string
           user_id?: string | null
+          verified?: boolean
         }
         Relationships: []
       }

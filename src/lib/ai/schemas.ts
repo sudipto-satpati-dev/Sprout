@@ -87,7 +87,7 @@ export const recipeSuggestRequestSchema = z.object({
   skill: z.enum(RECIPE_DIFFICULTIES).nullable().optional(),
   cuisines: z.array(z.string().trim().min(1).max(60)).max(10).optional(),
   high_protein: z.boolean().optional().default(false),
-  mode: z.enum(['auto', 'fallback']).optional().default('auto'),
+  mode: z.enum(['auto', 'ai_more', 'fallback']).optional().default('auto'),
   avoid_titles: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
   refresh: z.boolean().optional().default(false),
 });

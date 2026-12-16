@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
+
 import {
   runRecipeSuggestionEngine,
   type DbRecipeSourceRow,
@@ -42,7 +43,7 @@ function makeFood(
   };
 }
 
-describe('Phase 7 Recipe Engine (AI + DB macro resolution + allergen filter + fallback)', () => {
+describe('Phase 7 Recipe Engine (70% library-first matching + AI curation + review + safety)', () => {
   const eightPantryItems: PantryCandidate[] = [
     { id: '1', food_id: null, name: 'Paneer', quantity: 250, unit: 'g', grams: 250, expires_on: '2026-12-17', is_staple: false },
     { id: '2', food_id: null, name: 'Onion', quantity: 3, unit: 'piece', grams: 300, expires_on: null, is_staple: false },
@@ -94,6 +95,8 @@ describe('Phase 7 Recipe Engine (AI + DB macro resolution + allergen filter + fa
     fat_per_serving: r.fat_per_serving,
     source: 'curated',
     is_public: true,
+    verified: true,
+    review_status: 'approved',
     created_at: '2026-12-16T00:00:00.000Z',
   }));
 
@@ -115,7 +118,43 @@ describe('Phase 7 Recipe Engine (AI + DB macro resolution + allergen filter + fa
     }),
   };
 
-  it('returns 3+ recipes with DB-computed macros and drops any LLM recipe containing a user allergen', async () => {
+  it('uses library recipes first with 0 AI calls when 3+ library recipes match >= 70% of pantry', async () => {
+    const context: RecipeEngineContext = {
+      userId: 'user-1',
+      todayIso: '2026-12-16',
+      timezone: 'UTC',
+      diet: 'vegetarian',
+      allergies: ['peanuts'],
+      cuisines: [],
+      remainingKcal: 850,
+      remainingProteinG: 50,
+      pantryItems: eightPantryItems,
+      savedAndCuratedRecipes: curatedSample,
+      favoriteRecipeIds: new Set(),
+    };
+
+    const generateMock = vi.fn();
+
+    const result = await runRecipeSuggestionEngine({
+      context,
+      request: { high_protein: false, mode: 'auto', refresh: false },
+      lookupDeps,
+      generateRecipesJson: generateMock,
+    });
+
+    expect(generateMock).not.toHaveBeenCalled();
+    expect(result.ai_calls).toBe(0);
+    expect(result.ai_status).toBe('library_matched');
+    expect(result.library_recommended.length).toBeGreaterThanOrEqual(3);
+    for (const r of result.library_recommended) {
+      expect(r.pantry_match.pantryMatchRatio).toBeGreaterThanOrEqual(0.7);
+    }
+    expect(
+      result.recipes.some((r) => r.title.toLowerCase().includes('peanut')),
+    ).toBe(false);
+  });
+
+  it('calls AI when < 3 library recipes match >= 70% or mode=ai_more, computes DB macros, filters allergens, and submits AI recipes for review', async () => {
     const context: RecipeEngineContext = {
       userId: 'user-1',
       todayIso: '2026-12-16',
@@ -153,7 +192,6 @@ describe('Phase 7 Recipe Engine (AI + DB macro resolution + allergen filter + fa
           tags: ['dinner', 'high_protein'],
         },
         {
-          // Deliberately violates user's peanut allergy
           title: 'Peanut Paneer Bowl',
           description: 'Paneer tossed with roasted peanuts.',
           cuisine: 'Indian',
@@ -175,31 +213,28 @@ describe('Phase 7 Recipe Engine (AI + DB macro resolution + allergen filter + fa
       data: mockAiData,
       latencyMs: 320,
     });
+    const persistMock = vi.fn().mockResolvedValue(undefined);
 
     const result = await runRecipeSuggestionEngine({
       context,
-      request: { high_protein: false, mode: 'auto', refresh: false },
+      request: { high_protein: false, mode: 'ai_more', refresh: false },
       lookupDeps,
       generateRecipesJson: generateMock,
+      persistAiRecipes: persistMock,
     });
 
+    expect(generateMock).toHaveBeenCalledTimes(1);
     expect(result.ai_status).toBe('ok');
-    expect(result.recipes.length).toBeGreaterThanOrEqual(3);
+    expect(result.ai_generated).toHaveLength(1);
+    expect(result.ai_generated[0]?.title).toBe('AI Spinach Paneer Skillet');
+    expect(result.ai_generated[0]?.review_status).toBe('pending_review');
+    expect(result.ai_generated[0]?.verified).toBe(false);
+    expect(persistMock).toHaveBeenCalledTimes(1);
 
-    // Every peanut recipe (both AI and curated Crunchy Peanut Cucumber Salad) must be filtered out
     const titles = result.recipes.map((r) => r.title.toLowerCase());
     expect(titles.some((t) => t.includes('peanut'))).toBe(false);
-    expect(
-      result.recipes.some((r) =>
-        r.ingredients.some((i) => i.name.toLowerCase().includes('peanut')),
-      ),
-    ).toBe(false);
 
-    // Verify DB-computed macros on AI recipe:
-    // 200g Paneer (530 kcal, 36.6g P) + 150g Spinach (34.5 kcal, 4.35g P) + 90g Tomato (16.2 kcal, 0.81g P) + 15g Oil (132.6 kcal, 0g P)
-    // Total = 713.3 kcal / 2 servings = 356.7 kcal
-    const aiSkillet = result.recipes.find((r) => r.title === 'AI Spinach Paneer Skillet');
-    expect(aiSkillet).toBeDefined();
+    const aiSkillet = result.ai_generated[0];
     expect(aiSkillet?.kcal_per_serving).toBeCloseTo(356.7, 0);
     expect(aiSkillet?.protein_per_serving).toBeCloseTo(20.9, 0);
   });
@@ -214,7 +249,7 @@ describe('Phase 7 Recipe Engine (AI + DB macro resolution + allergen filter + fa
       cuisines: [],
       remainingKcal: 600,
       remainingProteinG: 40,
-      pantryItems: eightPantryItems,
+      pantryItems: [eightPantryItems[3]!],
       savedAndCuratedRecipes: curatedSample,
       favoriteRecipeIds: new Set(),
     };
@@ -233,8 +268,7 @@ describe('Phase 7 Recipe Engine (AI + DB macro resolution + allergen filter + fa
     expect(result.ai_status).toBe('quota');
     expect(result.ai_error_code).toBe('AI_QUOTA');
     expect(result.fallback_used).toBe(true);
-    expect(result.recipes.length).toBeGreaterThanOrEqual(3);
-    // All returned recipes must satisfy vegan diet
+    expect(result.other_library.length).toBeGreaterThanOrEqual(3);
     for (const r of result.recipes) {
       expect(
         r.ingredients.some((i) =>

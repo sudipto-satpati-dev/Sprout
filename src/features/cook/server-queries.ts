@@ -54,7 +54,7 @@ export async function getCookOverviewServer(
     supabase
       .from('recipes')
       .select('*')
-      .or(`user_id.eq.${profile.id},is_public.eq.true,user_id.is.null`)
+      .or(`user_id.eq.${profile.id},and(is_public.eq.true,verified.eq.true),user_id.is.null`)
       .order('created_at', { ascending: false }),
     supabase.from('recipe_favorites').select('recipe_id').eq('user_id', profile.id),
     supabase

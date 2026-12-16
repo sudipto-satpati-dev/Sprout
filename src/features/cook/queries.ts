@@ -135,7 +135,7 @@ export async function getCookOverviewClient(
       supabase
         .from('recipes')
         .select('*')
-        .or(`user_id.eq.${userId},is_public.eq.true,user_id.is.null`)
+        .or(`user_id.eq.${userId},and(is_public.eq.true,verified.eq.true),user_id.is.null`)
         .order('created_at', { ascending: false }),
       supabase.from('recipe_favorites').select('recipe_id').eq('user_id', userId),
       supabase
@@ -449,6 +449,9 @@ export async function ensureRecipeSavedInDb(
     fat_per_serving: recipe.fat_per_serving,
     source: recipe.source === 'curated' ? 'ai' : recipe.source,
     is_public: false,
+    verified: false,
+    review_status:
+      recipe.source === 'ai' ? 'pending_review' : recipe.review_status,
   });
 
   if (error) {
@@ -456,6 +459,22 @@ export async function ensureRecipeSavedInDb(
   }
 
   return recipe.id;
+}
+
+export async function submitRecipeForLibraryReview(
+  userId: string,
+  recipeId: string,
+): Promise<void> {
+  const supabase = createClient();
+  const { error } = await supabase
+    .from('recipes')
+    .update({ review_status: 'pending_review' })
+    .eq('id', recipeId)
+    .eq('user_id', userId)
+    .eq('verified', false);
+  if (error) {
+    throw new Error(error.message);
+  }
 }
 
 export async function toggleRecipeFavorite(
@@ -643,6 +662,64 @@ export async function addShoppingItemsWithOffline(
     }
   }
   return { queued: anyQueued };
+}
+
+export async function updateShoppingItemWithOffline(
+  userId: string,
+  input: {
+    id: string;
+    name: string;
+    quantity: number | null;
+    unit: string | null;
+    category: CookingCategory;
+    recipe_id: string | null;
+    is_checked: boolean;
+  },
+): Promise<{ queued: boolean }> {
+  const cleanName = input.name.trim();
+  const cleanUnit = input.unit?.trim() ? input.unit.trim() : null;
+  const mutation: QueuedMutation = {
+    id: generateUuid(),
+    userId,
+    kind: 'upsert_shopping_item',
+    createdAt: new Date().toISOString(),
+    retryCount: 0,
+    payload: {
+      itemId: input.id,
+      name: cleanName,
+      quantity: input.quantity,
+      unit: cleanUnit,
+      category: input.category,
+      recipe_id: input.recipe_id,
+      is_checked: input.is_checked,
+    },
+  };
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    await enqueueMutation(mutation);
+    return { queued: true };
+  }
+
+  const supabase = createClient();
+  const { error } = await supabase
+    .from('shopping_items')
+    .update({
+      name: cleanName,
+      quantity: input.quantity,
+      unit: cleanUnit,
+      category: input.category,
+    })
+    .eq('id', input.id)
+    .eq('user_id', userId);
+
+  if (error) {
+    if (isLikelyNetworkError(error)) {
+      await enqueueMutation(mutation);
+      return { queued: true };
+    }
+    throw new Error(error.message);
+  }
+  return { queued: false };
 }
 
 export async function toggleShoppingItemWithOffline(

@@ -154,7 +154,7 @@ export function CookHubView({
   }, [aiRecipes, overview.recipes]);
 
   const filteredSuggestions = useMemo(() => {
-    const list = mergedSuggestionPool.filter((recipe) => {
+    return mergedSuggestionPool.filter((recipe) => {
       if (activeFilter === 'all') return true;
       if (activeFilter === 'under20') {
         const total = (recipe.prep_min ?? 0) + (recipe.cook_min ?? 0);
@@ -165,8 +165,39 @@ export function CookHubView({
       }
       return recipe.tags.some((t) => t.toLowerCase() === activeFilter);
     });
-    return list.slice(0, 12);
   }, [mergedSuggestionPool, activeFilter]);
+
+  const libraryRecommendedRecipes = useMemo(
+    () =>
+      filteredSuggestions
+        .filter(
+          (r) =>
+            (r.source !== 'ai' || r.verified) &&
+            r.pantry_match.pantryMatchRatio >= 0.7,
+        )
+        .slice(0, 6),
+    [filteredSuggestions],
+  );
+
+  const aiGeneratedRecipes = useMemo(
+    () =>
+      filteredSuggestions
+        .filter((r) => r.source === 'ai' && !r.verified)
+        .slice(0, 6),
+    [filteredSuggestions],
+  );
+
+  const otherLibraryRecipes = useMemo(
+    () =>
+      filteredSuggestions
+        .filter(
+          (r) =>
+            (r.source !== 'ai' || r.verified) &&
+            r.pantry_match.pantryMatchRatio < 0.7,
+        )
+        .slice(0, 8),
+    [filteredSuggestions],
+  );
 
   const savedRecipes = useMemo(
     () =>
@@ -193,7 +224,7 @@ export function CookHubView({
 
   async function handleRunSuggestions(
     nextPrefs: SuggestionPreferencesState = preferences,
-    mode: 'auto' | 'fallback' = 'auto',
+    mode: 'auto' | 'ai_more' | 'fallback' = 'auto',
     refresh = false,
   ) {
     setPreferences(nextPrefs);
@@ -204,7 +235,7 @@ export function CookHubView({
     if (isOffline) {
       setSuggestLoading(false);
       setAiNotice(
-        'Offline right now — showing best matches from your saved and curated recipes.',
+        'Offline right now — showing best matches from our recipe library.',
       );
       return;
     }
@@ -232,17 +263,32 @@ export function CookHubView({
         avoid_titles: refresh ? aiRecipes.map((r) => r.title) : [],
       });
 
-      const returned = result.recipes as RecipeView[];
-      saveCachedAiRecipes(userId, returned);
-      setAiRecipes(returned);
+      const returnedAi = (result.ai_generated ??
+        result.recipes.filter((r) => r.source === 'ai')) as RecipeView[];
+      if (returnedAi.length > 0) {
+        saveCachedAiRecipes(userId, returnedAi);
+        setAiRecipes((prev) => {
+          const byId = new Map<string, RecipeView>();
+          for (const item of returnedAi) byId.set(item.id, item);
+          for (const item of prev) {
+            if (!byId.has(item.id)) byId.set(item.id, item);
+          }
+          return Array.from(byId.values());
+        });
+        void queryClient.invalidateQueries({ queryKey });
+      }
 
       if (result.ai_message) {
         setAiNotice(result.ai_message);
       } else if (mode === 'fallback') {
-        setAiNotice('Ranked using your pantry and saved/curated recipes (0 AI calls).');
+        setAiNotice('Ranked using your pantry and recipe library (0 AI calls).');
+      } else if (result.ai_status === 'library_matched') {
+        setAiNotice(
+          `Matched ${result.library_recommended.length} recipes from our library (70%+ pantry match).`,
+        );
       } else {
         setAiNotice(
-          `Found ${returned.length} recipes tailored to your pantry and today's budget.`,
+          `Curated ${returnedAi.length} AI recipes and submitted them for recipe library review.`,
         );
       }
     } catch (err) {
@@ -493,8 +539,10 @@ export function CookHubView({
             </div>
           </div>
 
-          {/* Recipe List */}
-          {filteredSuggestions.length === 0 ? (
+          {/* Separated Recipe Sections: Library Recommended (70%+) -> AI Curated -> Other Library */}
+          {libraryRecommendedRecipes.length === 0 &&
+          aiGeneratedRecipes.length === 0 &&
+          otherLibraryRecipes.length === 0 ? (
             <Card className="p-5 text-center space-y-2.5">
               <p className="text-sm font-bold text-foreground">
                 No recipes match that filter
@@ -513,15 +561,127 @@ export function CookHubView({
               </Button>
             </Card>
           ) : (
-            <div className="space-y-3">
-              {filteredSuggestions.map((recipe) => (
-                <RecipeSuggestionCard
-                  key={recipe.id}
-                  recipe={recipe}
-                  hideCalories={hideCalories}
-                  onSelect={(r) => saveCachedAiRecipes(userId, [r])}
-                />
-              ))}
+            <div className="space-y-6">
+              {/* Section 1: Recommended from Library (70%+ pantry match) */}
+              <section aria-label="Recommended from recipe library" className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h4 className="text-sm font-bold text-foreground">
+                      Recommended from library
+                    </h4>
+                    <p className="text-[11px] text-muted-foreground">
+                      70%+ pantry match from our verified recipe library
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand-text">
+                    {libraryRecommendedRecipes.length} matched
+                  </span>
+                </div>
+
+                {libraryRecommendedRecipes.length === 0 ? (
+                  <Card className="p-4 space-y-2.5">
+                    <p className="text-xs text-muted-foreground">
+                      No library recipe reached 70% pantry match yet. Add more ingredients or let AI curate custom recipes from what you have.
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={suggestLoading}
+                      onClick={() => void handleRunSuggestions(preferences, 'ai_more', true)}
+                      className="h-9 rounded-full text-xs font-semibold"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Curate recipes with AI
+                    </Button>
+                  </Card>
+                ) : (
+                  <div className="space-y-3">
+                    {libraryRecommendedRecipes.map((recipe) => (
+                      <RecipeSuggestionCard
+                        key={recipe.id}
+                        recipe={recipe}
+                        hideCalories={hideCalories}
+                        onSelect={(r) => saveCachedAiRecipes(userId, [r])}
+                      />
+                    ))}
+
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={suggestLoading}
+                      onClick={() => void handleRunSuggestions(preferences, 'ai_more', true)}
+                      className="h-11 w-full rounded-full text-xs font-semibold"
+                    >
+                      {suggestLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-4 w-4 text-macro-protein" />
+                      )}
+                      Want more ideas? Curate new recipes with AI
+                    </Button>
+                  </div>
+                )}
+              </section>
+
+              {/* Section 2: AI-Generated Recipes (submitted for library review) */}
+              {aiGeneratedRecipes.length > 0 ? (
+                <section aria-label="AI-generated recipes" className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm font-bold text-foreground">
+                        AI-curated for your pantry
+                      </h4>
+                      <p className="text-[11px] text-muted-foreground">
+                        New ideas from Gemini · submitted for recipe library review
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-macro-protein/15 px-2.5 py-0.5 text-[11px] font-semibold text-macro-protein">
+                      AI generated
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    {aiGeneratedRecipes.map((recipe) => (
+                      <RecipeSuggestionCard
+                        key={recipe.id}
+                        recipe={recipe}
+                        hideCalories={hideCalories}
+                        onSelect={(r) => saveCachedAiRecipes(userId, [r])}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
+              {/* Section 3: Other Library Recipes (< 70% pantry match) */}
+              {otherLibraryRecipes.length > 0 ? (
+                <section aria-label="More from recipe library" className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm font-bold text-foreground">
+                        More from recipe library
+                      </h4>
+                      <p className="text-[11px] text-muted-foreground">
+                        Other library recipes (missing a few ingredients)
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                      Others
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    {otherLibraryRecipes.map((recipe) => (
+                      <RecipeSuggestionCard
+                        key={recipe.id}
+                        recipe={recipe}
+                        hideCalories={hideCalories}
+                        onSelect={(r) => saveCachedAiRecipes(userId, [r])}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ) : null}
             </div>
           )}
 

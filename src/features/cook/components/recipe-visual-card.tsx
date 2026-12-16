@@ -78,11 +78,21 @@ export function RecipeSuggestionCard({
             <h3 className="text-[15px] font-bold leading-snug text-foreground line-clamp-2">
               {recipe.title}
             </h3>
-            {recipe.source === 'ai' ? (
-              <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-brand-text">
-                AI idea
+            {recipe.source === 'ai' && !recipe.verified ? (
+              <span className="shrink-0 rounded-full bg-macro-protein/15 px-2 py-0.5 text-[10px] font-semibold text-macro-protein">
+                AI generated
               </span>
-            ) : null}
+            ) : recipe.source === 'curated' || recipe.verified ? (
+              <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[10px] font-semibold text-brand-text">
+                {recipe.pantry_match.pantryMatchRatio >= 0.7
+                  ? `Library · ${Math.round(recipe.pantry_match.pantryMatchRatio * 100)}%`
+                  : 'Library'}
+              </span>
+            ) : (
+              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                My recipe
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-muted-foreground">
@@ -126,6 +136,14 @@ export function RecipeSuggestionCard({
               <span className="inline-flex items-center gap-1 rounded-full bg-coral/15 px-2 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-coral">
                 <Flame className="h-3 w-3" />
                 Uses expiring
+              </span>
+            ) : null}
+
+            {recipe.source === 'ai' &&
+            !recipe.verified &&
+            recipe.review_status === 'pending_review' ? (
+              <span className="inline-flex items-center rounded-full border border-macro-protein/30 px-2 py-0.5 text-[10px] font-medium text-macro-protein">
+                Pending library review
               </span>
             ) : null}
           </div>

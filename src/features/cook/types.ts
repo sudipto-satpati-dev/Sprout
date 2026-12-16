@@ -43,6 +43,8 @@ export interface RecipeView {
   carbs_per_serving: number;
   fat_per_serving: number;
   source: 'ai' | 'user' | 'curated';
+  verified: boolean;
+  review_status: 'private' | 'pending_review' | 'approved' | 'rejected';
   is_saved: boolean;
   is_favorite: boolean;
   pantry_match: PantryMatchSummary;

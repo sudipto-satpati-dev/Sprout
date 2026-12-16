@@ -67,6 +67,8 @@ describe('CookHubView', () => {
         carbs_per_serving: 30,
         fat_per_serving: 21,
         source: 'curated',
+        verified: true,
+        review_status: 'approved',
         is_saved: false,
         is_favorite: false,
         pantry_match: {
@@ -90,16 +92,112 @@ describe('CookHubView', () => {
           ],
           haveCount: 1,
           totalCount: 2,
-          pantryMatchRatio: 0.69,
+          pantryMatchRatio: 0.78,
           usesExpiringItem: true,
         },
         score: {
           score: 0.85,
-          pantryMatch: 0.69,
+          pantryMatch: 0.78,
           calorieFit: 1,
           proteinFit: 0.9,
           timeFit: 1,
           expiryBonus: 1,
+        },
+      },
+      {
+        id: 'r2',
+        user_id: 'u1',
+        title: 'AI Spinach Paneer Wrap',
+        description: 'Quick AI idea.',
+        cuisine: 'Indian',
+        diet: 'vegetarian',
+        servings: 2,
+        prep_min: 5,
+        cook_min: 10,
+        difficulty: 'easy',
+        ingredients: [{ name: 'Paneer', quantity: 150, unit: 'g', grams: 150 }],
+        steps: [{ n: 1, text: 'Cook paneer.', timer_seconds: 120 }],
+        tags: ['dinner'],
+        kcal_per_serving: 320,
+        protein_per_serving: 19,
+        carbs_per_serving: 24,
+        fat_per_serving: 16,
+        source: 'ai',
+        verified: false,
+        review_status: 'pending_review',
+        is_saved: true,
+        is_favorite: false,
+        pantry_match: {
+          have: [
+            {
+              ingredient: { name: 'Paneer', quantity: 150, unit: 'g', grams: 150 },
+              inPantry: true,
+              pantryItemId: 'p1',
+              matchedViaStaple: false,
+              expiringSoon: true,
+            },
+          ],
+          missing: [],
+          haveCount: 1,
+          totalCount: 1,
+          pantryMatchRatio: 1,
+          usesExpiringItem: true,
+        },
+        score: {
+          score: 0.88,
+          pantryMatch: 1,
+          calorieFit: 0.9,
+          proteinFit: 0.8,
+          timeFit: 1,
+          expiryBonus: 1,
+        },
+      },
+      {
+        id: 'r3',
+        user_id: null,
+        title: 'Chickpea & Spinach Bowl',
+        description: 'Library bowl.',
+        cuisine: 'Mediterranean',
+        diet: 'vegan',
+        servings: 2,
+        prep_min: 8,
+        cook_min: 10,
+        difficulty: 'easy',
+        ingredients: [{ name: 'Chickpeas', quantity: 200, unit: 'g', grams: 200 }],
+        steps: [{ n: 1, text: 'Toss chickpeas.', timer_seconds: null }],
+        tags: ['lunch'],
+        kcal_per_serving: 340,
+        protein_per_serving: 15,
+        carbs_per_serving: 40,
+        fat_per_serving: 10,
+        source: 'curated',
+        verified: true,
+        review_status: 'approved',
+        is_saved: false,
+        is_favorite: false,
+        pantry_match: {
+          have: [],
+          missing: [
+            {
+              ingredient: { name: 'Chickpeas', quantity: 200, unit: 'g', grams: 200 },
+              inPantry: false,
+              pantryItemId: null,
+              matchedViaStaple: false,
+              expiringSoon: false,
+            },
+          ],
+          haveCount: 0,
+          totalCount: 1,
+          pantryMatchRatio: 0,
+          usesExpiringItem: false,
+        },
+        score: {
+          score: 0.35,
+          pantryMatch: 0,
+          calorieFit: 0.9,
+          proteinFit: 0.7,
+          timeFit: 1,
+          expiryBonus: 0,
         },
       },
     ],
@@ -151,11 +249,18 @@ describe('CookHubView', () => {
     );
   }
 
-  it('renders suggestions, pantry match badge, home-cooking stats, and switches to Pantry tab', () => {
+  it('renders separated library, AI, and other sections with differentiator badges and switches to Pantry tab', () => {
     renderHub();
 
     expect(screen.getByText('What can I cook?')).toBeInTheDocument();
+    expect(screen.getByText('Recommended from library')).toBeInTheDocument();
+    expect(screen.getByText('AI-curated for your pantry')).toBeInTheDocument();
+    expect(screen.getByText('More from recipe library')).toBeInTheDocument();
     expect(screen.getByText('Paneer Bhurji with Toast')).toBeInTheDocument();
+    expect(screen.getByText('Library · 78%')).toBeInTheDocument();
+    expect(screen.getByText('AI Spinach Paneer Wrap')).toBeInTheDocument();
+    expect(screen.getByText('Pending library review')).toBeInTheDocument();
+    expect(screen.getByText('Chickpea & Spinach Bowl')).toBeInTheDocument();
     expect(screen.getByText('Missing 1 (1/2)')).toBeInTheDocument();
     expect(screen.getByText('4 days cooking at home')).toBeInTheDocument();
     expect(screen.getByText(/75% home-cooked/)).toBeInTheDocument();

@@ -17,6 +17,8 @@ export const RECIPE_SUGGEST_PROMPT_VERSION = 'recipe_suggest_v1';
 
 export const RECIPE_SUGGEST_DEFAULT_COUNT = 4;
 export const RECIPE_SUGGEST_MAX_RESULTS = 5;
+export const RECIPE_LIBRARY_MATCH_THRESHOLD = 0.7;
+export const RECIPE_LIBRARY_MIN_MATCH_COUNT = 3;
 
 export const ALLOWED_PARSE_UNITS = [
   'g',

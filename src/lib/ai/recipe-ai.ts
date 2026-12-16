@@ -25,6 +25,8 @@ import { buildAiCacheKey, readAiCache, writeAiCache } from './cache';
 import { generateStructuredJson } from './client';
 import {
   AI_TEMPERATURE_CREATIVE,
+  RECIPE_LIBRARY_MATCH_THRESHOLD,
+  RECIPE_LIBRARY_MIN_MATCH_COUNT,
   RECIPE_SUGGEST_DEFAULT_COUNT,
   RECIPE_SUGGEST_MAX_RESULTS,
   RECIPE_SUGGEST_PROMPT_VERSION,
@@ -133,6 +135,8 @@ export interface DbRecipeSourceRow {
   fat_per_serving: number | null;
   source: string;
   is_public: boolean;
+  verified?: boolean;
+  review_status?: string;
   created_at: string;
 }
 
@@ -155,6 +159,8 @@ export interface RecipeSuggestionPayload {
   carbs_per_serving: number;
   fat_per_serving: number;
   source: 'ai' | 'user' | 'curated';
+  verified: boolean;
+  review_status: 'private' | 'pending_review' | 'approved' | 'rejected';
   is_saved: boolean;
   is_favorite: boolean;
   pantry_match: PantryMatchSummary;
@@ -164,8 +170,12 @@ export interface RecipeSuggestionPayload {
 
 export interface RecipeSuggestEngineResponse {
   recipes: RecipeSuggestionPayload[];
+  library_recommended: RecipeSuggestionPayload[];
+  ai_generated: RecipeSuggestionPayload[];
+  other_library: RecipeSuggestionPayload[];
+  library_match_threshold: number;
   ai_calls: number;
-  ai_status: 'ok' | 'quota' | 'unavailable' | 'fallback';
+  ai_status: 'ok' | 'library_matched' | 'quota' | 'unavailable' | 'fallback';
   ai_error_code?: 'AI_QUOTA' | 'AI_UNAVAILABLE';
   ai_message?: string;
   fallback_used: boolean;
@@ -498,7 +508,9 @@ async function resolveAiRecipesThroughFoodEngine(params: {
       carbs_per_serving: round1(totalCarbs / servings),
       fat_per_serving: round1(totalFat / servings),
       source: 'ai',
-      is_saved: false,
+      verified: false,
+      review_status: 'pending_review',
+      is_saved: true,
       is_favorite: false,
       has_unmatched_ingredients: hasUnmatched,
     });
@@ -559,6 +571,7 @@ export async function runRecipeSuggestionEngine(params: {
   checkQuota?: () => Promise<{ allowed: boolean }>;
   recordUsage?: (status: 'ok' | 'error' | 'quota' | 'cache_hit', latencyMs?: number) => Promise<void>;
   generateRecipesJson?: JsonGenerator;
+  persistAiRecipes?: (recipes: RecipeSuggestionPayload[]) => Promise<void>;
 }): Promise<RecipeSuggestEngineResponse> {
   const { context, request, lookupDeps } = params;
 
@@ -571,26 +584,177 @@ export async function runRecipeSuggestionEngine(params: {
       return diffIsoDays(context.todayIso, item.expires_on) >= 0;
     })
     .sort((a, b) => {
-      // Expiring soon items first so Gemini prioritizes them
       const aExp = a.expires_on ? diffIsoDays(context.todayIso, a.expires_on) : 999;
       const bExp = b.expires_on ? diffIsoDays(context.todayIso, b.expires_on) : 999;
       if (aExp !== bExp) return aExp - bExp;
       return Number(a.is_staple) - Number(b.is_staple);
     });
 
+  // 1. Evaluate Recipe Library (curated + approved public + user saved/prior AI) deterministically first
+  const dbCandidates: Omit<RecipeSuggestionPayload, 'pantry_match' | 'score'>[] =
+    context.savedAndCuratedRecipes.map((row) => {
+      const ingredients = parseJsonIngredients(row.ingredients);
+      const steps = parseJsonSteps(row.steps);
+      const difficulty =
+        row.difficulty === 'medium' || row.difficulty === 'hard'
+          ? row.difficulty
+          : 'easy';
+      const source =
+        row.source === 'curated' || row.source === 'user' ? row.source : 'ai';
+      const verified = Boolean(row.verified) || source === 'curated';
+      const reviewStatus =
+        row.review_status === 'pending_review' ||
+        row.review_status === 'approved' ||
+        row.review_status === 'rejected'
+          ? row.review_status
+          : source === 'curated'
+            ? 'approved'
+            : 'private';
+
+      return {
+        id: row.id,
+        user_id: row.user_id,
+        title: row.title,
+        description: row.description,
+        cuisine: row.cuisine,
+        diet: row.diet,
+        servings: Math.max(1, row.servings || 1),
+        prep_min: row.prep_min,
+        cook_min: row.cook_min,
+        difficulty,
+        ingredients,
+        steps,
+        tags: row.tags ?? [],
+        kcal_per_serving: Number(row.kcal_per_serving ?? 0),
+        protein_per_serving: Number(row.protein_per_serving ?? 0),
+        carbs_per_serving: Number(row.carbs_per_serving ?? 0),
+        fat_per_serving: Number(row.fat_per_serving ?? 0),
+        source,
+        verified,
+        review_status: reviewStatus,
+        is_saved: row.user_id === context.userId || context.favoriteRecipeIds.has(row.id),
+        is_favorite: context.favoriteRecipeIds.has(row.id),
+        has_unmatched_ingredients: false,
+      };
+    });
+
+  const scoreRawCandidates = (
+    rawList: Omit<RecipeSuggestionPayload, 'pantry_match' | 'score'>[],
+  ): RecipeSuggestionPayload[] => {
+    const seenTitles = new Set<string>();
+    const deduped: typeof rawList = [];
+    for (const item of rawList) {
+      const key = item.title.trim().toLowerCase();
+      if (!key || seenTitles.has(key)) continue;
+      seenTitles.add(key);
+      deduped.push(item);
+    }
+
+    const safeOnly = deduped.filter(
+      (r) =>
+        checkRecipeSafety(
+          {
+            title: r.title,
+            description: r.description,
+            diet: context.diet,
+            carbs_per_serving: r.carbs_per_serving,
+            ingredients: r.ingredients,
+          },
+          {
+            allergies: context.allergies,
+            diet: context.diet,
+          },
+        ).safe,
+    );
+
+    const matchingConstraints = safeOnly.filter((r) =>
+      matchesRequestConstraints(r, request),
+    );
+    const workingPool =
+      matchingConstraints.length > 0 || safeOnly.length === 0
+        ? matchingConstraints
+        : safeOnly;
+
+    const scored = workingPool.map((recipe) => {
+      const pantryMatch = computePantryMatch(
+        recipe.ingredients,
+        context.pantryItems,
+        context.todayIso,
+      );
+      const totalMinutes =
+        recipe.prep_min !== null || recipe.cook_min !== null
+          ? (recipe.prep_min ?? 0) + (recipe.cook_min ?? 0)
+          : null;
+
+      const score = scoreRecipeCandidate({
+        pantryMatchRatio: pantryMatch.pantryMatchRatio,
+        kcalPerServing: recipe.kcal_per_serving,
+        proteinPerServing: recipe.protein_per_serving,
+        totalMinutes,
+        usesExpiringItem: pantryMatch.usesExpiringItem,
+        remainingKcal: context.remainingKcal,
+        remainingProteinG: context.remainingProteinG,
+        maxMinutes: request.max_minutes ?? 40,
+      });
+
+      return {
+        ...recipe,
+        pantry_match: pantryMatch,
+        score,
+      };
+    });
+
+    scored.sort((a, b) => b.score.score - a.score.score);
+    return scored;
+  };
+
+  const scoredDbPool = scoreRawCandidates(dbCandidates);
+  const libraryPool = scoredDbPool.filter((r) => r.source !== 'ai' || r.verified);
+  const existingAiPool = scoredDbPool.filter((r) => r.source === 'ai' && !r.verified);
+
+  const libraryRecommended = libraryPool.filter(
+    (r) => r.pantry_match.pantryMatchRatio >= RECIPE_LIBRARY_MATCH_THRESHOLD,
+  );
+  const otherLibrary = libraryPool.filter(
+    (r) => r.pantry_match.pantryMatchRatio < RECIPE_LIBRARY_MATCH_THRESHOLD,
+  );
+
+  // 2. Decide whether AI needs to be invoked:
+  //    - 'fallback': never call AI
+  //    - 'auto': only call AI when pantry has items AND < 3 library recipes match >= 70%
+  //    - 'ai_more': user explicitly requested more AI-curated ideas even after library matches
   let aiRecipes: AiRecipeItem[] = [];
   let aiCalls = 0;
-  let aiStatus: 'ok' | 'quota' | 'unavailable' | 'fallback' = 'fallback';
+  let aiStatus: 'ok' | 'library_matched' | 'quota' | 'unavailable' | 'fallback' =
+    request.mode === 'fallback' ? 'fallback' : 'library_matched';
   let aiErrorCode: 'AI_QUOTA' | 'AI_UNAVAILABLE' | undefined;
   let aiMessage: string | undefined;
 
-  const shouldTryAi = request.mode !== 'fallback' && prioritizedPantry.length > 0;
+  const hasEnoughLibraryMatches =
+    libraryRecommended.length >= RECIPE_LIBRARY_MIN_MATCH_COUNT;
+
+  const shouldTryAi =
+    prioritizedPantry.length > 0 &&
+    (request.mode === 'ai_more' ||
+      (request.mode === 'auto' && !hasEnoughLibraryMatches));
+
+  if (request.mode === 'auto' && hasEnoughLibraryMatches) {
+    aiMessage = `Matched ${libraryRecommended.length} recipes from our library (70%+ pantry match, 0 AI calls).`;
+  }
 
   if (shouldTryAi) {
     const activeCuisines =
       request.cuisines && request.cuisines.length > 0
         ? request.cuisines
         : context.cuisines;
+
+    const combinedAvoidTitles = Array.from(
+      new Set([
+        ...(request.avoid_titles ?? []),
+        ...libraryRecommended.slice(0, 8).map((r) => r.title),
+        ...existingAiPool.slice(0, 6).map((r) => r.title),
+      ]),
+    );
 
     const promptPayload = {
       pantry: prioritizedPantry.map((p) => ({
@@ -610,7 +774,7 @@ export async function runRecipeSuggestionEngine(params: {
       meal_type: request.meal_type ?? null,
       high_protein: Boolean(request.high_protein),
       count: RECIPE_SUGGEST_DEFAULT_COUNT,
-      avoid_titles: request.avoid_titles ?? [],
+      avoid_titles: combinedAvoidTitles,
     };
 
     const cacheKeyInput = JSON.stringify({
@@ -622,6 +786,7 @@ export async function runRecipeSuggestionEngine(params: {
       skill: request.skill ?? null,
       meal_type: request.meal_type ?? null,
       high_protein: Boolean(request.high_protein),
+      avoid_count: request.mode === 'ai_more' ? combinedAvoidTitles.length : 0,
       kcalBucket:
         context.remainingKcal !== null
           ? Math.round(context.remainingKcal / 150) * 150
@@ -693,144 +858,66 @@ export async function runRecipeSuggestionEngine(params: {
     }
   }
 
-  // Convert AI recipes through Food Engine
-  let aiCandidates: Omit<RecipeSuggestionPayload, 'pantry_match' | 'score'>[] = [];
+  let freshlyGeneratedAi: RecipeSuggestionPayload[] = [];
   if (aiRecipes.length > 0) {
     const resolvedAi = await resolveAiRecipesThroughFoodEngine({
       aiRecipes,
       diet: context.diet,
       deps: lookupDeps,
     });
-    aiCandidates = resolvedAi.resolved;
     aiCalls += resolvedAi.extraAiCalls;
-  }
 
-  // Convert DB curated + saved recipes
-  const dbCandidates: Omit<RecipeSuggestionPayload, 'pantry_match' | 'score'>[] =
-    context.savedAndCuratedRecipes.map((row) => {
-      const ingredients = parseJsonIngredients(row.ingredients);
-      const steps = parseJsonSteps(row.steps);
-      const difficulty =
-        row.difficulty === 'medium' || row.difficulty === 'hard'
-          ? row.difficulty
-          : 'easy';
-      const source =
-        row.source === 'curated' || row.source === 'user' ? row.source : 'ai';
-      return {
-        id: row.id,
-        user_id: row.user_id,
-        title: row.title,
-        description: row.description,
-        cuisine: row.cuisine,
-        diet: row.diet,
-        servings: Math.max(1, row.servings || 1),
-        prep_min: row.prep_min,
-        cook_min: row.cook_min,
-        difficulty,
-        ingredients,
-        steps,
-        tags: row.tags ?? [],
-        kcal_per_serving: Number(row.kcal_per_serving ?? 0),
-        protein_per_serving: Number(row.protein_per_serving ?? 0),
-        carbs_per_serving: Number(row.carbs_per_serving ?? 0),
-        fat_per_serving: Number(row.fat_per_serving ?? 0),
-        source,
-        is_saved: row.user_id === context.userId || context.favoriteRecipeIds.has(row.id),
-        is_favorite: context.favoriteRecipeIds.has(row.id),
-        has_unmatched_ingredients: false,
-      };
-    });
-
-  // Deduplicate by lowercase title (prefer AI candidates first when AI succeeded, or saved DB)
-  const combinedRaw = [...aiCandidates, ...dbCandidates];
-  const seenTitles = new Set<string>();
-  const deduped: typeof combinedRaw = [];
-  for (const item of combinedRaw) {
-    const key = item.title.trim().toLowerCase();
-    if (!key || seenTitles.has(key)) continue;
-    seenTitles.add(key);
-    deduped.push(item);
-  }
-
-  // HARD SERVER-SIDE SAFETY FILTER: drop any recipe matching allergies or violating diet
-  const safeRecipes = deduped.filter(
-    (r) =>
-      checkRecipeSafety(
-        {
-          title: r.title,
-          description: r.description,
-          diet: context.diet,
-          carbs_per_serving: r.carbs_per_serving,
-          ingredients: r.ingredients,
-        },
-        {
-          allergies: context.allergies,
-          diet: context.diet,
-        },
-      ).safe,
-  );
-
-  // Filter by optional request preferences (falling back to all safe recipes if constraints return < 3)
-  let constrained = safeRecipes.filter((r) => matchesRequestConstraints(r, request));
-  if (constrained.length < 3 && safeRecipes.length > constrained.length) {
-    // Keep meal_type if possible, relax secondary filters (max_minutes/cuisines/skill) if needed
-    const mealOnly = request.meal_type
-      ? safeRecipes.filter(
-          (r) =>
-            r.tags.length === 0 ||
-            r.tags.some((t) => t.toLowerCase() === request.meal_type),
-        )
-      : safeRecipes;
-    constrained = mealOnly.length >= 3 ? mealOnly : safeRecipes;
-  }
-
-  const scored: RecipeSuggestionPayload[] = constrained.map((recipe) => {
-    const pantryMatch = computePantryMatch(
-      recipe.ingredients,
-      context.pantryItems,
-      context.todayIso,
+    const existingTitleSet = new Set(
+      scoredDbPool.map((r) => r.title.trim().toLowerCase()),
     );
-    const totalMinutes =
-      recipe.prep_min !== null || recipe.cook_min !== null
-        ? (recipe.prep_min ?? 0) + (recipe.cook_min ?? 0)
-        : null;
+    const freshUnscored = resolvedAi.resolved
+      .filter((r) => !existingTitleSet.has(r.title.trim().toLowerCase()))
+      .map((r) => ({ ...r, user_id: context.userId }));
 
-    const score = scoreRecipeCandidate({
-      pantryMatchRatio: pantryMatch.pantryMatchRatio,
-      kcalPerServing: recipe.kcal_per_serving,
-      proteinPerServing: recipe.protein_per_serving,
-      totalMinutes,
-      usesExpiringItem: pantryMatch.usesExpiringItem,
-      remainingKcal: context.remainingKcal,
-      remainingProteinG: context.remainingProteinG,
-      maxMinutes: request.max_minutes ?? 40,
-    });
+    freshlyGeneratedAi = scoreRawCandidates(freshUnscored);
 
-    return {
-      ...recipe,
-      pantry_match: pantryMatch,
-      score,
-    };
-  });
+    if (freshlyGeneratedAi.length > 0 && params.persistAiRecipes) {
+      await params.persistAiRecipes(freshlyGeneratedAi);
+    }
 
-  scored.sort((a, b) => {
-    // Give slight preference to AI suggestions when AI ran cleanly, while respecting overall score
-    const scoreDiff = b.score.score - a.score.score;
-    if (Math.abs(scoreDiff) > 0.03) return scoreDiff;
-    if (a.source === 'ai' && b.source !== 'ai') return -1;
-    if (b.source === 'ai' && a.source !== 'ai') return 1;
-    return scoreDiff;
-  });
+    if (!aiMessage && freshlyGeneratedAi.length > 0) {
+      aiMessage = `Curated ${freshlyGeneratedAi.length} new AI ${
+        freshlyGeneratedAi.length === 1 ? 'recipe' : 'recipes'
+      } and submitted for recipe library review.`;
+    }
+  }
 
-  const topRecipes = scored.slice(0, RECIPE_SUGGEST_MAX_RESULTS);
+  const aiGeneratedCombined = [
+    ...freshlyGeneratedAi,
+    ...existingAiPool.filter(
+      (existing) =>
+        !freshlyGeneratedAi.some(
+          (fresh) => fresh.title.toLowerCase() === existing.title.toLowerCase(),
+        ),
+    ),
+  ];
+
+  const topLibraryRecommended = libraryRecommended.slice(0, 6);
+  const topAiGenerated = aiGeneratedCombined.slice(0, RECIPE_SUGGEST_MAX_RESULTS);
+  const topOtherLibrary = otherLibrary.slice(0, 6);
+
+  const combinedFlat = [
+    ...topLibraryRecommended,
+    ...topAiGenerated,
+    ...topOtherLibrary,
+  ];
 
   return {
-    recipes: topRecipes,
+    recipes: combinedFlat,
+    library_recommended: topLibraryRecommended,
+    ai_generated: topAiGenerated,
+    other_library: topOtherLibrary,
+    library_match_threshold: RECIPE_LIBRARY_MATCH_THRESHOLD,
     ai_calls: aiCalls,
     ai_status: aiStatus,
     ...(aiErrorCode ? { ai_error_code: aiErrorCode } : {}),
     ...(aiMessage ? { ai_message: aiMessage } : {}),
-    fallback_used: aiStatus !== 'ok',
+    fallback_used: aiStatus === 'quota' || aiStatus === 'unavailable' || aiStatus === 'fallback',
   };
 }
 
@@ -869,7 +956,7 @@ export async function generateAndResolveRecipes(params: {
       supabase
         .from('recipes')
         .select('*')
-        .or(`user_id.eq.${userId},and(user_id.is.null,source.eq.curated)`)
+        .or(`user_id.eq.${userId},and(is_public.eq.true,verified.eq.true),user_id.is.null`)
         .order('created_at', { ascending: false }),
       supabase.from('recipe_favorites').select('recipe_id').eq('user_id', userId),
     ]);
@@ -946,5 +1033,32 @@ export async function generateAndResolveRecipes(params: {
         status,
         latencyMs: latencyMs ?? null,
       }),
+    persistAiRecipes: async (generated) => {
+      if (generated.length === 0) return;
+      const rows = generated.map((r) => ({
+        id: r.id,
+        user_id: userId,
+        title: r.title,
+        description: r.description,
+        cuisine: r.cuisine,
+        diet: r.diet,
+        servings: r.servings,
+        prep_min: r.prep_min,
+        cook_min: r.cook_min,
+        difficulty: r.difficulty,
+        ingredients: r.ingredients as unknown as NonNullable<Json>,
+        steps: r.steps as unknown as NonNullable<Json>,
+        tags: r.tags,
+        kcal_per_serving: r.kcal_per_serving,
+        protein_per_serving: r.protein_per_serving,
+        carbs_per_serving: r.carbs_per_serving,
+        fat_per_serving: r.fat_per_serving,
+        source: 'ai',
+        is_public: false,
+        verified: false,
+        review_status: 'pending_review',
+      }));
+      await adminClient.from('recipes').insert(rows);
+    },
   });
 }

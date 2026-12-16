@@ -187,6 +187,14 @@ export function buildRecipeViews(params: {
         : 'easy';
     const source =
       row.source === 'curated' || row.source === 'user' ? row.source : 'ai';
+    const reviewStatus =
+      row.review_status === 'pending_review' ||
+      row.review_status === 'approved' ||
+      row.review_status === 'rejected'
+        ? row.review_status
+        : source === 'curated'
+          ? 'approved'
+          : 'private';
 
     views.push({
       id: row.id,
@@ -207,6 +215,8 @@ export function buildRecipeViews(params: {
       carbs_per_serving: carbsPerServing,
       fat_per_serving: Number(row.fat_per_serving ?? 0),
       source,
+      verified: Boolean(row.verified) || source === 'curated',
+      review_status: reviewStatus,
       is_saved: row.user_id === params.userId || params.favoriteRecipeIds.has(row.id),
       is_favorite: params.favoriteRecipeIds.has(row.id),
       pantry_match: pantryMatch,

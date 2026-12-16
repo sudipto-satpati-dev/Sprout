@@ -212,5 +212,12 @@ describe.skipIf(!hasSupabaseEnv)('Phase 7 cooking RLS isolation', () => {
       source: 'curated',
     });
     expect(bCuratedErr).not.toBeNull();
+
+    // User A cannot self-approve their own recipe into the public verified library
+    const { error: selfApproveErr } = await clientA
+      .from('recipes')
+      .update({ verified: true, is_public: true, review_status: 'approved' })
+      .eq('id', privateRecipeId);
+    expect(selfApproveErr).not.toBeNull();
   }, 30000);
 });

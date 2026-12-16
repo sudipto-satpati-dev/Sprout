@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   ChefHat,
+  Pencil,
   Plus,
   ShoppingBag,
   Trash2,
@@ -15,16 +16,22 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { ShoppingItemSheet } from '@/features/cook/components/shopping-item-sheet';
 import {
   addShoppingItemsWithOffline,
   deleteShoppingItemWithOffline,
   getShoppingListClient,
   moveCheckedShoppingToPantry,
   toggleShoppingItemWithOffline,
+  updateShoppingItemWithOffline,
 } from '@/features/cook/queries';
 import type { ShoppingItemView } from '@/features/cook/types';
 import { parseFoodSegment } from '@/lib/food-engine/parser';
-import { COOKING_CATEGORIES, inferFoodCategory } from '@/lib/nutrition';
+import {
+  COOKING_CATEGORIES,
+  inferFoodCategory,
+  type CookingCategory,
+} from '@/lib/nutrition';
 import { cn } from '@/lib/utils/cn';
 
 interface ShoppingListViewProps {
@@ -47,6 +54,7 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
   const [adding, setAdding] = useState(false);
   const [movingToPantry, setMovingToPantry] = useState(false);
   const [doneExpanded, setDoneExpanded] = useState(false);
+  const [editingItem, setEditingItem] = useState<ShoppingItemView | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const unchecked = useMemo(() => items.filter((i) => !i.is_checked), [items]);
@@ -113,6 +121,34 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
     );
     await deleteShoppingItemWithOffline(userId, itemId);
     void queryClient.invalidateQueries({ queryKey });
+  }
+
+  async function handleSaveEdit(payload: {
+    id: string;
+    name: string;
+    quantity: number | null;
+    unit: string | null;
+    category: CookingCategory;
+    recipe_id: string | null;
+    is_checked: boolean;
+  }) {
+    queryClient.setQueryData<ShoppingItemView[]>(queryKey, (prev) =>
+      (prev ?? []).map((row) =>
+        row.id === payload.id
+          ? {
+              ...row,
+              name: payload.name,
+              quantity: payload.quantity,
+              unit: payload.unit,
+              category: payload.category,
+            }
+          : row,
+      ),
+    );
+    await updateShoppingItemWithOffline(userId, payload);
+    setStatusMessage(`Updated ${payload.name}.`);
+    void queryClient.invalidateQueries({ queryKey });
+    void queryClient.invalidateQueries({ queryKey: ['cook-overview', userId] });
   }
 
   async function handleMoveChecked() {
@@ -226,7 +262,11 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
                   <span className="h-6 w-6 rounded-full border-2 border-border transition-colors" />
                 </button>
 
-                <div className="min-w-0 flex-1">
+                <button
+                  type="button"
+                  onClick={() => setEditingItem(item)}
+                  className="min-w-0 flex-1 text-left"
+                >
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="truncate text-sm font-semibold text-foreground">
                       {item.name}
@@ -243,16 +283,26 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
                       {item.recipe_title}
                     </span>
                   ) : null}
-                </div>
-
-                <button
-                  type="button"
-                  aria-label={`Delete ${item.name}`}
-                  onClick={() => void handleDelete(item.id)}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"
-                >
-                  <Trash2 className="h-4 w-4" />
                 </button>
+
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    aria-label={`Edit ${item.name}`}
+                    onClick={() => setEditingItem(item)}
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${item.name}`}
+                    onClick={() => void handleDelete(item.id)}
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -293,7 +343,11 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
                       <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                     </span>
                   </button>
-                  <div className="min-w-0 flex-1 flex items-baseline justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingItem(item)}
+                    className="min-w-0 flex-1 flex items-baseline justify-between gap-2 text-left"
+                  >
                     <p className="truncate text-sm font-medium text-muted-foreground line-through">
                       {item.name}
                     </p>
@@ -302,15 +356,25 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
                         {item.quantity ?? ''} {item.unit ?? ''}
                       </span>
                     ) : null}
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${item.name}`}
-                    onClick={() => void handleDelete(item.id)}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
                   </button>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      aria-label={`Edit ${item.name}`}
+                      onClick={() => setEditingItem(item)}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${item.name}`}
+                      onClick={() => void handleDelete(item.id)}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -333,6 +397,17 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
           </Button>
         </div>
       ) : null}
+
+      <ShoppingItemSheet
+        key={editingItem?.id ?? 'closed-shopping-edit'}
+        open={Boolean(editingItem)}
+        onOpenChange={(open) => {
+          if (!open) setEditingItem(null);
+        }}
+        item={editingItem}
+        onSave={handleSaveEdit}
+        onDelete={handleDelete}
+      />
     </div>
   );
 }
