@@ -1,5 +1,6 @@
 'use client';
 
+import { emitActivityEventClient } from '@/features/groups/activity';
 import {
   habitFormSchema,
   habitLogMutationSchema,
@@ -233,6 +234,13 @@ export async function upsertHabitLogWithOffline(
         { onConflict: 'habit_id,log_date' },
       );
       if (error) throw new Error(error.message);
+      if (parsed.status === 'done') {
+        void emitActivityEventClient(userId, {
+          type: 'habit_done',
+          visibilityKey: 'habits',
+          payload: { log_date: parsed.logDate },
+        });
+      }
       return { queued: false, log };
     } catch (err) {
       if (!isLikelyNetworkError(err)) throw err;

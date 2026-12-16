@@ -1,5 +1,6 @@
 'use client';
 
+import { emitActivityEventClient } from '@/features/groups/activity';
 import {
   buildExerciseProgressData,
   buildPreviousPerformanceMap,
@@ -606,6 +607,33 @@ export async function saveWorkoutSessionWithOffline(
       sessions: nextSessions,
       previousByExerciseId: buildPreviousPerformanceMap(nextSessions),
     });
+  }
+
+  if (!queued) {
+    void emitActivityEventClient(userId, {
+      type: 'workout_done',
+      visibilityKey: 'workouts',
+      payload: {
+        session_name: summary.name,
+        total_sets: summary.totalSets,
+        total_volume_kg: summary.totalVolumeKg,
+        est_kcal_burned: summary.est_kcal_burned,
+      },
+    });
+    if (summary.prCount > 0) {
+      const prSet = summary.sets.find((s) => s.is_pr);
+      if (prSet) {
+        void emitActivityEventClient(userId, {
+          type: 'pr',
+          visibilityKey: 'workouts',
+          payload: {
+            exercise_name: exerciseById.get(prSet.exercise_id)?.name ?? 'lift',
+            weight_kg: prSet.weight_kg,
+            reps: prSet.reps,
+          },
+        });
+      }
+    }
   }
 
   return { summary, queued };

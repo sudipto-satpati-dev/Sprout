@@ -11,6 +11,7 @@ const ROUTE_TITLES: [string, { title: string; subtitle?: string }][] = [
   ['/settings/profile', { title: 'Edit profile' }],
   ['/settings/goals', { title: 'Goals & targets' }],
   ['/settings/preferences', { title: 'Units & theme' }],
+  ['/settings/sharing', { title: 'Privacy & sharing' }],
   ['/settings', { title: 'Settings' }],
   ['/today', { title: 'Today', subtitle: 'Small steps count' }],
   ['/water', { title: 'Water' }],
@@ -33,6 +34,7 @@ const ROUTE_TITLES: [string, { title: string; subtitle?: string }][] = [
   ['/me', { title: 'Me' }],
   ['/body', { title: 'Weight & Body' }],
   ['/habits', { title: 'Habits' }],
+  ['/groups/join', { title: 'Join Group' }],
   ['/groups', { title: 'Groups & Friends' }],
   ['/review', { title: 'Weekly Review' }],
 ];

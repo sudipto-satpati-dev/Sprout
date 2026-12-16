@@ -39,6 +39,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_events: {
+        Row: {
+          created_at: string
+          id: string
+          payload: NonNullable<Json>
+          type: string
+          user_id: string
+          visibility_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          type: string
+          user_id: string
+          visibility_key: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          type?: string
+          user_id?: string
+          visibility_key?: string
+        }
+        Relationships: []
+      }
       ai_cache: {
         Row: {
           created_at: string
@@ -128,6 +156,51 @@ export type Database = {
           waist_cm?: number | null
         }
         Relationships: []
+      }
+      challenges: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_on: string
+          group_id: string
+          id: string
+          metric: string
+          starts_on: string
+          target: number
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_on: string
+          group_id: string
+          id?: string
+          metric: string
+          starts_on: string
+          target: number
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_on?: string
+          group_id?: string
+          id?: string
+          metric?: string
+          starts_on?: string
+          target?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenges_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       daily_checkins: {
         Row: {
@@ -434,6 +507,31 @@ export type Database = {
           },
         ]
       }
+      friendships: {
+        Row: {
+          addressee_id: string
+          created_at: string
+          id: string
+          requester_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          addressee_id: string
+          created_at?: string
+          id?: string
+          requester_id: string
+          status?: string
+        }
+        Update: {
+          addressee_id?: string
+          created_at?: string
+          id?: string
+          requester_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       generic_units: {
         Row: {
           grams: number
@@ -450,6 +548,70 @@ export type Database = {
           grams?: number
           note?: string | null
           unit?: string
+        }
+        Relationships: []
+      }
+      group_members: {
+        Row: {
+          group_id: string
+          joined_at: string
+          role: Database["public"]["Enums"]["group_role_t"]
+          share_settings: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          group_id: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["group_role_t"]
+          share_settings?: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          group_id?: string
+          joined_at?: string
+          role?: Database["public"]["Enums"]["group_role_t"]
+          share_settings?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          created_at: string
+          description: string | null
+          icon: string
+          id: string
+          invite_code: string
+          name: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          invite_code?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          icon?: string
+          id?: string
+          invite_code?: string
+          name?: string
+          owner_id?: string
         }
         Relationships: []
       }
@@ -834,6 +996,58 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      reactions: {
+        Row: {
+          created_at: string
+          emoji: string | null
+          event_ref: string | null
+          event_type: string
+          from_user: string
+          group_id: string | null
+          id: string
+          message: string | null
+          to_user: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          emoji?: string | null
+          event_ref?: string | null
+          event_type: string
+          from_user: string
+          group_id?: string | null
+          id?: string
+          message?: string | null
+          to_user: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string | null
+          event_ref?: string | null
+          event_type?: string
+          from_user?: string
+          group_id?: string | null
+          id?: string
+          message?: string | null
+          to_user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reactions_event_ref_fkey"
+            columns: ["event_ref"]
+            isOneToOne: false
+            referencedRelation: "activity_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reactions_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       recipe_cooks: {
         Row: {
@@ -1306,9 +1520,84 @@ export type Database = {
       }
     }
     Functions: {
+      friends_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string
+          created_at: string
+          direction: string
+          display_name: string
+          friend_id: string
+          friendship_id: string
+          status: string
+          streak: number
+          username: string
+        }[]
+      }
+      group_challenges_progress: {
+        Args: { p_group: string }
+        Returns: {
+          created_by: string
+          ends_on: string
+          group_id: string
+          group_total: number
+          id: string
+          metric: string
+          my_progress: number
+          sharing_member_count: number
+          starts_on: string
+          target: number
+          title: string
+        }[]
+      }
+      group_feed: {
+        Args: { p_group: string; p_limit?: number }
+        Returns: {
+          avatar_url: string
+          created_at: string
+          display_name: string
+          id: string
+          payload: Json
+          type: string
+          user_id: string
+          username: string
+          visibility_key: string
+        }[]
+      }
+      group_leaderboard: {
+        Args: { p_group: string; p_week_start: string }
+        Returns: {
+          avatar_url: string
+          display_name: string
+          habit_pct: number
+          home_meals: number
+          logging_days: number
+          role: Database["public"]["Enums"]["group_role_t"]
+          score: number
+          share_settings: Json
+          streak: number
+          user_id: string
+          username: string
+          water_days: number
+          workouts: number
+        }[]
+      }
       immutable_unaccent: { Args: { input: string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_group_member: { Args: { gid: string }; Returns: boolean }
       is_username_available: { Args: { p_username: string }; Returns: boolean }
+      join_group: { Args: { p_code: string }; Returns: string }
+      preview_group_invite: {
+        Args: { p_code: string }
+        Returns: {
+          already_member: boolean
+          description: string
+          icon: string
+          id: string
+          member_count: number
+          name: string
+        }[]
+      }
       sanitize_username_base: { Args: { raw_text: string }; Returns: string }
       search_foods: {
         Args: { lim?: number; q: string }

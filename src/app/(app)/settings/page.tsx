@@ -1,4 +1,4 @@
-import { ChevronRight, SlidersHorizontal, Target, User } from 'lucide-react';
+import { ChevronRight, Shield, SlidersHorizontal, Target, User } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -29,6 +29,12 @@ const SETTINGS_LINKS = [
     title: 'Units & theme',
     subtitle: 'Metric or imperial, light or dark mode',
     icon: SlidersHorizontal,
+  },
+  {
+    href: '/settings/sharing',
+    title: 'Privacy & sharing',
+    subtitle: 'Control what each group can see',
+    icon: Shield,
   },
 ];
 

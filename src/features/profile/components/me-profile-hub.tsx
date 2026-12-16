@@ -45,12 +45,10 @@ function getInitials(displayName: string | null, username: string): string {
 
 const COMING_SOON_ITEMS_GROUP_1 = [
   { label: 'Weekly review', icon: BarChart3, badge: 'Phase 9' },
-  { label: 'Groups and friends', icon: Users, badge: 'Phase 8' },
 ];
 
 const COMING_SOON_ITEMS_GROUP_2 = [
   { label: 'Reminders', icon: Bell, badge: 'Coming soon' },
-  { label: 'Privacy and sharing', icon: Shield, badge: 'Coming soon' },
 ];
 
 const COMING_SOON_ITEMS_GROUP_3 = [
@@ -249,6 +247,17 @@ export function MeProfileHub({
           <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
         </Link>
 
+        <Link
+          href="/groups"
+          className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3">
+            <Users className="h-5 w-5 text-brand-text" strokeWidth={1.75} />
+            <span className="text-base text-foreground">Groups and friends</span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+        </Link>
+
         {COMING_SOON_ITEMS_GROUP_1.map(({ label, icon: Icon, badge }) => (
           <div
             key={label}
@@ -279,6 +288,17 @@ export function MeProfileHub({
             <Badge variant="outline">{badge}</Badge>
           </div>
         ))}
+
+        <Link
+          href="/settings/sharing"
+          className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 transition-colors hover:bg-muted/50"
+        >
+          <span className="flex items-center gap-3">
+            <Shield className="h-5 w-5 text-brand-text" strokeWidth={1.75} />
+            <span className="text-base text-foreground">Privacy and sharing</span>
+          </span>
+          <ChevronRight className="h-5 w-5 text-muted-foreground" strokeWidth={1.75} />
+        </Link>
 
         <Link
           href="/settings/preferences"

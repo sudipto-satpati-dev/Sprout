@@ -1,0 +1,322 @@
+'use client';
+
+import {
+  Check,
+  Copy,
+  Loader2,
+  LogOut,
+  Share2,
+  Trash2,
+  UserMinus,
+  X,
+} from 'lucide-react';
+import { useState } from 'react';
+import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { MemberAvatar } from '@/features/groups/components/group-avatar';
+import {
+  deleteGroupClient,
+  leaveGroupClient,
+  removeGroupMemberClient,
+} from '@/features/groups/queries';
+import type { GroupSummaryMember } from '@/features/groups/types';
+import type { GroupRoleEnum } from '@/types';
+
+interface GroupMembersSheetProps {
+  open: boolean;
+  groupId: string;
+  groupName: string;
+  inviteCode: string;
+  currentUserId: string;
+  myRole: GroupRoleEnum;
+  members: GroupSummaryMember[];
+  onClose: () => void;
+  onMembersChanged: () => void;
+  onLeftOrDeleted: () => void;
+}
+
+export function GroupMembersSheet({
+  open,
+  groupId,
+  groupName,
+  inviteCode,
+  currentUserId,
+  myRole,
+  members,
+  onClose,
+  onMembersChanged,
+  onLeftOrDeleted,
+}: GroupMembersSheetProps) {
+  const [copied, setCopied] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) return null;
+
+  const canManage = myRole === 'owner' || myRole === 'admin';
+
+  async function handleCopy() {
+    try {
+      await navigator.clipboard?.writeText(inviteCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore
+    }
+  }
+
+  async function handleShare() {
+    const shareUrl = `${window.location.origin}/groups/join?code=${encodeURIComponent(inviteCode)}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `Join ${groupName} on Sprout`,
+          text: `Use invite code ${inviteCode} to join ${groupName} on Sprout!`,
+          url: shareUrl,
+        });
+        return;
+      } catch {
+        // Fallback to copy
+      }
+    }
+    try {
+      await navigator.clipboard?.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Ignore
+    }
+  }
+
+  async function handleRemoveMember(targetUserId: string) {
+    setError(null);
+    setBusyId(targetUserId);
+    try {
+      await removeGroupMemberClient(groupId, targetUserId);
+      onMembersChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not remove member.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleLeaveGroup() {
+    setError(null);
+    setBusyId('leave');
+    try {
+      await leaveGroupClient(groupId, currentUserId);
+      onLeftOrDeleted();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not leave group.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleDeleteGroup() {
+    setError(null);
+    setBusyId('delete');
+    try {
+      await deleteGroupClient(groupId);
+      onLeftOrDeleted();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete group.');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <BottomSheetBackdrop onClose={onClose} ariaLabel="Invite and members">
+      <div className="relative w-full max-w-md rounded-t-[28px] border border-border bg-card p-5 shadow-2xl space-y-5 max-h-[90dvh] overflow-y-auto safe-bottom">
+        <div className="mx-auto h-1 w-10 rounded-full bg-border" />
+
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-foreground">
+              Invite &amp; members
+            </h2>
+            <p className="text-xs text-muted-foreground">{groupName}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close invite and members sheet"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Invite code & link */}
+        <div className="space-y-2.5 rounded-[16px] bg-primary-soft p-3.5">
+          <p className="text-xs font-semibold text-brand-text">Invite code</p>
+          <div className="flex items-center justify-between rounded-[14px] border border-border bg-card px-3.5 py-2">
+            <span className="font-mono text-lg font-semibold tracking-widest text-foreground">
+              {inviteCode}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={handleCopy}
+              className="min-h-[44px] rounded-full px-3"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" />
+                  <span>Copy</span>
+                </>
+              )}
+            </Button>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleShare}
+            className="min-h-[44px] w-full rounded-full"
+          >
+            <Share2 className="h-4 w-4" />
+            <span>Share invite link</span>
+          </Button>
+        </div>
+
+        {/* Members list */}
+        <div className="space-y-2">
+          <p className="text-xs font-semibold text-muted-foreground">
+            Members ({members.length})
+          </p>
+          <div className="max-h-60 divide-y divide-border/60 overflow-y-auto rounded-[16px] border border-border/70 bg-card">
+            {members.map((member) => {
+              const isMe = member.userId === currentUserId;
+              const name = member.displayName?.trim() || `@${member.username}`;
+              const removable =
+                canManage && !isMe && member.role !== 'owner';
+
+              return (
+                <div
+                  key={member.userId}
+                  className="flex min-h-[56px] items-center justify-between gap-3 px-3.5 py-2"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <MemberAvatar
+                      displayName={member.displayName}
+                      username={member.username}
+                      avatarUrl={member.avatarUrl}
+                      size="sm"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {name}
+                        {isMe ? ' (You)' : ''}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        @{member.username}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {member.role !== 'member' ? (
+                      <Badge variant="default" className="capitalize">
+                        {member.role}
+                      </Badge>
+                    ) : null}
+                    {removable ? (
+                      <button
+                        type="button"
+                        aria-label={`Remove ${name} from group`}
+                        disabled={busyId === member.userId}
+                        onClick={() => handleRemoveMember(member.userId)}
+                        className="flex h-11 w-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
+                      >
+                        {busyId === member.userId ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <UserMinus className="h-4 w-4" />
+                        )}
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {error ? (
+          <p role="alert" className="text-xs font-medium text-destructive">
+            {error}
+          </p>
+        ) : null}
+
+        {/* Leave / Delete group */}
+        {myRole === 'owner' ? (
+          confirmDelete ? (
+            <div className="space-y-2 rounded-[16px] border border-destructive/30 bg-destructive/10 p-3.5">
+              <p className="text-xs font-medium text-destructive">
+                Delete {groupName}? This removes all challenges and reactions for
+                everyone.
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setConfirmDelete(false)}
+                  className="min-h-[44px] flex-1 rounded-full"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  disabled={busyId === 'delete'}
+                  onClick={handleDeleteGroup}
+                  className="min-h-[44px] flex-1 rounded-full"
+                >
+                  {busyId === 'delete' ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    'Delete group'
+                  )}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmDelete(true)}
+              className="min-h-[44px] w-full rounded-full text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="h-4 w-4" />
+              <span>Delete group</span>
+            </Button>
+          )
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busyId === 'leave'}
+            onClick={handleLeaveGroup}
+            className="min-h-[44px] w-full rounded-full text-destructive hover:bg-destructive/10"
+          >
+            {busyId === 'leave' ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <LogOut className="h-4 w-4" />
+            )}
+            <span>Leave group</span>
+          </Button>
+        )}
+      </div>
+    </BottomSheetBackdrop>
+  );
+}

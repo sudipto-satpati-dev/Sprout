@@ -14,6 +14,7 @@ import type {
 import { saveMealLogWithOffline } from '@/features/food/log-queries';
 import type { RecipeSuggestRequest } from '@/lib/ai/schemas';
 import type { RecipeSuggestEngineResponse } from '@/lib/ai/recipe-ai';
+import { emitActivityEventClient } from '@/features/groups/activity';
 import {
   computePantryDeductions,
   inferFoodCategory,
@@ -933,6 +934,14 @@ export async function logRecipeAsMealAndDeductPantry(params: {
       if (res.queued) anyQueued = true;
       deductedCount += 1;
     }
+  }
+
+  if (!anyQueued) {
+    void emitActivityEventClient(userId, {
+      type: 'home_meal',
+      visibilityKey: 'home_cooking',
+      payload: { title: recipe.title, servings },
+    });
   }
 
   return { queued: anyQueued, deductedCount };

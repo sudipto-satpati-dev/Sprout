@@ -54,6 +54,19 @@ export type RecipeCook = Tables<'recipe_cooks'>;
 export type ShoppingItem = Tables<'shopping_items'>;
 export type ShoppingItemInsert = TablesInsert<'shopping_items'>;
 
+export type Friendship = Tables<'friendships'>;
+export type FriendshipInsert = TablesInsert<'friendships'>;
+export type Group = Tables<'groups'>;
+export type GroupInsert = TablesInsert<'groups'>;
+export type GroupMember = Tables<'group_members'>;
+export type GroupMemberInsert = TablesInsert<'group_members'>;
+export type Challenge = Tables<'challenges'>;
+export type ChallengeInsert = TablesInsert<'challenges'>;
+export type ActivityEvent = Tables<'activity_events'>;
+export type ActivityEventInsert = TablesInsert<'activity_events'>;
+export type Reaction = Tables<'reactions'>;
+export type ReactionInsert = TablesInsert<'reactions'>;
+
 export type SexEnum = Database['public']['Enums']['sex_t'];
 export type GoalEnum = Database['public']['Enums']['goal_t'];
 export type ActivityEnum = Database['public']['Enums']['activity_t'];
@@ -62,6 +75,7 @@ export type FoodSourceEnum = Database['public']['Enums']['food_source_t'];
 export type ItemSourceEnum = Database['public']['Enums']['item_source_t'];
 export type MealEnum = Database['public']['Enums']['meal_t'];
 export type HabitStatusEnum = Database['public']['Enums']['habit_status_t'];
+export type GroupRoleEnum = Database['public']['Enums']['group_role_t'];
 export type UnitSystem = 'metric' | 'imperial';
 export type ThemePreference = 'light' | 'dark' | 'system';
 

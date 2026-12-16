@@ -170,3 +170,20 @@
    - Expanded `supabase/seed/recipes.json` to 60 curated verified recipes (`verified = true`, `review_status = 'approved'`).
    - `runRecipeSuggestionEngine` evaluates the verified recipe library first (`RECIPE_LIBRARY_MATCH_THRESHOLD = 0.70`, `RECIPE_LIBRARY_MIN_MATCH_COUNT = 3`). When 3+ library recipes reach 70%+ pantry match in `auto` mode, it skips Gemini (`ai_calls = 0`, `ai_status = 'library_matched'`). When fewer than 3 match or the user requests `ai_more`, Gemini curates new recipes that are immediately persisted as `source = 'ai'`, `verified = false`, `is_public = false`, `review_status = 'pending_review'` (private to the creator until approved into the shared library).
    - `CookHubView` displays three separate sections with distinct badges: **Recommended from library** (70%+ match), **AI-curated for your pantry** (`AI generated` + `Pending library review`), and **More from recipe library** (< 70% match).
+
+## 2026-12-16 — Phase 8 Social & Groups Decisions
+
+1. **Migration Numbering (`0014_social.sql`, `0015_fix_leaderboard_null_least.sql`):**
+   - Placed the Phase 8 social schema (`friendships`, `groups`, `group_members`, `challenges`, `activity_events`, `reactions`), RLS policies, `is_group_member`, `join_group`, `preview_group_invite`, `group_leaderboard`, `group_challenges_progress`, `group_feed`, and `friends_summary` RPCs in `supabase/migrations/0014_social.sql`.
+   - Added `icon text` on `groups` for the Stitch group icon picker, and `friendships_pair_uidx` on `(least(requester_id, addressee_id), greatest(requester_id, addressee_id))` so inverse duplicate friend requests cannot exist.
+   - Added `0015_fix_leaderboard_null_least.sql` to wrap nullable unshared metrics in `COALESCE(..., 0)` inside PostgreSQL `LEAST(...)` (because Postgres `LEAST(NULL, cap)` evaluates to `cap` instead of `NULL`), guaranteeing unshared categories always contribute `0` points to `group_leaderboard.score`.
+
+2. **Invite-Only Group Joins & Privacy-First Defaults:**
+   - Direct client `INSERT` into `group_members` is denied by RLS; the group creator is added as `'owner'` by `groups_add_owner_member`, and all other members join exclusively via the `join_group(p_code)` `SECURITY DEFINER` RPC.
+   - `group_members.share_settings` defaults to `{"habits":true,"workouts":true,"water":true,"streaks":true,"home_cooking":true,"calories":false,"weight":false,"photos":false}`.
+   - `group_leaderboard` returns `NULL` for any unshared category (with `logging_days` gated by `calories`), `group_feed` filters `activity_events` per group by `gm.share_settings ->> ae.visibility_key = 'true'`, `activity_events` RLS enforces shared-group visibility, and `friends_summary` reveals a friend's streak only when both users share a group where that friend allows `streaks`.
+
+3. **Transparent Weekly Leaderboard Formula & Realtime Sync:**
+   - Weekly leaderboard scoring (`src/lib/nutrition/social.ts` + SQL `group_leaderboard`): `min(workouts, 7) × 10 + min(habit_pct, 100) × 0.5 + min(water_days, 7) × 3 + min(logging_days, 7) × 2 + min(home_meals, 21) × 1`, counting only categories the member shares.
+   - `GroupDetailView` subscribes to Supabase Realtime (`reactions`, `challenges`, `group_members`, `activity_events`) and invalidates the TanStack Query cache rather than reading unmasked realtime payloads directly.
+   - Added `/settings/sharing` as a hub linking to each group's `/groups/[id]/sharing` screen from `Me` and `Settings`.
