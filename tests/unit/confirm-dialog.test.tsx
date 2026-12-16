@@ -11,12 +11,14 @@ import { MeProfileHub } from '@/features/profile/components/me-profile-hub';
 import type { Profile } from '@/types';
 
 const pushMock = vi.fn();
+const replaceMock = vi.fn();
 const refreshMock = vi.fn();
 const signOutMock = vi.fn(async () => ({ error: null }));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push: pushMock,
+    replace: replaceMock,
     refresh: refreshMock,
   }),
 }));
@@ -179,7 +181,7 @@ describe('MeProfileHub logout confirmation', () => {
 
     await waitFor(() => {
       expect(signOutMock).toHaveBeenCalledTimes(1);
+      expect(replaceMock).toHaveBeenCalledWith('/login');
     });
-    expect(pushMock).toHaveBeenCalledWith('/login');
   });
 });
