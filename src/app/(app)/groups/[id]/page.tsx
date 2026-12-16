@@ -33,7 +33,7 @@ export default async function GroupDetailPage({ params }: GroupDetailPageProps) 
         <EmptyState
           title="Group not accessible"
           description="This group may have been deleted, or you are not a member."
-          imageSrc="/empty-states/groups.png"
+          imageSrc="/empty-states/groups-and-friends.png"
           imageAlt="Group not found"
         />
         <div className="flex justify-center">

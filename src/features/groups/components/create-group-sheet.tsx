@@ -24,6 +24,7 @@ import {
   GROUP_ICONS,
   type GroupIcon,
 } from '@/features/groups/schemas';
+import { copyTextToClipboard } from '@/lib/utils/clipboard';
 import { cn } from '@/lib/utils/cn';
 
 const ICON_OPTIONS: { id: GroupIcon; label: string; icon: typeof Footprints }[] = [
@@ -57,7 +58,9 @@ export function CreateGroupSheet({
     inviteCode: string;
     name: string;
   } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [shareFallbackUrl, setShareFallbackUrl] = useState<string | null>(null);
 
   if (!open) return null;
 
@@ -67,7 +70,9 @@ export function CreateGroupSheet({
     setDescription('');
     setError(null);
     setCreated(null);
-    setCopied(false);
+    setCopiedCode(false);
+    setLinkCopied(false);
+    setShareFallbackUrl(null);
     onClose();
   }
 
@@ -99,19 +104,19 @@ export function CreateGroupSheet({
 
   async function handleCopyCode() {
     if (!created) return;
-    try {
-      await navigator.clipboard?.writeText(created.inviteCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Clipboard blocked
+    const ok = await copyTextToClipboard(created.inviteCode);
+    if (ok) {
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 1800);
+    } else {
+      setShareFallbackUrl(created.inviteCode);
     }
   }
 
   async function handleShareLink() {
     if (!created) return;
     const shareUrl = `${window.location.origin}/groups/join?code=${encodeURIComponent(created.inviteCode)}`;
-    if (navigator.share) {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
           title: `Join ${created.name} on Sprout`,
@@ -119,16 +124,21 @@ export function CreateGroupSheet({
           url: shareUrl,
         });
         return;
-      } catch {
-        // User cancelled or share failed; fall back to copy
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          return;
+        }
+        // Share failed or unsupported; fall back to copying link
       }
     }
-    try {
-      await navigator.clipboard?.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore
+
+    const ok = await copyTextToClipboard(shareUrl);
+    if (ok) {
+      setLinkCopied(true);
+      setShareFallbackUrl(null);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } else {
+      setShareFallbackUrl(shareUrl);
     }
   }
 
@@ -180,7 +190,7 @@ export function CreateGroupSheet({
                   onClick={handleCopyCode}
                   className="min-h-[44px] rounded-full px-3.5"
                 >
-                  {copied ? (
+                  {copiedCode ? (
                     <>
                       <Check className="h-4 w-4" />
                       <span>Copied</span>
@@ -200,9 +210,28 @@ export function CreateGroupSheet({
                 onClick={handleShareLink}
                 className="min-h-[44px] w-full rounded-full"
               >
-                <Share2 className="h-4 w-4" />
-                <span>Share link</span>
+                {linkCopied ? (
+                  <>
+                    <Check className="h-4 w-4" />
+                    <span>Link copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-4 w-4" />
+                    <span>Share link</span>
+                  </>
+                )}
               </Button>
+
+              {shareFallbackUrl ? (
+                <Input
+                  readOnly
+                  aria-label="Invite link"
+                  value={shareFallbackUrl}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="text-xs"
+                />
+              ) : null}
             </div>
 
             <div className="flex gap-2">

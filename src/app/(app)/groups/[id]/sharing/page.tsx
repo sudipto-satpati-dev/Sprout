@@ -33,7 +33,7 @@ export default async function GroupSharingPage({
         <EmptyState
           title="Group not accessible"
           description="Join this group first to configure what you share with members."
-          imageSrc="/empty-states/groups.png"
+          imageSrc="/empty-states/groups-and-friends.png"
           imageAlt="Group not found"
         />
         <div className="flex justify-center">

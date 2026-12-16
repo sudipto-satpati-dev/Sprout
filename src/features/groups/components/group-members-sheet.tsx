@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { MemberAvatar } from '@/features/groups/components/group-avatar';
 import {
   deleteGroupClient,
@@ -21,6 +22,7 @@ import {
   removeGroupMemberClient,
 } from '@/features/groups/queries';
 import type { GroupSummaryMember } from '@/features/groups/types';
+import { copyTextToClipboard } from '@/lib/utils/clipboard';
 import type { GroupRoleEnum } from '@/types';
 
 interface GroupMembersSheetProps {
@@ -48,7 +50,9 @@ export function GroupMembersSheet({
   onMembersChanged,
   onLeftOrDeleted,
 }: GroupMembersSheetProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const [shareFallbackUrl, setShareFallbackUrl] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,18 +62,18 @@ export function GroupMembersSheet({
   const canManage = myRole === 'owner' || myRole === 'admin';
 
   async function handleCopy() {
-    try {
-      await navigator.clipboard?.writeText(inviteCode);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore
+    const ok = await copyTextToClipboard(inviteCode);
+    if (ok) {
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 1800);
+    } else {
+      setShareFallbackUrl(inviteCode);
     }
   }
 
   async function handleShare() {
     const shareUrl = `${window.location.origin}/groups/join?code=${encodeURIComponent(inviteCode)}`;
-    if (navigator.share) {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
           title: `Join ${groupName} on Sprout`,
@@ -77,16 +81,21 @@ export function GroupMembersSheet({
           url: shareUrl,
         });
         return;
-      } catch {
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          return;
+        }
         // Fallback to copy
       }
     }
-    try {
-      await navigator.clipboard?.writeText(shareUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      // Ignore
+
+    const ok = await copyTextToClipboard(shareUrl);
+    if (ok) {
+      setLinkCopied(true);
+      setShareFallbackUrl(null);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } else {
+      setShareFallbackUrl(shareUrl);
     }
   }
 
@@ -165,7 +174,7 @@ export function GroupMembersSheet({
               onClick={handleCopy}
               className="min-h-[44px] rounded-full px-3"
             >
-              {copied ? (
+              {copiedCode ? (
                 <>
                   <Check className="h-4 w-4" />
                   <span>Copied</span>
@@ -184,9 +193,27 @@ export function GroupMembersSheet({
             onClick={handleShare}
             className="min-h-[44px] w-full rounded-full"
           >
-            <Share2 className="h-4 w-4" />
-            <span>Share invite link</span>
+            {linkCopied ? (
+              <>
+                <Check className="h-4 w-4" />
+                <span>Link copied!</span>
+              </>
+            ) : (
+              <>
+                <Share2 className="h-4 w-4" />
+                <span>Share invite link</span>
+              </>
+            )}
           </Button>
+          {shareFallbackUrl ? (
+            <Input
+              readOnly
+              aria-label="Invite link"
+              value={shareFallbackUrl}
+              onFocus={(e) => e.currentTarget.select()}
+              className="text-xs"
+            />
+          ) : null}
         </div>
 
         {/* Members list */}

@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { GroupDetailView } from '@/features/groups/components/group-detail-view';
+import { GroupMembersSheet } from '@/features/groups/components/group-members-sheet';
 import { GroupSharingView } from '@/features/groups/components/group-sharing-view';
 import { GroupsHomeView } from '@/features/groups/components/groups-home-view';
 import type { GroupDetailData, GroupsHomeData } from '@/features/groups/types';
@@ -262,5 +263,51 @@ describe('Phase 8 Groups UI components', () => {
 
     fireEvent.click(weightSwitch);
     expect(weightSwitch).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('copies invite code and share link via fallback when navigator.clipboard is unavailable', async () => {
+    const execMock = vi.fn().mockReturnValue(true);
+    Object.defineProperty(document, 'execCommand', {
+      value: execMock,
+      configurable: true,
+    });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: undefined,
+      configurable: true,
+    });
+
+    renderWithQuery(
+      <GroupMembersSheet
+        open
+        groupId="g1"
+        groupName="Morning Warriors"
+        inviteCode="WARR1234"
+        currentUserId="u1"
+        myRole="owner"
+        members={[
+          {
+            userId: 'u1',
+            username: 'arjun',
+            displayName: 'Arjun',
+            avatarUrl: null,
+            role: 'owner',
+          },
+        ]}
+        onClose={vi.fn()}
+        onMembersChanged={vi.fn()}
+        onLeftOrDeleted={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }));
+    await waitFor(() => {
+      expect(screen.getByText('Copied')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Share invite link' }));
+    await waitFor(() => {
+      expect(screen.getByText('Link copied!')).toBeInTheDocument();
+    });
+    expect(execMock).toHaveBeenCalledWith('copy');
   });
 });

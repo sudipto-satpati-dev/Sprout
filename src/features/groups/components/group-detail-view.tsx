@@ -559,7 +559,7 @@ export function GroupDetailView({
             <EmptyState
               title="No leaderboard entries yet"
               description="Log a workout, habit, or glass of water to appear on this week's board."
-              imageSrc="/empty-states/groups.png"
+              imageSrc="/empty-states/groups-and-friends.png"
               imageAlt="Group leaderboard"
             />
           )}
@@ -648,7 +648,7 @@ export function GroupDetailView({
             <EmptyState
               title="No active challenges"
               description="Start a friendly weekly challenge like 5 workouts or 10 home-cooked meals."
-              imageSrc="/empty-states/groups.png"
+              imageSrc="/empty-states/groups-and-friends.png"
               imageAlt="Group challenges"
               action={
                 <Button
@@ -736,7 +736,7 @@ export function GroupDetailView({
             <EmptyState
               title="Quiet feed so far"
               description="When group members complete workouts, hit PRs, cook home meals, or reach streaks (and allow sharing), moments show up here."
-              imageSrc="/empty-states/groups.png"
+              imageSrc="/empty-states/groups-and-friends.png"
               imageAlt="Group activity feed"
             />
           ) : (

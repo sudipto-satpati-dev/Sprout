@@ -320,7 +320,7 @@ export function GroupsHomeView({
             <EmptyState
               title="No groups yet"
               description="Start a small accountability circle with friends or join one with an invite code."
-              imageSrc="/empty-states/groups.png"
+              imageSrc="/empty-states/groups-and-friends.png"
               imageAlt="Friends cheering together"
             />
           ) : (
@@ -627,7 +627,7 @@ export function GroupsHomeView({
             <EmptyState
               title="No friends connected yet"
               description="Search by @username above or create a group and share an invite code."
-              imageSrc="/empty-states/groups.png"
+              imageSrc="/empty-states/groups-and-friends.png"
               imageAlt="Friends cheering together"
             />
           ) : (
