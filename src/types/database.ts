@@ -652,7 +652,66 @@ export type Database = {
           recipe_id?: string | null
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "meal_logs_recipe_fk"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pantry_items: {
+        Row: {
+          category: string | null
+          expires_on: string | null
+          food_id: string | null
+          grams: number | null
+          id: string
+          is_staple: boolean
+          name: string
+          quantity: number | null
+          unit: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          expires_on?: string | null
+          food_id?: string | null
+          grams?: number | null
+          id?: string
+          is_staple?: boolean
+          name: string
+          quantity?: number | null
+          unit?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          expires_on?: string | null
+          food_id?: string | null
+          grams?: number | null
+          id?: string
+          is_staple?: boolean
+          name?: string
+          quantity?: number | null
+          unit?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pantry_items_food_id_fkey"
+            columns: ["food_id"]
+            isOneToOne: false
+            referencedRelation: "foods"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -775,6 +834,187 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      recipe_cooks: {
+        Row: {
+          cooked_on: string
+          created_at: string
+          id: string
+          rating: number | null
+          recipe_id: string | null
+          servings: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cooked_on: string
+          created_at?: string
+          id?: string
+          rating?: number | null
+          recipe_id?: string | null
+          servings?: number
+          user_id: string
+        }
+        Update: {
+          cooked_on?: string
+          created_at?: string
+          id?: string
+          rating?: number | null
+          recipe_id?: string | null
+          servings?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_cooks_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipe_favorites: {
+        Row: {
+          created_at: string
+          recipe_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          recipe_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          recipe_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recipe_favorites_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recipes: {
+        Row: {
+          carbs_per_serving: number | null
+          cook_min: number | null
+          created_at: string
+          cuisine: string | null
+          description: string | null
+          diet: Database["public"]["Enums"]["diet_t"] | null
+          difficulty: string | null
+          fat_per_serving: number | null
+          id: string
+          ingredients: Json
+          is_public: boolean
+          kcal_per_serving: number | null
+          prep_min: number | null
+          protein_per_serving: number | null
+          servings: number
+          source: string
+          steps: Json
+          tags: string[]
+          title: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          carbs_per_serving?: number | null
+          cook_min?: number | null
+          created_at?: string
+          cuisine?: string | null
+          description?: string | null
+          diet?: Database["public"]["Enums"]["diet_t"] | null
+          difficulty?: string | null
+          fat_per_serving?: number | null
+          id?: string
+          ingredients?: Json
+          is_public?: boolean
+          kcal_per_serving?: number | null
+          prep_min?: number | null
+          protein_per_serving?: number | null
+          servings?: number
+          source?: string
+          steps?: Json
+          tags?: string[]
+          title: string
+          user_id?: string | null
+        }
+        Update: {
+          carbs_per_serving?: number | null
+          cook_min?: number | null
+          created_at?: string
+          cuisine?: string | null
+          description?: string | null
+          diet?: Database["public"]["Enums"]["diet_t"] | null
+          difficulty?: string | null
+          fat_per_serving?: number | null
+          id?: string
+          ingredients?: Json
+          is_public?: boolean
+          kcal_per_serving?: number | null
+          prep_min?: number | null
+          protein_per_serving?: number | null
+          servings?: number
+          source?: string
+          steps?: Json
+          tags?: string[]
+          title?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      shopping_items: {
+        Row: {
+          category: string | null
+          created_at: string
+          id: string
+          is_checked: boolean
+          name: string
+          quantity: number | null
+          recipe_id: string | null
+          unit: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_checked?: boolean
+          name: string
+          quantity?: number | null
+          recipe_id?: string | null
+          unit?: string | null
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_checked?: boolean
+          name?: string
+          quantity?: number | null
+          recipe_id?: string | null
+          unit?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shopping_items_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       water_logs: {
         Row: {

@@ -1,6 +1,7 @@
 export * from './age';
 export * from './constants';
 export * from './conversions';
+export * from './cooking';
 export * from './correlations';
 export * from './date';
 export * from './food';

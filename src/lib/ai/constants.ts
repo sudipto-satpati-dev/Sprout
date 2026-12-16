@@ -13,6 +13,10 @@ export const AI_UNRECOGNIZED_CONFIDENCE_THRESHOLD = 0.3;
 
 export const FOOD_PARSE_PROMPT_VERSION = 'food_parse_v1';
 export const FOOD_ESTIMATE_PROMPT_VERSION = 'food_estimate_v1';
+export const RECIPE_SUGGEST_PROMPT_VERSION = 'recipe_suggest_v1';
+
+export const RECIPE_SUGGEST_DEFAULT_COUNT = 4;
+export const RECIPE_SUGGEST_MAX_RESULTS = 5;
 
 export const ALLOWED_PARSE_UNITS = [
   'g',

@@ -45,6 +45,15 @@ export type WorkoutSessionInsert = TablesInsert<'workout_sessions'>;
 export type WorkoutSet = Tables<'workout_sets'>;
 export type WorkoutSetInsert = TablesInsert<'workout_sets'>;
 
+export type PantryItem = Tables<'pantry_items'>;
+export type PantryItemInsert = TablesInsert<'pantry_items'>;
+export type Recipe = Tables<'recipes'>;
+export type RecipeInsert = TablesInsert<'recipes'>;
+export type RecipeFavorite = Tables<'recipe_favorites'>;
+export type RecipeCook = Tables<'recipe_cooks'>;
+export type ShoppingItem = Tables<'shopping_items'>;
+export type ShoppingItemInsert = TablesInsert<'shopping_items'>;
+
 export type SexEnum = Database['public']['Enums']['sex_t'];
 export type GoalEnum = Database['public']['Enums']['goal_t'];
 export type ActivityEnum = Database['public']['Enums']['activity_t'];

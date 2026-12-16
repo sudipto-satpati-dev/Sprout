@@ -434,6 +434,7 @@ export async function saveMealLogWithOffline(
           log_date: parsed.logDate,
           meal: parsed.meal,
           is_home_cooked: parsed.isHomeCooked,
+          ...(parsed.recipeId ? { recipe_id: parsed.recipeId } : {}),
         },
         { onConflict: 'id' },
       );
@@ -477,6 +478,7 @@ export async function saveMealLogWithOffline(
       logDate: parsed.logDate,
       meal: parsed.meal,
       isHomeCooked: parsed.isHomeCooked,
+      ...(parsed.recipeId ? { recipeId: parsed.recipeId } : {}),
       items: parsed.items,
     },
   });

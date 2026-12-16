@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Check,
+  ChefHat,
   ChevronRight,
   Droplets,
   Dumbbell,
@@ -27,6 +28,7 @@ import { Card } from '@/components/ui/card';
 import { CheckInSheet } from '@/features/checkins/components/checkin-sheet';
 import { getCheckinsOverviewClient } from '@/features/checkins/queries';
 import type { CheckinsOverviewData } from '@/features/checkins/types';
+import type { CookOverviewData } from '@/features/cook/types';
 import { computeNextSuggestedTemplate } from '@/features/workouts/normalizers';
 import { getWorkoutsOverviewClient } from '@/features/workouts/queries';
 import type { WorkoutsOverviewData } from '@/features/workouts/types';
@@ -98,6 +100,7 @@ interface TodayDashboardViewProps {
   initialHabits: HabitsOverviewData;
   initialCheckins: CheckinsOverviewData;
   initialWorkouts: WorkoutsOverviewData;
+  initialCook?: CookOverviewData;
 }
 
 function formatWaterShort(ml: number, isImperial: boolean): string {
@@ -122,6 +125,7 @@ export function TodayDashboardView({
   initialHabits,
   initialCheckins,
   initialWorkouts,
+  initialCook,
 }: TodayDashboardViewProps) {
   const queryClient = useQueryClient();
   const isImperial = unitSystem === 'imperial';
@@ -875,6 +879,45 @@ export function TodayDashboardView({
               <Link href="/workouts">Open</Link>
             </Button>
           )}
+        </div>
+      </Card>
+
+      {/* Cook Something Card */}
+      <Card className="p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-brand-text">
+              <ChefHat className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-foreground">Cook something</h3>
+              {initialCook?.recipes[0] ? (
+                <p className="truncate text-xs text-muted-foreground">
+                  {initialCook.recipes[0].title} ·{' '}
+                  {initialCook.recipes[0].pantry_match.haveCount}/
+                  {initialCook.recipes[0].pantry_match.totalCount} in pantry
+                </p>
+              ) : (
+                <p className="truncate text-xs text-muted-foreground">
+                  {initialCook && initialCook.pantryItems.length > 0
+                    ? `${initialCook.pantryItems.length} pantry items ready`
+                    : 'Get macro-verified recipes from your pantry'}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <Button asChild variant="secondary" size="sm" className="h-9 shrink-0">
+            <Link
+              href={
+                initialCook?.recipes[0]
+                  ? `/cook/recipes/${initialCook.recipes[0].id}`
+                  : '/cook'
+              }
+            >
+              {initialCook?.recipes[0] ? 'View' : 'Open'}
+            </Link>
+          </Button>
         </div>
       </Card>
 

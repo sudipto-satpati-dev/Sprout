@@ -30,6 +30,7 @@ export type QueuedMutation =
         logDate: string;
         meal: MealEnum;
         isHomeCooked: boolean;
+        recipeId?: string | null;
         items: OfflineMealItemPayload[];
       };
     }
@@ -285,6 +286,92 @@ export type QueuedMutation =
         is_cardio: boolean;
         met: number | null;
         instructions: string | null;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'upsert_pantry_item';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        itemId: string;
+        food_id: string | null;
+        name: string;
+        quantity: number | null;
+        unit: string;
+        grams: number | null;
+        category: string | null;
+        expires_on: string | null;
+        is_staple: boolean;
+        updated_at: string;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'delete_pantry_item';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        itemId: string;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'upsert_shopping_item';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        itemId: string;
+        name: string;
+        quantity: number | null;
+        unit: string | null;
+        category: string | null;
+        recipe_id: string | null;
+        is_checked: boolean;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'toggle_shopping_item';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        itemId: string;
+        is_checked: boolean;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'delete_shopping_item';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        itemId: string;
+      };
+    }
+  | {
+      id: string;
+      userId: string;
+      kind: 'log_recipe_cook';
+      createdAt: string;
+      retryCount: number;
+      lastError?: string;
+      payload: {
+        cookId: string;
+        recipeId: string | null;
+        cookedOn: string;
+        servings: number;
+        rating: number | null;
       };
     };
 

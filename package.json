@@ -16,7 +16,8 @@
     "test:watch": "vitest",
     "icons:generate": "node scripts/generate-icons.mjs",
     "seed:foods": "node supabase/seed/import-foods.mjs",
-    "seed:exercises": "node supabase/seed/import-exercises.mjs"
+    "seed:exercises": "node supabase/seed/import-exercises.mjs",
+    "seed:recipes": "node supabase/seed/import-recipes.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "5.3.2",

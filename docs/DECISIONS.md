@@ -151,3 +151,17 @@
 3. **Offline Active Workout Logger & Snapshot Cache:**
    - In-progress workouts persist every set, timer state, and reorder change to `localStorage` (`sprout_active_workout_v1_<userId>`).
    - `sprout_workouts_v1_<userId>` caches exercises, templates, sessions, and per-exercise previous performance so active workouts and summaries work offline, and `QueuedMutation` supports `save_workout_session`, `delete_workout_session`, `upsert_workout_template`, `delete_workout_template`, and `create_custom_exercise`.
+
+## 2026-12-16 — Phase 7 Pantry, Recipes & Cooking Decisions
+
+1. **Migration Numbering (`0012_cooking.sql`) & Additive Columns:**
+   - Placed the Phase 7 schema (`pantry_items`, `recipes`, `recipe_favorites`, `recipe_cooks`, `shopping_items`, `meal_logs_recipe_fk`, and RLS policies) in `supabase/migrations/0012_cooking.sql`, continuing sequential migration numbering.
+   - Added nullable `category text` on `pantry_items` and `shopping_items`, plus `tags text[]` on `recipes`, and a partial unique index `recipes_curated_title_uidx` on `(lower(title)) where user_id is null and source = 'curated'` so `supabase/seed/import-recipes.mjs` seeds and updates all 30 curated recipes idempotently.
+
+2. **Allergen & Diet Safety Filter & Batched Recipe Macro Resolution:**
+   - Implemented `checkRecipeSafety` and `filterSafeRecipes` in `src/lib/nutrition/cooking.ts` with synonym/alias matching and false-positive guards (e.g., plant milks vs dairy, nut butters vs butter, green peas vs peanuts) as a hard server-side filter independent of Gemini output.
+   - `runRecipeSuggestionEngine` resolves all unique AI-generated ingredients through `search_foods` + `food_units` + `food_aliases` first, batching only DB misses into at most one `estimateAndPersistFoodsWithAI` call, then computes `kcal_per_serving` and macros deterministically and ranks candidates using the `05_AI_AND_FOOD_ENGINE.md` §5 weighted score.
+
+3. **On-Demand AI Recipe Persistence & Offline Cooking Sync:**
+   - AI-generated recipe suggestions are cached locally (`sprout_cook_ai_recipes_v1_<userId>`) so `/cook/recipes/[id]` and `/cook/mode/[id]` open immediately, and are inserted into `public.recipes` (`source = 'ai'`) when the user favorites, adds linked shopping items, or logs the recipe as a home-cooked meal.
+   - Extended `QueuedMutation` and `executeQueuedMutation` with `upsert_pantry_item`, `delete_pantry_item`, `upsert_shopping_item`, `toggle_shopping_item`, `delete_shopping_item`, `log_recipe_cook`, and optional `recipeId` on `add_meal`.

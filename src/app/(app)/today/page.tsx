@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getCheckinsOverviewServer } from '@/features/checkins/server-queries';
+import { getCookOverviewServer } from '@/features/cook/server-queries';
 import {
   getDiaryDayServer,
   getWaterDayServer,
@@ -38,6 +39,7 @@ export default async function TodayPage() {
     initialHabits,
     initialCheckins,
     initialWorkouts,
+    initialCook,
   ] = await Promise.all([
     getDiaryDayServer(profile.id, todayIso),
     getWaterDayServer(profile.id, todayIso, waterTargetMl),
@@ -45,6 +47,7 @@ export default async function TodayPage() {
     getHabitsOverviewServer(profile.id, todayIso),
     getCheckinsOverviewServer(profile.id, todayIso),
     getWorkoutsOverviewServer(profile.id, todayIso, fallbackWeightKg),
+    getCookOverviewServer(profile, todayIso),
   ]);
 
   return (
@@ -69,6 +72,7 @@ export default async function TodayPage() {
       initialHabits={initialHabits}
       initialCheckins={initialCheckins}
       initialWorkouts={initialWorkouts}
+      initialCook={initialCook}
     />
   );
 }

@@ -38,6 +38,7 @@ export const saveMealLogSchema = z.object({
   logDate: isoDateSchema,
   meal: z.enum(MEAL_TYPES),
   isHomeCooked: z.boolean(),
+  recipeId: z.string().uuid().nullable().optional(),
   items: z.array(mealLogItemInputSchema).min(1, 'Add at least one food item to save.'),
 });
 

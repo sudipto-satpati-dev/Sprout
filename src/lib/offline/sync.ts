@@ -9,7 +9,8 @@ export async function executeQueuedMutation(
 ): Promise<void> {
   switch (mutation.kind) {
     case 'add_meal': {
-      const { mealLogId, logDate, meal, isHomeCooked, items } = mutation.payload;
+      const { mealLogId, logDate, meal, isHomeCooked, recipeId, items } =
+        mutation.payload;
       const { error: logErr } = await supabase.from('meal_logs').upsert(
         {
           id: mealLogId,
@@ -17,6 +18,7 @@ export async function executeQueuedMutation(
           log_date: logDate,
           meal,
           is_home_cooked: isHomeCooked,
+          ...(recipeId ? { recipe_id: recipeId } : {}),
         },
         { onConflict: 'id' },
       );
@@ -347,6 +349,94 @@ export async function executeQueuedMutation(
           met: p.met,
           instructions: p.instructions,
           created_by: mutation.userId,
+        },
+        { onConflict: 'id' },
+      );
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'upsert_pantry_item': {
+      const p = mutation.payload;
+      const { error } = await supabase.from('pantry_items').upsert(
+        {
+          id: p.itemId,
+          user_id: mutation.userId,
+          food_id: p.food_id,
+          name: p.name,
+          quantity: p.quantity,
+          unit: p.unit,
+          grams: p.grams,
+          category: p.category,
+          expires_on: p.expires_on,
+          is_staple: p.is_staple,
+          updated_at: p.updated_at,
+        },
+        { onConflict: 'id' },
+      );
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'delete_pantry_item': {
+      const { error } = await supabase
+        .from('pantry_items')
+        .delete()
+        .eq('id', mutation.payload.itemId)
+        .eq('user_id', mutation.userId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'upsert_shopping_item': {
+      const p = mutation.payload;
+      const { error } = await supabase.from('shopping_items').upsert(
+        {
+          id: p.itemId,
+          user_id: mutation.userId,
+          name: p.name,
+          quantity: p.quantity,
+          unit: p.unit,
+          category: p.category,
+          recipe_id: p.recipe_id,
+          is_checked: p.is_checked,
+        },
+        { onConflict: 'id' },
+      );
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'toggle_shopping_item': {
+      const { error } = await supabase
+        .from('shopping_items')
+        .update({ is_checked: mutation.payload.is_checked })
+        .eq('id', mutation.payload.itemId)
+        .eq('user_id', mutation.userId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'delete_shopping_item': {
+      const { error } = await supabase
+        .from('shopping_items')
+        .delete()
+        .eq('id', mutation.payload.itemId)
+        .eq('user_id', mutation.userId);
+      if (error) throw new Error(error.message);
+      return;
+    }
+
+    case 'log_recipe_cook': {
+      const p = mutation.payload;
+      const { error } = await supabase.from('recipe_cooks').upsert(
+        {
+          id: p.cookId,
+          user_id: mutation.userId,
+          recipe_id: p.recipeId,
+          cooked_on: p.cookedOn,
+          servings: p.servings,
+          rating: p.rating,
         },
         { onConflict: 'id' },
       );
