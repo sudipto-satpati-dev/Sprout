@@ -13,17 +13,19 @@ import {
   Play,
   Plus,
   Sparkles,
+  Trash2,
   Trophy,
   Zap,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type WheelEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { TemplateBuilderSheet } from '@/features/workouts/components/template-builder-sheet';
 import { computeNextSuggestedTemplate } from '@/features/workouts/normalizers';
 import {
+  deleteWorkoutTemplateWithOffline,
   getWorkoutsOverviewClient,
   readActiveWorkoutDraftRaw,
   saveWorkoutsSnapshot,
@@ -69,6 +71,10 @@ export function WorkoutsHomeView({
 }: WorkoutsHomeViewProps) {
   const queryClient = useQueryClient();
   const [builderOpen, setBuilderOpen] = useState(false);
+  const [confirmDeleteTemplateId, setConfirmDeleteTemplateId] = useState<string | null>(
+    null,
+  );
+  const [deletingTemplateId, setDeletingTemplateId] = useState<string | null>(null);
   const [editingTemplate, setEditingTemplate] =
     useState<WorkoutTemplateWithExercises | null>(null);
   const [seedingStarters, setSeedingStarters] = useState(false);
@@ -202,6 +208,23 @@ export function WorkoutsHomeView({
     };
     queryClient.setQueryData(['workouts', userId], next);
     saveWorkoutsSnapshot(userId, next);
+  }
+
+  async function handleConfirmDeleteTemplate(templateId: string) {
+    setDeletingTemplateId(templateId);
+    try {
+      await deleteWorkoutTemplateWithOffline(userId, templateId);
+      handleTemplateDeleted(templateId);
+      setConfirmDeleteTemplateId(null);
+    } finally {
+      setDeletingTemplateId(null);
+    }
+  }
+
+  function handleHorizontalWheel(e: WheelEvent<HTMLDivElement>) {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.currentTarget.scrollLeft += e.deltaY;
+    }
   }
 
   return (
@@ -366,40 +389,88 @@ export function WorkoutsHomeView({
           </span>
         </div>
 
-        <div className="flex gap-3 overflow-x-auto pb-1 no-scrollbar -mx-4 px-4">
-          {data.templates.map((tpl) => (
-            <div
-              key={tpl.id}
-              className="relative flex min-w-[152px] flex-col justify-between gap-3 rounded-[20px] border border-border/70 bg-card p-4 ambient-card"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-brand-text">
-                  <Zap className="h-4 w-4" />
+        <div
+          onWheel={handleHorizontalWheel}
+          className="flex gap-3 overflow-x-auto touch-pan-x pb-1 no-scrollbar -mx-4 px-4"
+        >
+          {data.templates.map((tpl) => {
+            const isConfirmingDelete = confirmDeleteTemplateId === tpl.id;
+            const isDeleting = deletingTemplateId === tpl.id;
+            return (
+              <div
+                key={tpl.id}
+                className="relative flex min-w-[164px] flex-col justify-between gap-3 rounded-[20px] border border-border/70 bg-card p-4 ambient-card"
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-brand-text">
+                    <Zap className="h-4 w-4" />
+                  </div>
+                  <div className="flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmDeleteTemplateId(null);
+                        setEditingTemplate(tpl);
+                        setBuilderOpen(true);
+                      }}
+                      aria-label={`Edit ${tpl.name} template`}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmDeleteTemplateId((cur) =>
+                          cur === tpl.id ? null : tpl.id,
+                        )
+                      }
+                      aria-label={`Delete ${tpl.name} template`}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingTemplate(tpl);
-                    setBuilderOpen(true);
-                  }}
-                  aria-label={`Edit ${tpl.name} template`}
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </button>
-              </div>
 
-              <Link href={`/workouts/active?template=${tpl.id}`} className="block group">
-                <p className="truncate text-sm font-bold text-foreground group-hover:text-brand-text">
-                  {tpl.name}
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {tpl.exercises.length}{' '}
-                  {tpl.exercises.length === 1 ? 'exercise' : 'exercises'}
-                </p>
-              </Link>
-            </div>
-          ))}
+                {isConfirmingDelete ? (
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-semibold text-foreground">
+                      Delete {tpl.name}?
+                    </p>
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isDeleting}
+                        onClick={() => void handleConfirmDeleteTemplate(tpl.id)}
+                        className="flex-1 rounded-full bg-destructive px-2.5 py-1.5 text-[11px] font-semibold text-destructive-foreground disabled:opacity-50"
+                      >
+                        {isDeleting ? '...' : 'Delete'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isDeleting}
+                        onClick={() => setConfirmDeleteTemplateId(null)}
+                        className="flex-1 rounded-full bg-muted px-2.5 py-1.5 text-[11px] font-semibold text-foreground"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <Link href={`/workouts/active?template=${tpl.id}`} className="block group">
+                    <p className="truncate text-sm font-bold text-foreground group-hover:text-brand-text">
+                      {tpl.name}
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {tpl.exercises.length}{' '}
+                      {tpl.exercises.length === 1 ? 'exercise' : 'exercises'}
+                    </p>
+                  </Link>
+                )}
+              </div>
+            );
+          })}
 
           <button
             type="button"

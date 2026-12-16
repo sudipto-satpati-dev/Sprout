@@ -161,14 +161,32 @@ export function TemplateBuilderSheet({
             <h2 className="text-lg font-bold text-foreground">
               {initialTemplate ? 'Edit template' : 'New workout template'}
             </h2>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close template builder"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              {initialTemplate ? (
+                <button
+                  type="button"
+                  disabled={saving || deleting}
+                  onClick={() => void handleDelete()}
+                  aria-label="Delete template"
+                  title="Delete template"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-destructive hover:bg-destructive/10 disabled:opacity-50"
+                >
+                  {deleting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close template builder"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           <form onSubmit={(e) => void handleSave(e)} className="space-y-4">

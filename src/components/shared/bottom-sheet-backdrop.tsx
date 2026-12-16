@@ -7,6 +7,7 @@ interface BottomSheetBackdropProps {
   ariaLabel: string;
   onClose: () => void;
   children: ReactNode;
+  zIndexClassName?: string;
 }
 
 /**
@@ -17,6 +18,7 @@ export function BottomSheetBackdrop({
   ariaLabel,
   onClose,
   children,
+  zIndexClassName = 'z-[60]',
 }: BottomSheetBackdropProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -51,7 +53,7 @@ export function BottomSheetBackdrop({
 
   const content = (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/45 backdrop-blur-[2px] overscroll-none"
+      className={`fixed inset-0 ${zIndexClassName} flex items-end justify-center bg-black/45 backdrop-blur-[2px] overscroll-none`}
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}

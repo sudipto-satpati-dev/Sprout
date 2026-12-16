@@ -102,6 +102,7 @@ export function CustomExerciseSheet({
     <BottomSheetBackdrop
       ariaLabel="Create custom exercise"
       onClose={() => onOpenChange(false)}
+      zIndexClassName="z-[70]"
     >
       <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[24px] border-t border-border bg-card px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] space-y-4 shadow-2xl">
         <div className="mx-auto h-1 w-10 rounded-full bg-border" />

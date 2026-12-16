@@ -3,7 +3,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ChevronRight, Dumbbell, Plus, Search, X } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type WheelEvent } from 'react';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { CustomExerciseSheet } from '@/features/workouts/components/custom-exercise-sheet';
@@ -74,9 +75,15 @@ export function ExerciseLibraryView({
     saveWorkoutsSnapshot(userId, next);
   }
 
+  function handleHorizontalWheel(e: WheelEvent<HTMLDivElement>) {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.currentTarget.scrollLeft += e.deltaY;
+    }
+  }
+
   return (
     <div className="space-y-4 pb-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <Link
           href="/workouts"
           className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-foreground hover:text-brand-text"
@@ -84,9 +91,21 @@ export function ExerciseLibraryView({
           <ArrowLeft className="h-4 w-4" />
           Back to Workouts
         </Link>
-        <span className="text-xs font-medium text-muted-foreground">
-          {filtered.length} exercises
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            {filtered.length} shown
+          </span>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setCustomOpen(true)}
+            className="h-9 px-3"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Custom
+          </Button>
+        </div>
       </div>
 
       {/* Search & Filters */}
@@ -112,7 +131,10 @@ export function ExerciseLibraryView({
           ) : null}
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-0.5 no-scrollbar -mx-4 px-4">
+        <div
+          onWheel={handleHorizontalWheel}
+          className="flex gap-2 overflow-x-auto touch-pan-x pb-0.5 no-scrollbar -mx-4 px-4"
+        >
           {MUSCLE_FILTER_CHIPS.map((chip) => {
             const active = muscleFilter === chip;
             return (
@@ -133,7 +155,10 @@ export function ExerciseLibraryView({
           })}
         </div>
 
-        <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar -mx-4 px-4">
+        <div
+          onWheel={handleHorizontalWheel}
+          className="flex gap-1.5 overflow-x-auto touch-pan-x pb-0.5 no-scrollbar -mx-4 px-4"
+        >
           {EQUIPMENT_FILTER_CHIPS.map((chip) => {
             const active = equipmentFilter === chip;
             return (

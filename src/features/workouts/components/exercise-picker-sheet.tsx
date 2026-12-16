@@ -1,7 +1,8 @@
 'use client';
 
 import { Check, ChevronRight, Dumbbell, Plus, Search, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type WheelEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { CustomExerciseSheet } from '@/features/workouts/components/custom-exercise-sheet';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,12 @@ export function ExercisePickerSheet({
   const [equipmentFilter, setEquipmentFilter] = useState<EquipmentFilterChip>('All');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [customOpen, setCustomOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => setMounted(true));
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -76,9 +83,15 @@ export function ExercisePickerSheet({
     onClose();
   }
 
-  return (
+  function handleHorizontalWheel(e: WheelEvent<HTMLDivElement>) {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.currentTarget.scrollLeft += e.deltaY;
+    }
+  }
+
+  const dialog = (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-background"
+      className="fixed inset-0 z-[65] flex flex-col bg-background"
       role="dialog"
       aria-modal="true"
       aria-label="Add exercise"
@@ -98,13 +111,25 @@ export function ExercisePickerSheet({
             >
               <X className="h-5 w-5" />
             </button>
-            <h1 className="text-lg font-bold tracking-tight text-foreground">
-              Add exercise
-            </h1>
+            <div>
+              <h1 className="text-lg font-bold tracking-tight text-foreground leading-tight">
+                Add exercise
+              </h1>
+              <p className="text-[11px] font-medium text-muted-foreground">
+                {filtered.length} shown
+              </p>
+            </div>
           </div>
-          <span className="text-xs font-medium text-muted-foreground">
-            {filtered.length} shown
-          </span>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => setCustomOpen(true)}
+            className="h-9 px-3 shrink-0"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Custom
+          </Button>
         </div>
 
         {/* Search & Filters */}
@@ -130,7 +155,10 @@ export function ExercisePickerSheet({
             ) : null}
           </div>
 
-          <div className="flex gap-2 overflow-x-auto pb-0.5 no-scrollbar">
+          <div
+            onWheel={handleHorizontalWheel}
+            className="flex gap-2 overflow-x-auto touch-pan-x pb-0.5 no-scrollbar -mx-4 px-4"
+          >
             {MUSCLE_FILTER_CHIPS.map((chip) => {
               const active = muscleFilter === chip;
               return (
@@ -151,7 +179,10 @@ export function ExercisePickerSheet({
             })}
           </div>
 
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <div
+            onWheel={handleHorizontalWheel}
+            className="flex gap-1.5 overflow-x-auto touch-pan-x pb-0.5 no-scrollbar -mx-4 px-4"
+          >
             {EQUIPMENT_FILTER_CHIPS.map((chip) => {
               const active = equipmentFilter === chip;
               return (
@@ -175,7 +206,7 @@ export function ExercisePickerSheet({
       </header>
 
       {/* Scrollable Exercise List */}
-      <div className="mx-auto w-full max-w-md flex-1 overflow-y-auto px-4 py-3 pb-28 space-y-2.5">
+      <div className="mx-auto w-full max-w-md flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
         <button
           type="button"
           onClick={() => setCustomOpen(true)}
@@ -277,7 +308,7 @@ export function ExercisePickerSheet({
       </div>
 
       {/* Sticky Bottom CTA */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-border/50 bg-background/95 backdrop-blur-md px-4 py-3 safe-bottom">
+      <div className="shrink-0 border-t border-border/50 bg-background/95 backdrop-blur-md px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         <div className="mx-auto max-w-md">
           <Button
             type="button"
@@ -305,4 +336,10 @@ export function ExercisePickerSheet({
       />
     </div>
   );
+
+  if (!mounted || typeof document === 'undefined') {
+    return dialog;
+  }
+
+  return createPortal(dialog, document.body);
 }

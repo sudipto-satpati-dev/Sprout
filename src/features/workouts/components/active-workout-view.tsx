@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -230,8 +230,32 @@ export function ActiveWorkoutView({
     };
   }, [data.previousByExerciseId, data.templates, todayIso, unitSystem]);
 
-  const [draft, setDraft] = useState<ActiveWorkoutDraft | null>(null);
-  const [conflictDraft, setConflictDraft] = useState<ActiveWorkoutDraft | null>(null);
+  const [workoutState, setWorkoutState] = useState<{
+    draft: ActiveWorkoutDraft | null;
+    conflictDraft: ActiveWorkoutDraft | null;
+  }>({
+    draft: null,
+    conflictDraft: null,
+  });
+  const draft = workoutState.draft;
+  const conflictDraft = workoutState.conflictDraft;
+
+  const setDraft = (
+    updater:
+      | ActiveWorkoutDraft
+      | null
+      | ((prev: ActiveWorkoutDraft | null) => ActiveWorkoutDraft | null),
+  ) => {
+    setWorkoutState((prev) => ({
+      ...prev,
+      draft: typeof updater === 'function' ? updater(prev.draft) : updater,
+    }));
+  };
+
+  const setConflictDraft = (conflict: ActiveWorkoutDraft | null) => {
+    setWorkoutState((prev) => ({ ...prev, conflictDraft: conflict }));
+  };
+
   const [tickMs, setTickMs] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [openMenuExerciseIdx, setOpenMenuExerciseIdx] = useState<number | null>(null);
@@ -239,40 +263,47 @@ export function ActiveWorkoutView({
   const [restSecondsLeft, setRestSecondsLeft] = useState<number | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const initializedRef = useRef(false);
 
   // Initialize from localStorage draft or template/fresh params via animation frame
+  // (Strict-Mode safe: checks prev.draft inside state updater so cancelled mounts don't lock out init)
   useEffect(() => {
-    if (initializedRef.current) return;
-    initializedRef.current = true;
-
     saveWorkoutsSnapshot(userId, initialData);
     const frameId = window.requestAnimationFrame(() => {
-      const existing = readActiveWorkoutDraft(userId);
+      setWorkoutState((prev) => {
+        if (prev.draft) return prev;
 
-      if (existing && (templateIdParam || freshParam)) {
-        const hasProgress = existing.exercises.some((ex) =>
-          ex.sets.some((s) => s.completed),
-        );
-        const isDifferentTemplate =
-          (templateIdParam && existing.templateId !== templateIdParam) ||
-          (freshParam && existing.exercises.length > 0);
+        const existing = readActiveWorkoutDraft(userId);
 
-        if (hasProgress && isDifferentTemplate) {
-          setConflictDraft(existing);
-          setDraft(existing);
-          return;
+        if (existing && (templateIdParam || freshParam)) {
+          const hasProgress = existing.exercises.some((ex) =>
+            ex.sets.some((s) => s.completed),
+          );
+          const isDifferentTemplate =
+            (templateIdParam && existing.templateId !== templateIdParam) ||
+            (freshParam && existing.exercises.length > 0);
+
+          if (hasProgress && isDifferentTemplate) {
+            return {
+              draft: existing,
+              conflictDraft: existing,
+            };
+          }
         }
-      }
 
-      if (existing && !templateIdParam && !freshParam) {
-        setDraft(existing);
-        return;
-      }
+        if (existing && !templateIdParam && !freshParam) {
+          return {
+            draft: existing,
+            conflictDraft: null,
+          };
+        }
 
-      const next = createDraftFromTemplateOrEmpty(templateIdParam);
-      setDraft(next);
-      saveActiveWorkoutDraft(userId, next);
+        const next = createDraftFromTemplateOrEmpty(templateIdParam);
+        saveActiveWorkoutDraft(userId, next);
+        return {
+          draft: next,
+          conflictDraft: null,
+        };
+      });
     });
 
     return () => window.cancelAnimationFrame(frameId);
@@ -291,14 +322,17 @@ export function ActiveWorkoutView({
     }
   }, [draft, userId]);
 
+  const hasDraft = Boolean(draft);
+  const isDraftPaused = draft?.isPaused ?? true;
+
   // Elapsed workout timer tick
   useEffect(() => {
-    if (!draft || draft.isPaused) return;
+    if (!hasDraft || isDraftPaused) return;
     const id = window.setInterval(() => {
       setTickMs(Date.now());
     }, 1000);
     return () => window.clearInterval(id);
-  }, [draft]);
+  }, [hasDraft, isDraftPaused]);
 
   const displayElapsedSec = useMemo(() => {
     if (!draft) return 0;
