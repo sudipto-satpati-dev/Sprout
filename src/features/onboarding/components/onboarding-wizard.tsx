@@ -3,6 +3,7 @@
 import { ArrowLeft, Loader2, LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StepAboutYou } from '@/features/onboarding/components/step-about-you';
@@ -88,6 +89,7 @@ function OnboardingWizardInner({ userId }: OnboardingWizardProps) {
   const [stepError, setStepError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -305,10 +307,15 @@ function OnboardingWizardInner({ userId }: OnboardingWizardProps) {
 
   async function handleLogout() {
     setLoggingOut(true);
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.replace('/login');
-    router.refresh();
+    try {
+      const supabase = createClient();
+      await supabase.auth.signOut();
+      setConfirmLogoutOpen(false);
+      router.replace('/login');
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
   }
 
   return (
@@ -339,10 +346,14 @@ function OnboardingWizardInner({ userId }: OnboardingWizardProps) {
                 type="button"
                 aria-label="Log out"
                 disabled={loggingOut}
-                onClick={handleLogout}
-                className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                onClick={() => setConfirmLogoutOpen(true)}
+                className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
               >
-                <LogOut className="h-4 w-4" strokeWidth={1.75} />
+                {loggingOut ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut className="h-4 w-4" strokeWidth={1.75} />
+                )}
               </button>
             ) : (
               <div className="w-11" aria-hidden="true" />
@@ -428,6 +439,18 @@ function OnboardingWizardInner({ userId }: OnboardingWizardProps) {
           </Button>
         ) : null}
       </footer>
+
+      <ConfirmDialog
+        open={confirmLogoutOpen}
+        title="Log out of setup?"
+        description="Your onboarding answers stay saved on this device until you sign back in."
+        confirmLabel="Log out"
+        loadingLabel="Logging out..."
+        icon="logout"
+        loading={loggingOut}
+        onConfirm={handleLogout}
+        onClose={() => setConfirmLogoutOpen(false)}
+      />
     </div>
   );
 }

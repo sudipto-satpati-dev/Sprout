@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -167,6 +168,15 @@ export function AdminModerationView({
     fiber: string;
     servingG: string;
     servingLabel: string;
+  } | null>(null);
+
+  const [pendingRejectFood, setPendingRejectFood] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+  const [pendingRejectRecipe, setPendingRejectRecipe] = useState<{
+    id: string;
+    title: string;
   } | null>(null);
 
   const activeForm =
@@ -367,10 +377,9 @@ export function AdminModerationView({
                         variant="outline"
                         disabled={actionMutation.isPending}
                         onClick={() =>
-                          actionMutation.mutate({
-                            action: 'review_recipe',
-                            recipeId: recipe.id,
-                            decision: 'reject',
+                          setPendingRejectRecipe({
+                            id: recipe.id,
+                            title: recipe.title,
                           })
                         }
                       >
@@ -801,9 +810,9 @@ export function AdminModerationView({
                           variant="outline"
                           disabled={actionMutation.isPending}
                           onClick={() =>
-                            actionMutation.mutate({
-                              action: 'reject',
-                              foodId: selectedFood.id,
+                            setPendingRejectFood({
+                              id: selectedFood.id,
+                              name: selectedFood.name,
                             })
                           }
                           className="border-destructive/50 text-destructive hover:bg-destructive/10"
@@ -820,6 +829,43 @@ export function AdminModerationView({
           </>
         )}
       </main>
+
+      <ConfirmDialog
+        open={Boolean(pendingRejectFood)}
+        title={`Reject "${pendingRejectFood?.name ?? 'food'}"?`}
+        description="This removes the unverified AI food from the moderation queue."
+        confirmLabel="Reject & remove"
+        loadingLabel="Removing..."
+        loading={actionMutation.isPending}
+        onConfirm={async () => {
+          if (!pendingRejectFood) return;
+          await actionMutation.mutateAsync({
+            action: 'reject',
+            foodId: pendingRejectFood.id,
+          });
+          setPendingRejectFood(null);
+        }}
+        onClose={() => setPendingRejectFood(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingRejectRecipe)}
+        title={`Reject "${pendingRejectRecipe?.title ?? 'recipe'}"?`}
+        description="This keeps the recipe out of the shared verified library."
+        confirmLabel="Reject recipe"
+        loadingLabel="Rejecting..."
+        loading={actionMutation.isPending}
+        onConfirm={async () => {
+          if (!pendingRejectRecipe) return;
+          await actionMutation.mutateAsync({
+            action: 'review_recipe',
+            recipeId: pendingRejectRecipe.id,
+            decision: 'reject',
+          });
+          setPendingRejectRecipe(null);
+        }}
+        onClose={() => setPendingRejectRecipe(null)}
+      />
     </div>
   );
 }

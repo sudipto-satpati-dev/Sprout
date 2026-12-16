@@ -3,6 +3,7 @@
 import { ArrowDown, ArrowUp, Loader2, Plus, Trash2, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ExercisePickerSheet } from '@/features/workouts/components/exercise-picker-sheet';
@@ -59,6 +60,7 @@ export function TemplateBuilderSheet({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!open) return null;
@@ -166,7 +168,7 @@ export function TemplateBuilderSheet({
                 <button
                   type="button"
                   disabled={saving || deleting}
-                  onClick={() => void handleDelete()}
+                  onClick={() => setConfirmDeleteOpen(true)}
                   aria-label="Delete template"
                   title="Delete template"
                   className="flex h-10 w-10 items-center justify-center rounded-full text-destructive hover:bg-destructive/10 disabled:opacity-50"
@@ -355,7 +357,7 @@ export function TemplateBuilderSheet({
                   type="button"
                   variant="ghost"
                   disabled={saving || deleting}
-                  onClick={() => void handleDelete()}
+                  onClick={() => setConfirmDeleteOpen(true)}
                   className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
                 >
                   {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
@@ -386,6 +388,20 @@ export function TemplateBuilderSheet({
             })),
           ]);
         }}
+      />
+
+      <ConfirmDialog
+        open={confirmDeleteOpen && Boolean(initialTemplate)}
+        title={`Delete "${initialTemplate?.name ?? 'template'}"?`}
+        description="Past workout sessions using this template are kept."
+        confirmLabel="Delete template"
+        loadingLabel="Deleting..."
+        loading={deleting}
+        onConfirm={async () => {
+          setConfirmDeleteOpen(false);
+          await handleDelete();
+        }}
+        onClose={() => setConfirmDeleteOpen(false)}
       />
     </>
   );

@@ -16,6 +16,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Card } from '@/components/ui/card';
 import { HabitFormSheet } from '@/features/habits/components/habit-form-sheet';
 import {
@@ -61,6 +62,8 @@ export function HabitDetailView({
   const [menuOpen, setMenuOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [skippingToday, setSkippingToday] = useState(false);
 
   const detailQuery = useQuery({
     queryKey: ['habit-detail', initialHabit.id],
@@ -132,18 +135,24 @@ export function HabitDetailView({
   }
 
   async function handleSkipProtectedToday() {
-    setMenuOpen(false);
-    const existing = logs.find((l) => l.log_date === todayIso);
-    const id = existing?.id ?? generateUuid();
-    await upsertHabitLogWithOffline(userId, {
-      id,
-      habitId: habit.id,
-      logDate: todayIso,
-      value: 0,
-      status: 'skipped_protected',
-    });
-    void queryClient.invalidateQueries({ queryKey: ['habit-detail', habit.id] });
-    void queryClient.invalidateQueries({ queryKey: ['habits', userId] });
+    if (skippingToday) return;
+    setSkippingToday(true);
+    try {
+      setMenuOpen(false);
+      const existing = logs.find((l) => l.log_date === todayIso);
+      const id = existing?.id ?? generateUuid();
+      await upsertHabitLogWithOffline(userId, {
+        id,
+        habitId: habit.id,
+        logDate: todayIso,
+        value: 0,
+        status: 'skipped_protected',
+      });
+      void queryClient.invalidateQueries({ queryKey: ['habit-detail', habit.id] });
+      void queryClient.invalidateQueries({ queryKey: ['habits', userId] });
+    } finally {
+      setSkippingToday(false);
+    }
   }
 
   async function handleDelete() {
@@ -200,16 +209,20 @@ export function HabitDetailView({
             </button>
             <button
               type="button"
+              disabled={skippingToday || deleting}
               onClick={() => void handleSkipProtectedToday()}
-              className="flex min-h-[42px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-sm font-medium text-foreground hover:bg-muted"
+              className="flex min-h-[42px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-sm font-medium text-foreground hover:bg-muted disabled:opacity-50"
             >
               <ShieldCheck className="h-4 w-4 text-sky" />
-              Skip today (safe)
+              {skippingToday ? 'Saving...' : 'Skip today (safe)'}
             </button>
             <button
               type="button"
               disabled={deleting}
-              onClick={() => void handleDelete()}
+              onClick={() => {
+                setMenuOpen(false);
+                setConfirmDeleteOpen(true);
+              }}
               className="flex min-h-[42px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
             >
               <Trash2 className="h-4 w-4" />
@@ -341,6 +354,17 @@ export function HabitDetailView({
         onOpenChange={setEditOpen}
         userId={userId}
         editingHabit={habit}
+      />
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title={`Delete "${habit.name}"?`}
+        description="This removes the habit and its streak history. This cannot be undone."
+        confirmLabel="Delete habit"
+        loadingLabel="Deleting..."
+        loading={deleting}
+        onConfirm={handleDelete}
+        onClose={() => setConfirmDeleteOpen(false)}
       />
     </div>
   );

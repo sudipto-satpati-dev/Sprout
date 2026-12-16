@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -54,6 +55,7 @@ export function PhotosTab({ userId, todayIso, photos }: PhotosTabProps) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const validPhotos = photos.filter((p) => Boolean(p.signedUrl));
@@ -523,7 +525,7 @@ export function PhotosTab({ userId, todayIso, photos }: PhotosTabProps) {
               type="button"
               variant="outline"
               disabled={deleting}
-              onClick={() => void handleDeletePhoto(selectedPhoto)}
+              onClick={() => setConfirmDeleteOpen(true)}
               className="w-full border-destructive/40 text-destructive hover:bg-destructive/10"
             >
               <Trash2 className="h-4 w-4" />
@@ -532,6 +534,21 @@ export function PhotosTab({ userId, todayIso, photos }: PhotosTabProps) {
           </div>
         </BottomSheetBackdrop>
       ) : null}
+
+      <ConfirmDialog
+        open={confirmDeleteOpen && Boolean(selectedPhoto)}
+        title="Delete progress photo?"
+        description="This permanently removes this private photo from your storage."
+        confirmLabel="Delete photo"
+        loadingLabel="Deleting..."
+        loading={deleting}
+        onConfirm={async () => {
+          if (!selectedPhoto) return;
+          await handleDeletePhoto(selectedPhoto);
+          setConfirmDeleteOpen(false);
+        }}
+        onClose={() => setConfirmDeleteOpen(false)}
+      />
     </div>
   );
 }

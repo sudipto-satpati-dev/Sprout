@@ -17,6 +17,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState, type FormEvent } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -119,6 +120,9 @@ export function CookHubView({
   const [pantryCategory, setPantryCategory] = useState<'All' | CookingCategory>('All');
   const [pantrySheetOpen, setPantrySheetOpen] = useState(false);
   const [editingPantryItem, setEditingPantryItem] = useState<PantryItemView | null>(null);
+  const [deletingPantryId, setDeletingPantryId] = useState<string | null>(null);
+  const [pendingDeletePantryItem, setPendingDeletePantryItem] =
+    useState<PantryItemView | null>(null);
 
   // Saved / custom recipe state
   const [customRecipeOpen, setCustomRecipeOpen] = useState(false);
@@ -352,9 +356,14 @@ export function CookHubView({
   }
 
   async function handleDeletePantryItem(itemId: string) {
-    await deletePantryItemWithOffline(userId, itemId);
-    setPantryNotice('Removed from pantry.');
-    await queryClient.invalidateQueries({ queryKey });
+    setDeletingPantryId(itemId);
+    try {
+      await deletePantryItemWithOffline(userId, itemId);
+      setPantryNotice('Removed from pantry.');
+      await queryClient.invalidateQueries({ queryKey });
+    } finally {
+      setDeletingPantryId(null);
+    }
   }
 
   async function handleCreateCustomRecipe(input: {
@@ -931,10 +940,15 @@ export function CookHubView({
                     <button
                       type="button"
                       aria-label={`Delete ${item.name}`}
-                      onClick={() => void handleDeletePantryItem(item.id)}
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"
+                      disabled={deletingPantryId === item.id}
+                      onClick={() => setPendingDeletePantryItem(item)}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive disabled:opacity-50"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      {deletingPantryId === item.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
                     </button>
                   </div>
                 );
@@ -1026,6 +1040,22 @@ export function CookHubView({
         open={customRecipeOpen}
         onOpenChange={setCustomRecipeOpen}
         onCreate={handleCreateCustomRecipe}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDeletePantryItem)}
+        title={`Remove "${pendingDeletePantryItem?.name ?? 'item'}"?`}
+        description="This removes the ingredient from your pantry."
+        confirmLabel="Remove"
+        loadingLabel="Removing..."
+        loading={Boolean(deletingPantryId)}
+        onConfirm={async () => {
+          if (!pendingDeletePantryItem) return;
+          const id = pendingDeletePantryItem.id;
+          setPendingDeletePantryItem(null);
+          await handleDeletePantryItem(id);
+        }}
+        onClose={() => setPendingDeletePantryItem(null)}
       />
     </div>
   );

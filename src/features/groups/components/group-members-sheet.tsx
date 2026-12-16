@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -55,6 +56,9 @@ export function GroupMembersSheet({
   const [shareFallbackUrl, setShareFallbackUrl] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [pendingRemoveMember, setPendingRemoveMember] =
+    useState<GroupSummaryMember | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (!open) return null;
@@ -261,7 +265,7 @@ export function GroupMembersSheet({
                         type="button"
                         aria-label={`Remove ${name} from group`}
                         disabled={busyId === member.userId}
-                        onClick={() => handleRemoveMember(member.userId)}
+                        onClick={() => setPendingRemoveMember(member)}
                         className="flex h-11 w-11 items-center justify-center rounded-full text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
                       >
                         {busyId === member.userId ? (
@@ -286,53 +290,21 @@ export function GroupMembersSheet({
 
         {/* Leave / Delete group */}
         {myRole === 'owner' ? (
-          confirmDelete ? (
-            <div className="space-y-2 rounded-[16px] border border-destructive/30 bg-destructive/10 p-3.5">
-              <p className="text-xs font-medium text-destructive">
-                Delete {groupName}? This removes all challenges and reactions for
-                everyone.
-              </p>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setConfirmDelete(false)}
-                  className="min-h-[44px] flex-1 rounded-full"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  disabled={busyId === 'delete'}
-                  onClick={handleDeleteGroup}
-                  className="min-h-[44px] flex-1 rounded-full"
-                >
-                  {busyId === 'delete' ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    'Delete group'
-                  )}
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setConfirmDelete(true)}
-              className="min-h-[44px] w-full rounded-full text-destructive hover:bg-destructive/10"
-            >
-              <Trash2 className="h-4 w-4" />
-              <span>Delete group</span>
-            </Button>
-          )
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setConfirmDelete(true)}
+            className="min-h-[44px] w-full rounded-full text-destructive hover:bg-destructive/10"
+          >
+            <Trash2 className="h-4 w-4" />
+            <span>Delete group</span>
+          </Button>
         ) : (
           <Button
             type="button"
             variant="outline"
             disabled={busyId === 'leave'}
-            onClick={handleLeaveGroup}
+            onClick={() => setConfirmLeave(true)}
             className="min-h-[44px] w-full rounded-full text-destructive hover:bg-destructive/10"
           >
             {busyId === 'leave' ? (
@@ -344,6 +316,56 @@ export function GroupMembersSheet({
           </Button>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title={`Delete "${groupName}"?`}
+        description="This permanently deletes the group, challenges, and reactions for all members."
+        confirmLabel="Delete group"
+        loadingLabel="Deleting..."
+        loading={busyId === 'delete'}
+        onConfirm={async () => {
+          await handleDeleteGroup();
+          setConfirmDelete(false);
+        }}
+        onClose={() => setConfirmDelete(false)}
+      />
+
+      <ConfirmDialog
+        open={confirmLeave}
+        title={`Leave "${groupName}"?`}
+        description="You will be removed from this group's leaderboard, challenges, and feed."
+        confirmLabel="Leave group"
+        loadingLabel="Leaving..."
+        icon="logout"
+        loading={busyId === 'leave'}
+        onConfirm={async () => {
+          await handleLeaveGroup();
+          setConfirmLeave(false);
+        }}
+        onClose={() => setConfirmLeave(false)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingRemoveMember)}
+        title={`Remove ${
+          pendingRemoveMember?.displayName?.trim() ||
+          `@${pendingRemoveMember?.username ?? 'member'}`
+        }?`}
+        description={`They will no longer see "${groupName}" or appear on its leaderboard.`}
+        confirmLabel="Remove member"
+        loadingLabel="Removing..."
+        loading={Boolean(
+          pendingRemoveMember && busyId === pendingRemoveMember.userId,
+        )}
+        onConfirm={async () => {
+          if (!pendingRemoveMember) return;
+          const uid = pendingRemoveMember.userId;
+          setPendingRemoveMember(null);
+          await handleRemoveMember(uid);
+        }}
+        onClose={() => setPendingRemoveMember(null)}
+      />
     </BottomSheetBackdrop>
   );
 }

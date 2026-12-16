@@ -24,6 +24,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Card } from '@/components/ui/card';
 import { createClient } from '@/lib/supabase/client';
 import type { Profile } from '@/types';
@@ -52,6 +53,7 @@ export function MeProfileHub({
 }: MeProfileHubProps) {
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
   const initials = getInitials(profile.display_name, profile.username);
@@ -68,6 +70,7 @@ export function MeProfileHub({
         setLoggingOut(false);
         return;
       }
+      setConfirmLogoutOpen(false);
       router.replace('/login');
       router.refresh();
     } catch {
@@ -339,7 +342,10 @@ export function MeProfileHub({
         <button
           type="button"
           disabled={loggingOut}
-          onClick={handleLogout}
+          onClick={() => {
+            setLogoutError(null);
+            setConfirmLogoutOpen(true);
+          }}
           className="flex min-h-[52px] w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-destructive/10 active:scale-[0.99] disabled:opacity-60"
         >
           <span className="flex items-center gap-3">
@@ -361,6 +367,19 @@ export function MeProfileHub({
           {logoutError}
         </p>
       ) : null}
+
+      <ConfirmDialog
+        open={confirmLogoutOpen}
+        title="Log out of Sprout?"
+        description="Your progress is safely synced. You can sign back in anytime."
+        confirmLabel="Log out"
+        loadingLabel="Logging out..."
+        icon="logout"
+        loading={loggingOut}
+        error={logoutError}
+        onConfirm={handleLogout}
+        onClose={() => setConfirmLogoutOpen(false)}
+      />
     </div>
   );
 }

@@ -6,13 +6,15 @@ import {
   Check,
   ChevronDown,
   ChefHat,
+  Loader2,
   Pencil,
   Plus,
-  ShoppingBag,
   Trash2,
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState, type FormEvent } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -56,6 +58,10 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
   const [doneExpanded, setDoneExpanded] = useState(false);
   const [editingItem, setEditingItem] = useState<ShoppingItemView | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDeleteItem, setPendingDeleteItem] = useState<ShoppingItemView | null>(
+    null,
+  );
 
   const unchecked = useMemo(() => items.filter((i) => !i.is_checked), [items]);
   const checked = useMemo(() => items.filter((i) => i.is_checked), [items]);
@@ -116,11 +122,16 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
   }
 
   async function handleDelete(itemId: string) {
+    setDeletingId(itemId);
     queryClient.setQueryData<ShoppingItemView[]>(queryKey, (prev) =>
       (prev ?? []).filter((row) => row.id !== itemId),
     );
-    await deleteShoppingItemWithOffline(userId, itemId);
-    void queryClient.invalidateQueries({ queryKey });
+    try {
+      await deleteShoppingItemWithOffline(userId, itemId);
+      void queryClient.invalidateQueries({ queryKey });
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   async function handleSaveEdit(payload: {
@@ -211,8 +222,8 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
           size="sm"
           className="h-10 shrink-0 rounded-full px-4"
         >
-          <Plus className="h-4 w-4" />
-          Add
+          {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+          {adding ? 'Adding...' : 'Add'}
         </Button>
       </form>
 
@@ -227,9 +238,13 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
 
       {items.length === 0 ? (
         <Card className="p-6 text-center space-y-2.5">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft text-brand-text">
-            <ShoppingBag className="h-6 w-6" />
-          </div>
+          <Image
+            src="/empty-states/empty-pantry.png"
+            alt="Empty shopping list"
+            width={112}
+            height={112}
+            className="mx-auto h-24 w-24 object-contain"
+          />
           <p className="text-base font-bold text-foreground">Your shopping list is empty</p>
           <p className="text-xs text-muted-foreground">
             Add groceries above or tap &ldquo;Add to list&rdquo; on any missing recipe ingredient.
@@ -297,10 +312,15 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
                   <button
                     type="button"
                     aria-label={`Delete ${item.name}`}
-                    onClick={() => void handleDelete(item.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"
+                    disabled={deletingId === item.id}
+                    onClick={() => setPendingDeleteItem(item)}
+                    className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive disabled:opacity-50"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    {deletingId === item.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -369,10 +389,15 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
                     <button
                       type="button"
                       aria-label={`Delete ${item.name}`}
-                      onClick={() => void handleDelete(item.id)}
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-destructive"
+                      disabled={deletingId === item.id}
+                      onClick={() => setPendingDeleteItem(item)}
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:text-destructive disabled:opacity-50"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      {deletingId === item.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -407,6 +432,22 @@ export function ShoppingListView({ userId, initialItems }: ShoppingListViewProps
         item={editingItem}
         onSave={handleSaveEdit}
         onDelete={handleDelete}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteItem)}
+        title={`Remove "${pendingDeleteItem?.name ?? 'item'}"?`}
+        description="This removes the item from your shopping list."
+        confirmLabel="Remove"
+        loadingLabel="Removing..."
+        loading={Boolean(deletingId)}
+        onConfirm={async () => {
+          if (!pendingDeleteItem) return;
+          const id = pendingDeleteItem.id;
+          setPendingDeleteItem(null);
+          await handleDelete(id);
+        }}
+        onClose={() => setPendingDeleteItem(null)}
       />
     </div>
   );

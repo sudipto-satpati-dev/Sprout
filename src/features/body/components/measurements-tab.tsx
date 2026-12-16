@@ -1,8 +1,9 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { Plus, Ruler, Trash2 } from 'lucide-react';
+import { Loader2, Plus, Ruler, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -55,6 +56,9 @@ export function MeasurementsTab({
   const queryClient = useQueryClient();
   const isImperial = unitSystem === 'imperial';
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDeleteEntry, setPendingDeleteEntry] = useState<BodyMeasurement | null>(
+    null,
+  );
 
   const latest = measurements[0] ?? null;
   const previous = measurements[1] ?? null;
@@ -168,11 +172,15 @@ export function MeasurementsTab({
                   <button
                     type="button"
                     disabled={deletingId === entry.id}
-                    onClick={() => void handleDelete(entry.id)}
+                    onClick={() => setPendingDeleteEntry(entry)}
                     aria-label={`Delete measurements on ${entry.log_date}`}
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    {deletingId === entry.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               );
@@ -180,6 +188,26 @@ export function MeasurementsTab({
           </div>
         </Card>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteEntry)}
+        title="Delete measurements?"
+        description={
+          pendingDeleteEntry
+            ? `Remove body measurements logged on ${formatHeaderDate(pendingDeleteEntry.log_date)}?`
+            : ''
+        }
+        confirmLabel="Delete"
+        loadingLabel="Deleting..."
+        loading={Boolean(deletingId)}
+        onConfirm={async () => {
+          if (!pendingDeleteEntry) return;
+          const id = pendingDeleteEntry.id;
+          setPendingDeleteEntry(null);
+          await handleDelete(id);
+        }}
+        onClose={() => setPendingDeleteEntry(null)}
+      />
     </div>
   );
 }

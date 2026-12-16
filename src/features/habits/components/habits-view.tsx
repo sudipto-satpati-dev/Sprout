@@ -106,6 +106,8 @@ export function HabitsView({
   const [suggestionError, setSuggestionError] = useState<string | null>(null);
   const [numericHabit, setNumericHabit] = useState<Habit | null>(null);
   const [numericInput, setNumericInput] = useState('');
+  const [busyHabitId, setBusyHabitId] = useState<string | null>(null);
+  const [busyProtection, setBusyProtection] = useState(false);
 
   const habitsQuery = useQuery({
     queryKey: ['habits', userId],
@@ -188,6 +190,8 @@ export function HabitsView({
   ]);
 
   async function toggleBooleanHabit(habit: Habit, existingLog: HabitLog | null) {
+    if (busyHabitId === habit.id) return;
+    setBusyHabitId(habit.id);
     const queryKey = ['habits', userId];
     const previous = queryClient.getQueryData<HabitsOverviewData>(queryKey) ?? data;
     const isCurrentlyDone = isHabitLogCompleted(habit, existingLog ?? undefined);
@@ -214,6 +218,8 @@ export function HabitsView({
       } catch {
         queryClient.setQueryData(queryKey, previous);
         saveHabitsSnapshot(userId, previous);
+      } finally {
+        setBusyHabitId(null);
       }
       return;
     }
@@ -254,6 +260,8 @@ export function HabitsView({
     } catch {
       queryClient.setQueryData(queryKey, previous);
       saveHabitsSnapshot(userId, previous);
+    } finally {
+      setBusyHabitId(null);
     }
   }
 
@@ -370,6 +378,8 @@ export function HabitsView({
   }
 
   async function toggleDayProtection(mode: 'rest' | 'sick') {
+    if (busyProtection) return;
+    setBusyProtection(true);
     const queryKey = ['habits', userId];
     const checkinsKey = ['checkins', userId];
     const previous = queryClient.getQueryData<HabitsOverviewData>(queryKey) ?? data;
@@ -453,6 +463,8 @@ export function HabitsView({
     } catch {
       queryClient.setQueryData(queryKey, previous);
       saveHabitsSnapshot(userId, previous);
+    } finally {
+      setBusyProtection(false);
     }
   }
 
@@ -662,13 +674,14 @@ export function HabitsView({
                   ) : (
                     <button
                       type="button"
+                      disabled={busyHabitId === habit.id}
                       onClick={() => void toggleBooleanHabit(habit, selectedLog)}
                       aria-label={
                         isDone ? `Uncheck ${habit.name}` : `Complete ${habit.name}`
                       }
                       aria-pressed={isDone}
                       className={cn(
-                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-95',
+                        'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-95 disabled:opacity-60',
                         isDone
                           ? 'border-emerald bg-emerald text-[#043927]'
                           : isProtected
@@ -883,9 +896,10 @@ export function HabitsView({
             role="switch"
             aria-checked={selectedIsProtected}
             aria-label="Toggle rest day protection"
+            disabled={busyProtection}
             onClick={() => void toggleDayProtection('rest')}
             className={cn(
-              'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors',
+              'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-60',
               selectedIsProtected ? 'bg-primary' : 'bg-muted',
             )}
           >
@@ -905,8 +919,9 @@ export function HabitsView({
           </span>
           <button
             type="button"
+            disabled={busyProtection}
             onClick={() => void toggleDayProtection('sick')}
-            className="font-semibold text-brand-text hover:underline"
+            className="font-semibold text-brand-text hover:underline disabled:opacity-50"
           >
             {data.todayCheckin?.is_sick_day && selectedDate === todayIso
               ? 'Sick day on'

@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   Info,
   Lightbulb,
+  Loader2,
   Plus,
   Scale,
   Trash2,
@@ -11,6 +12,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -77,6 +79,7 @@ export function WeightTab({
   const unitLabel = isImperial ? 'lb' : 'kg';
   const [range, setRange] = useState<WeightRange>('1M');
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDeleteEntry, setPendingDeleteEntry] = useState<WeightLog | null>(null);
 
   const fullTrend = useMemo(
     () => computeWeightEwmaTrend(weightHistory),
@@ -551,17 +554,41 @@ export function WeightTab({
                 <button
                   type="button"
                   disabled={deletingId === entry.id}
-                  onClick={() => void handleDeleteWeight(entry.id)}
+                  onClick={() => setPendingDeleteEntry(entry)}
                   aria-label={`Delete weigh-in on ${entry.log_date}`}
                   className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  {deletingId === entry.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
                 </button>
               </div>
             ))}
           </div>
         </Card>
       ) : null}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteEntry)}
+        title="Delete weigh-in?"
+        description={
+          pendingDeleteEntry
+            ? `Remove ${formatWeight(pendingDeleteEntry.weight_kg, isImperial)} logged on ${formatHeaderDate(pendingDeleteEntry.log_date)}?`
+            : ''
+        }
+        confirmLabel="Delete"
+        loadingLabel="Deleting..."
+        loading={Boolean(deletingId)}
+        onConfirm={async () => {
+          if (!pendingDeleteEntry) return;
+          const id = pendingDeleteEntry.id;
+          setPendingDeleteEntry(null);
+          await handleDeleteWeight(id);
+        }}
+        onClose={() => setPendingDeleteEntry(null)}
+      />
     </div>
   );
 }

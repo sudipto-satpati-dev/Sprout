@@ -10,6 +10,7 @@ import {
   Dumbbell,
   Flame,
   Info,
+  Loader2,
   Lock,
   Megaphone,
   Plus,
@@ -24,6 +25,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -79,6 +81,10 @@ export function GroupDetailView({
   const [customCheerText, setCustomCheerText] = useState('');
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [pendingDeleteChallenge, setPendingDeleteChallenge] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
 
   const { data, isError, refetch } = useQuery({
     queryKey: ['group-detail', groupId, userId, todayIso],
@@ -233,6 +239,7 @@ export function GroupDetailView({
     setBusyAction(`del-chal:${challengeId}`);
     try {
       await deleteChallengeClient(challengeId);
+      setPendingDeleteChallenge(null);
       await invalidateDetail();
     } catch (err) {
       setActionError(
@@ -687,10 +694,20 @@ export function GroupDetailView({
                           type="button"
                           aria-label={`Delete challenge ${chal.title}`}
                           disabled={busyAction === `del-chal:${chal.id}`}
-                          onClick={() => handleDeleteChallenge(chal.id)}
-                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          onClick={() => {
+                            setActionError(null);
+                            setPendingDeleteChallenge({
+                              id: chal.id,
+                              title: chal.title,
+                            });
+                          }}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          {busyAction === `del-chal:${chal.id}` ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
                         </button>
                       ) : null}
                     </div>
@@ -1012,6 +1029,32 @@ export function GroupDetailView({
           </div>
         </BottomSheetBackdrop>
       ) : null}
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteChallenge)}
+        title="Delete challenge?"
+        description={
+          pendingDeleteChallenge
+            ? `Remove "${pendingDeleteChallenge.title}" from this group? This cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete challenge"
+        loadingLabel="Deleting..."
+        loading={
+          Boolean(pendingDeleteChallenge) &&
+          busyAction === `del-chal:${pendingDeleteChallenge?.id}`
+        }
+        error={actionError}
+        onConfirm={() => {
+          if (pendingDeleteChallenge) {
+            void handleDeleteChallenge(pendingDeleteChallenge.id);
+          }
+        }}
+        onClose={() => {
+          setActionError(null);
+          setPendingDeleteChallenge(null);
+        }}
+      />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import {
   Clock,
   Dumbbell,
   ListChecks,
+  Loader2,
   Pencil,
   Play,
   Plus,
@@ -17,6 +18,7 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, useSyncExternalStore, type WheelEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -354,7 +356,14 @@ export function WorkoutsHomeView({
               className="w-full"
             >
               <Sparkles className="h-4 w-4" />
-              {seedingStarters ? 'Adding...' : 'Add starter templates'}
+              {seedingStarters ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Adding...
+                </>
+              ) : (
+                'Add starter templates'
+              )}
             </Button>
             <Button asChild variant="secondary" className="w-full">
               <Link href="/workouts/active?fresh=1">
@@ -575,7 +584,14 @@ export function WorkoutsHomeView({
         </div>
 
         {data.sessions.length === 0 ? (
-          <Card className="p-5 text-center space-y-2">
+          <Card className="p-5 text-center space-y-2.5">
+            <Image
+              src="/empty-states/no-workouts-yet.png"
+              alt="No workouts logged yet"
+              width={112}
+              height={112}
+              className="mx-auto h-24 w-24 object-contain"
+            />
             <p className="text-sm font-semibold text-foreground">
               No workouts logged yet
             </p>

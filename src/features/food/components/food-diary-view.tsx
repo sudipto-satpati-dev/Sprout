@@ -18,10 +18,12 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
 import { CalendarSheet } from '@/components/shared/calendar-sheet';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -96,6 +98,11 @@ export function FoodDiaryView({
   } | null>(null);
   const [editQty, setEditQty] = useState<number>(1);
   const [savingEdit, setSavingEdit] = useState(false);
+  const [deletingItemId, setDeletingItemId] = useState<string | null>(null);
+  const [pendingDeleteTarget, setPendingDeleteTarget] = useState<{
+    meal: MealEnum;
+    item: DiaryItemView;
+  } | null>(null);
 
   const diaryQuery = useQuery({
     queryKey: ['diary', userId, selectedDate],
@@ -175,10 +182,13 @@ export function FoodDiaryView({
     } catch {
       queryClient.setQueryData(queryKey, previous);
       saveDiarySnapshot(userId, selectedDate, previous);
+    } finally {
+      setDeletingItemId(null);
     }
   }
 
   async function handleDeleteItem(meal: MealEnum, itemId: string) {
+    setDeletingItemId(itemId);
     const queryKey = ['diary', userId, selectedDate];
     const previous = queryClient.getQueryData<DiaryDayData>(queryKey) ?? diary;
 
@@ -205,6 +215,8 @@ export function FoodDiaryView({
     } catch {
       queryClient.setQueryData(queryKey, previous);
       saveDiarySnapshot(userId, selectedDate, previous);
+    } finally {
+      setDeletingItemId(null);
     }
   }
 
@@ -566,6 +578,25 @@ export function FoodDiaryView({
       ) : (
         /* Four Meal Cards */
         <div className="space-y-3">
+          {MEAL_ORDER.every((m) => diary.meals[m.id].items.length === 0) ? (
+            <Card className="flex items-center gap-3.5 p-4">
+              <Image
+                src="/empty-states/no-meals-logged.png"
+                alt="No meals logged yet"
+                width={72}
+                height={72}
+                className="h-16 w-16 shrink-0 object-contain"
+              />
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-sm font-bold text-foreground">
+                  No meals logged yet
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Tap Add food above or pick a meal slot below to start logging.
+                </p>
+              </div>
+            </Card>
+          ) : null}
           {MEAL_ORDER.map(({ id: mealId, label }) => {
             const group = diary.meals[mealId];
             return (
@@ -664,11 +695,18 @@ export function FoodDiaryView({
                           </button>
                           <button
                             type="button"
-                            onClick={() => void handleDeleteItem(mealId, item.id)}
+                            disabled={deletingItemId === item.id}
+                            onClick={() =>
+                              setPendingDeleteTarget({ meal: mealId, item })
+                            }
                             aria-label={`Delete ${item.name}`}
-                            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                            className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            {deletingItemId === item.id ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-3.5 w-3.5" />
+                            )}
                           </button>
                         </div>
                       </div>
@@ -817,10 +855,11 @@ export function FoodDiaryView({
                 type="button"
                 variant="destructive"
                 size="sm"
+                disabled={savingEdit || Boolean(deletingItemId)}
                 onClick={() => {
                   const target = editingTarget;
                   setEditingTarget(null);
-                  void handleDeleteItem(target.meal, target.item.id);
+                  setPendingDeleteTarget(target);
                 }}
               >
                 <Trash2 className="h-4 w-4" />
@@ -844,6 +883,22 @@ export function FoodDiaryView({
         selectedDate={selectedDate}
         todayIso={todayIso}
         onSelectDate={setSelectedDate}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteTarget)}
+        title={`Delete "${pendingDeleteTarget?.item.name ?? 'food item'}"?`}
+        description="This removes the item from your meal log for this day."
+        confirmLabel="Delete"
+        loadingLabel="Deleting..."
+        loading={Boolean(deletingItemId)}
+        onConfirm={async () => {
+          if (!pendingDeleteTarget) return;
+          const target = pendingDeleteTarget;
+          setPendingDeleteTarget(null);
+          await handleDeleteItem(target.meal, target.item.id);
+        }}
+        onClose={() => setPendingDeleteTarget(null)}
       />
     </div>
   );

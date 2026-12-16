@@ -20,6 +20,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -263,6 +264,8 @@ export function ActiveWorkoutView({
   const [restSecondsLeft, setRestSecondsLeft] = useState<number | null>(null);
   const [finishing, setFinishing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+  const [pendingRemoveExIdx, setPendingRemoveExIdx] = useState<number | null>(null);
 
   // Initialize from localStorage draft or template/fresh params via animation frame
   // (Strict-Mode safe: checks prev.draft inside state updater so cancelled mounts don't lock out init)
@@ -885,7 +888,10 @@ export function ActiveWorkoutView({
                       </Link>
                       <button
                         type="button"
-                        onClick={() => handleRemoveExercise(exIdx)}
+                        onClick={() => {
+                          setOpenMenuExerciseIdx(null);
+                          setPendingRemoveExIdx(exIdx);
+                        }}
                         className="flex w-full items-center gap-2 rounded-[10px] px-3 py-2 text-left text-xs font-medium text-destructive hover:bg-destructive/10"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1064,7 +1070,7 @@ export function ActiveWorkoutView({
 
           <button
             type="button"
-            onClick={handleDiscardWorkout}
+            onClick={() => setConfirmDiscardOpen(true)}
             className="flex min-h-[44px] w-full items-center justify-center text-xs font-semibold text-destructive hover:underline"
           >
             Discard workout
@@ -1140,6 +1146,33 @@ export function ActiveWorkoutView({
           saveWorkoutsSnapshot(userId, next);
         }}
         onConfirmSelection={handleAddExercises}
+      />
+
+      <ConfirmDialog
+        open={confirmDiscardOpen}
+        title="Discard this workout?"
+        description="Your logged sets and elapsed timer for this in-progress session will be cleared."
+        confirmLabel="Discard"
+        icon="warning"
+        onConfirm={() => {
+          setConfirmDiscardOpen(false);
+          handleDiscardWorkout();
+        }}
+        onClose={() => setConfirmDiscardOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={pendingRemoveExIdx !== null}
+        title="Remove exercise?"
+        description="Remove this exercise and its sets from the current workout?"
+        confirmLabel="Remove"
+        onConfirm={() => {
+          if (pendingRemoveExIdx !== null) {
+            handleRemoveExercise(pendingRemoveExIdx);
+          }
+          setPendingRemoveExIdx(null);
+        }}
+        onClose={() => setPendingRemoveExIdx(null)}
       />
     </div>
   );

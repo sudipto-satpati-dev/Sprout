@@ -17,6 +17,7 @@ import {
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { EmptyState } from '@/components/shared/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -81,6 +82,10 @@ export function GroupsHomeView({
     () => new Set(),
   );
   const [showRequestsList, setShowRequestsList] = useState(false);
+  const [pendingCancelFriendship, setPendingCancelFriendship] = useState<{
+    id: string;
+    username: string;
+  } | null>(null);
 
   const { data, isError, refetch } = useQuery({
     queryKey: ['groups-home', userId, todayIso],
@@ -700,9 +705,14 @@ export function GroupsHomeView({
                     </span>
                     <button
                       type="button"
-                      onClick={() => handleRemoveFriendship(req.friendshipId)}
+                      onClick={() =>
+                        setPendingCancelFriendship({
+                          id: req.friendshipId,
+                          username: req.username,
+                        })
+                      }
                       disabled={busyFriendId === req.friendshipId}
-                      className="min-h-[44px] px-3 text-xs font-semibold text-muted-foreground hover:text-destructive"
+                      className="min-h-[44px] px-3 text-xs font-semibold text-muted-foreground hover:text-destructive disabled:opacity-50"
                     >
                       Cancel
                     </button>
@@ -731,6 +741,25 @@ export function GroupsHomeView({
           void refreshHome();
           router.push(`/groups/${groupId}`);
         }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingCancelFriendship)}
+        title={`Cancel request to @${pendingCancelFriendship?.username ?? 'user'}?`}
+        description="You can send a new friend request anytime."
+        confirmLabel="Cancel request"
+        loadingLabel="Cancelling..."
+        loading={Boolean(
+          pendingCancelFriendship &&
+            busyFriendId === pendingCancelFriendship.id,
+        )}
+        onConfirm={async () => {
+          if (!pendingCancelFriendship) return;
+          const id = pendingCancelFriendship.id;
+          setPendingCancelFriendship(null);
+          await handleRemoveFriendship(id);
+        }}
+        onClose={() => setPendingCancelFriendship(null)}
       />
     </div>
   );

@@ -1,9 +1,11 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Droplets, Flame, Plus, Settings2, Trash2 } from 'lucide-react';
+import { ArrowLeft, Droplets, Flame, Loader2, Plus, Settings2, Trash2 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -53,6 +55,12 @@ export function WaterTrackerView({
   const [customOpen, setCustomOpen] = useState(false);
   const [customAmount, setCustomAmount] = useState(isImperial ? '12' : '350');
   const [statusNote, setStatusNote] = useState<string | null>(null);
+  const [addingWater, setAddingWater] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pendingDeleteEntry, setPendingDeleteEntry] = useState<{
+    id: string;
+    amount_ml: number;
+  } | null>(null);
 
   const waterQuery = useQuery({
     queryKey: ['water', userId, todayIso],
@@ -68,6 +76,8 @@ export function WaterTrackerView({
       : 0;
 
   async function handleAddWater(amountMl: number) {
+    if (addingWater) return;
+    setAddingWater(true);
     const safeMl = Math.min(3000, Math.max(1, Math.round(amountMl)));
     const id = generateUuid();
     const createdAt = new Date().toISOString();
@@ -114,14 +124,20 @@ export function WaterTrackerView({
     } catch {
       queryClient.setQueryData(queryKey, previous);
       saveWaterSnapshot(userId, todayIso, previous);
+    } finally {
+      setAddingWater(false);
     }
   }
 
   async function handleDeleteWater(id: string) {
+    setDeletingId(id);
     const queryKey = ['water', userId, todayIso];
     const previous = queryClient.getQueryData<WaterDayData>(queryKey) ?? water;
     const target = previous.logs.find((l) => l.id === id);
-    if (!target) return;
+    if (!target) {
+      setDeletingId(null);
+      return;
+    }
 
     const nextTotal = Math.max(0, previous.totalMl - target.amount_ml);
     const optimistic: WaterDayData = {
@@ -144,6 +160,8 @@ export function WaterTrackerView({
     } catch {
       queryClient.setQueryData(queryKey, previous);
       saveWaterSnapshot(userId, todayIso, previous);
+    } finally {
+      setDeletingId(null);
     }
   }
 
@@ -217,8 +235,9 @@ export function WaterTrackerView({
           <button
             key={ml}
             type="button"
+            disabled={addingWater}
             onClick={() => void handleAddWater(ml)}
-            className="min-h-[44px] rounded-full border border-border bg-card px-2 text-xs font-semibold text-foreground shadow-xs hover:border-sky hover:bg-sky-soft/40 active:scale-95 transition-all"
+            className="min-h-[44px] rounded-full border border-border bg-card px-2 text-xs font-semibold text-foreground shadow-xs hover:border-sky hover:bg-sky-soft/40 active:scale-95 transition-all disabled:opacity-60"
           >
             +{isImperial ? `${mlToFlOz(ml)} oz` : `${ml} ml`}
           </button>
@@ -248,8 +267,8 @@ export function WaterTrackerView({
           <span className="text-xs font-semibold text-muted-foreground shrink-0">
             {isImperial ? 'fl oz' : 'ml'}
           </span>
-          <Button type="button" size="sm" onClick={handleCustomSubmit}>
-            Add
+          <Button type="button" size="sm" disabled={addingWater} onClick={handleCustomSubmit}>
+            {addingWater ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add'}
           </Button>
         </Card>
       ) : null}
@@ -328,9 +347,18 @@ export function WaterTrackerView({
         <h3 className="text-sm font-bold text-foreground">Today&apos;s log</h3>
 
         {water.logs.length === 0 ? (
-          <p className="text-xs text-muted-foreground py-2">
-            No water logged today yet. Tap a quick-add button above to start!
-          </p>
+          <div className="flex flex-col items-center gap-2 py-4 text-center">
+            <Image
+              src="/empty-states/water.png"
+              alt="No water logged today"
+              width={112}
+              height={112}
+              className="h-24 w-24 object-contain"
+            />
+            <p className="text-xs text-muted-foreground">
+              No water logged today yet. Tap a quick-add button above to start!
+            </p>
+          </div>
         ) : (
           <div className="divide-y divide-border/60">
             {water.logs.map((entry) => {
@@ -355,11 +383,21 @@ export function WaterTrackerView({
 
                   <button
                     type="button"
-                    onClick={() => void handleDeleteWater(entry.id)}
+                    disabled={deletingId === entry.id}
+                    onClick={() =>
+                      setPendingDeleteEntry({
+                        id: entry.id,
+                        amount_ml: entry.amount_ml,
+                      })
+                    }
                     aria-label={`Delete ${entry.amount_ml} ml entry`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    {deletingId === entry.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               );
@@ -367,6 +405,26 @@ export function WaterTrackerView({
           </div>
         )}
       </Card>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteEntry)}
+        title="Delete water log?"
+        description={
+          pendingDeleteEntry
+            ? `Remove ${formatVolume(pendingDeleteEntry.amount_ml, isImperial)} from today's hydration log?`
+            : ''
+        }
+        confirmLabel="Delete"
+        loadingLabel="Deleting..."
+        loading={Boolean(deletingId)}
+        onConfirm={async () => {
+          if (!pendingDeleteEntry) return;
+          const id = pendingDeleteEntry.id;
+          setPendingDeleteEntry(null);
+          await handleDeleteWater(id);
+        }}
+        onClose={() => setPendingDeleteEntry(null)}
+      />
     </div>
   );
 }

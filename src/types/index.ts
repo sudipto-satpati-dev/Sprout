@@ -85,6 +85,7 @@ export type ItemSourceEnum = Database['public']['Enums']['item_source_t'];
 export type MealEnum = Database['public']['Enums']['meal_t'];
 export type HabitStatusEnum = Database['public']['Enums']['habit_status_t'];
 export type GroupRoleEnum = Database['public']['Enums']['group_role_t'];
+export type AppRoleEnum = Database['public']['Enums']['app_role_t'];
 export type UnitSystem = 'metric' | 'imperial';
 export type ThemePreference = 'light' | 'dark' | 'system';
 

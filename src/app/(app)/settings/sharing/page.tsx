@@ -1,5 +1,6 @@
-import { ArrowLeft, ChevronRight, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Lock } from 'lucide-react';
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Card } from '@/components/ui/card';
@@ -56,7 +57,13 @@ export default async function SettingsSharingPage() {
 
       {groupSharing.length === 0 ? (
         <Card className="space-y-3 p-5 text-center">
-          <ShieldCheck className="mx-auto h-8 w-8 text-brand-text" />
+          <Image
+            src="/empty-states/groups-and-friends.png"
+            alt="No groups joined yet"
+            width={112}
+            height={112}
+            className="mx-auto h-24 w-24 object-contain"
+          />
           <p className="text-sm font-semibold text-foreground">
             You haven&apos;t joined any groups yet
           </p>

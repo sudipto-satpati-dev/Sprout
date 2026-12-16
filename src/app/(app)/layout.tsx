@@ -9,6 +9,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const userContext = profile
     ? {
         userId: profile.id,
+        username: profile.username,
+        displayName: profile.display_name,
+        avatarUrl: profile.avatar_url,
+        role: profile.role,
         todayIso: getUserLocalDate(profile.timezone),
         unitSystem: (profile.unit_system === 'imperial' ? 'imperial' : 'metric') as
           'metric' | 'imperial',

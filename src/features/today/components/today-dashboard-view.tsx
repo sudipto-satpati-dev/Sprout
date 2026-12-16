@@ -131,6 +131,8 @@ export function TodayDashboardView({
   const isImperial = unitSystem === 'imperial';
   const [weightSheetOpen, setWeightSheetOpen] = useState(false);
   const [checkinSheetOpen, setCheckinSheetOpen] = useState(false);
+  const [addingWater, setAddingWater] = useState(false);
+  const [busyHabitId, setBusyHabitId] = useState<string | null>(null);
 
   const diaryQuery = useQuery({
     queryKey: ['diary', userId, todayIso],
@@ -256,6 +258,8 @@ export function TodayDashboardView({
   );
 
   async function toggleTodayBooleanHabit(habit: Habit, existingLog: HabitLog | null) {
+    if (busyHabitId === habit.id) return;
+    setBusyHabitId(habit.id);
     const queryKey = ['habits', userId];
     const previous = queryClient.getQueryData<HabitsOverviewData>(queryKey) ?? habitsData;
     const isDone = isHabitLogCompleted(habit, existingLog ?? undefined);
@@ -275,6 +279,8 @@ export function TodayDashboardView({
       } catch {
         queryClient.setQueryData(queryKey, previous);
         saveHabitsSnapshot(userId, previous);
+      } finally {
+        setBusyHabitId(null);
       }
       return;
     }
@@ -313,6 +319,8 @@ export function TodayDashboardView({
     } catch {
       queryClient.setQueryData(queryKey, previous);
       saveHabitsSnapshot(userId, previous);
+    } finally {
+      setBusyHabitId(null);
     }
   }
 
@@ -338,6 +346,8 @@ export function TodayDashboardView({
   }, [weight.history]);
 
   async function handleQuickAddWater() {
+    if (addingWater) return;
+    setAddingWater(true);
     const amountMl = 250;
     const id = generateUuid();
     const createdAt = new Date().toISOString();
@@ -378,6 +388,8 @@ export function TodayDashboardView({
     } catch {
       queryClient.setQueryData(queryKey, previous);
       saveWaterSnapshot(userId, todayIso, previous);
+    } finally {
+      setAddingWater(false);
     }
   }
 
@@ -569,10 +581,13 @@ export function TodayDashboardView({
 
           <button
             type="button"
+            disabled={addingWater}
             onClick={() => void handleQuickAddWater()}
-            className="min-h-[40px] w-full rounded-full bg-sky-soft px-3 text-xs font-bold text-sky-800 dark:text-sky hover:opacity-90 active:scale-95 transition-all"
+            className="min-h-[40px] w-full rounded-full bg-sky-soft px-3 text-xs font-bold text-sky-800 dark:text-sky hover:opacity-90 active:scale-95 transition-all disabled:opacity-60"
           >
-            +{isImperial ? `${mlToFlOz(250)} fl oz` : '250 ml'}
+            {addingWater
+              ? 'Adding...'
+              : `+${isImperial ? `${mlToFlOz(250)} fl oz` : '250 ml'}`}
           </button>
         </Card>
 
@@ -727,13 +742,14 @@ export function TodayDashboardView({
                     ) : (
                       <button
                         type="button"
+                        disabled={busyHabitId === habit.id}
                         onClick={() => void toggleTodayBooleanHabit(habit, todayLog)}
                         aria-label={
                           isDone ? `Uncheck ${habit.name}` : `Complete ${habit.name}`
                         }
                         aria-pressed={isDone}
                         className={cn(
-                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-95',
+                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 transition-all active:scale-95 disabled:opacity-60',
                           isDone
                             ? 'border-emerald bg-emerald text-[#043927]'
                             : isProtected

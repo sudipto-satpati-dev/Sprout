@@ -1,8 +1,9 @@
 'use client';
 
-import { Trash2, X } from 'lucide-react';
+import { Loader2, Trash2, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { shoppingItemInputSchema } from '@/features/cook/schemas';
@@ -51,6 +52,7 @@ export function ShoppingItemSheet({
   );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   if (!open || !item) return null;
 
@@ -202,19 +204,15 @@ export function ShoppingItemSheet({
             type="button"
             variant="outline"
             disabled={saving}
-            onClick={async () => {
-              setSaving(true);
-              try {
-                await onDelete(activeItem.id);
-                onOpenChange(false);
-              } finally {
-                setSaving(false);
-              }
-            }}
+            onClick={() => setConfirmDeleteOpen(true)}
             aria-label="Delete shopping item"
             className="h-12 rounded-full px-4 text-destructive hover:bg-destructive/10"
           >
-            <Trash2 className="h-4 w-4" />
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Trash2 className="h-4 w-4" />
+            )}
           </Button>
 
           <Button
@@ -226,6 +224,26 @@ export function ShoppingItemSheet({
           </Button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen}
+        title={`Remove "${activeItem.name}"?`}
+        description="This deletes the item from your shopping list."
+        confirmLabel="Remove"
+        loadingLabel="Removing..."
+        loading={saving}
+        onConfirm={async () => {
+          setSaving(true);
+          try {
+            await onDelete(activeItem.id);
+            setConfirmDeleteOpen(false);
+            onOpenChange(false);
+          } finally {
+            setSaving(false);
+          }
+        }}
+        onClose={() => setConfirmDeleteOpen(false)}
+      />
     </BottomSheetBackdrop>
   );
 }

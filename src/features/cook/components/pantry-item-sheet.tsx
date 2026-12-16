@@ -1,8 +1,9 @@
 'use client';
 
-import { Trash2, X } from 'lucide-react';
+import { Loader2, Trash2, X } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { BottomSheetBackdrop } from '@/components/shared/bottom-sheet-backdrop';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { pantryItemFormSchema } from '@/features/cook/schemas';
@@ -58,6 +59,7 @@ export function PantryItemSheet({
   const [isStaple, setIsStaple] = useState(Boolean(item?.is_staple));
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   if (!open) return null;
 
@@ -283,19 +285,15 @@ export function PantryItemSheet({
               type="button"
               variant="outline"
               disabled={saving}
-              onClick={async () => {
-                setSaving(true);
-                try {
-                  await onDelete(item.id);
-                  onOpenChange(false);
-                } finally {
-                  setSaving(false);
-                }
-              }}
+              onClick={() => setConfirmDeleteOpen(true)}
               aria-label="Delete pantry item"
               className="h-12 rounded-full px-4 text-destructive hover:bg-destructive/10"
             >
-              <Trash2 className="h-4 w-4" />
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Trash2 className="h-4 w-4" />
+              )}
             </Button>
           ) : null}
 
@@ -308,6 +306,27 @@ export function PantryItemSheet({
           </Button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={confirmDeleteOpen && Boolean(item)}
+        title={`Remove "${item?.name ?? 'item'}"?`}
+        description="This removes the ingredient from your pantry."
+        confirmLabel="Remove"
+        loadingLabel="Removing..."
+        loading={saving}
+        onConfirm={async () => {
+          if (!item || !onDelete) return;
+          setSaving(true);
+          try {
+            await onDelete(item.id);
+            setConfirmDeleteOpen(false);
+            onOpenChange(false);
+          } finally {
+            setSaving(false);
+          }
+        }}
+        onClose={() => setConfirmDeleteOpen(false)}
+      />
     </BottomSheetBackdrop>
   );
 }

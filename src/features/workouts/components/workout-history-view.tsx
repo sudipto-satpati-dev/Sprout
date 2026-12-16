@@ -5,11 +5,14 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Loader2,
   Trash2,
   Trophy,
 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import {
@@ -81,6 +84,10 @@ export function WorkoutHistoryView({
   }, [data.sessions, weekDates]);
 
   const maxSets = Math.max(1, ...muscleVolume.map((m) => m.sets));
+  const [pendingDeleteSession, setPendingDeleteSession] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   async function handleDeleteSession(sessionId: string) {
     setDeletingId(sessionId);
@@ -184,7 +191,14 @@ export function WorkoutHistoryView({
         <h2 className="text-base font-bold text-foreground">All sessions</h2>
 
         {data.sessions.length === 0 ? (
-          <Card className="p-6 text-center space-y-2">
+          <Card className="p-6 text-center space-y-2.5">
+            <Image
+              src="/empty-states/no-workouts-yet.png"
+              alt="No workouts logged yet"
+              width={112}
+              height={112}
+              className="mx-auto h-24 w-24 object-contain"
+            />
             <p className="text-sm font-semibold text-foreground">No workouts yet</p>
             <p className="text-xs text-muted-foreground">
               Completed workouts will appear here with duration, volume, and PRs.
@@ -226,11 +240,20 @@ export function WorkoutHistoryView({
                     <button
                       type="button"
                       disabled={deletingId === session.id}
-                      onClick={() => void handleDeleteSession(session.id)}
+                      onClick={() =>
+                        setPendingDeleteSession({
+                          id: session.id,
+                          name: session.name,
+                        })
+                      }
                       aria-label={`Delete ${session.name}`}
-                      className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      className="flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      {deletingId === session.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
                     </button>
                   </div>
                 </Card>
@@ -239,6 +262,22 @@ export function WorkoutHistoryView({
           </div>
         )}
       </section>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteSession)}
+        title={`Delete "${pendingDeleteSession?.name ?? 'workout'}"?`}
+        description="This permanently deletes the logged session and its sets."
+        confirmLabel="Delete session"
+        loadingLabel="Deleting..."
+        loading={Boolean(deletingId)}
+        onConfirm={async () => {
+          if (!pendingDeleteSession) return;
+          const id = pendingDeleteSession.id;
+          setPendingDeleteSession(null);
+          await handleDeleteSession(id);
+        }}
+        onClose={() => setPendingDeleteSession(null)}
+      />
     </div>
   );
 }
