@@ -130,6 +130,15 @@ interface BottomNavProps {
   isAdmin?: boolean;
 }
 
+function getBottomTabClass(active: boolean): string {
+  return cn(
+    'relative flex min-h-[46px] min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-2xl border border-transparent px-3.5 py-1.5 transition-all duration-200 ease-out active:scale-95',
+    active
+      ? 'glass-nav-pill-active text-brand-text font-semibold'
+      : 'text-muted-foreground font-medium hover:bg-foreground/[0.04] hover:text-foreground',
+  );
+}
+
 export function BottomNav({ isAdmin = false }: BottomNavProps) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -313,13 +322,14 @@ export function BottomNav({ isAdmin = false }: BottomNavProps) {
 
       <nav
         aria-label="Primary navigation"
-        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/60 bg-card/95 backdrop-blur-md safe-bottom"
+        className="glass-nav-bar fixed bottom-0 left-0 right-0 z-50 safe-bottom"
       >
-        <div className="mx-auto flex max-w-md items-center justify-around px-2 py-1.5">
+        <div className="mx-auto flex max-w-md items-center justify-around gap-1 px-2.5 py-1.5">
           {NAV_TABS.map(({ href, label, icon: Icon }) => {
             const isActive =
               (pathname === href || pathname.startsWith(`${href}/`)) &&
               !(href === '/food' && pathname.startsWith('/food/database'));
+            const selected = isActive && !menuOpen;
 
             return (
               <Link
@@ -327,14 +337,15 @@ export function BottomNav({ isAdmin = false }: BottomNavProps) {
                 href={href}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => setMenuOpen(false)}
-                className={cn(
-                  'flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full px-3.5 py-1.5 transition-all duration-150 active:scale-95',
-                  isActive && !menuOpen
-                    ? 'bg-emerald text-[#043927] font-semibold shadow-xs'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground font-medium',
-                )}
+                className={getBottomTabClass(selected)}
               >
-                <Icon className="h-5 w-5 shrink-0" strokeWidth={isActive ? 2.1 : 1.75} />
+                <Icon
+                  className={cn(
+                    'h-5 w-5 shrink-0 transition-transform duration-200',
+                    selected && 'scale-[1.06]',
+                  )}
+                  strokeWidth={selected ? 2.15 : 1.75}
+                />
                 <span className="text-[11px] leading-[14px] tracking-[0.01em]">
                   {label}
                 </span>
@@ -349,14 +360,14 @@ export function BottomNav({ isAdmin = false }: BottomNavProps) {
             aria-controls="more-nav-drawer"
             aria-haspopup="dialog"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className={cn(
-              'flex min-h-[44px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-full px-3.5 py-1.5 transition-all duration-150 active:scale-95',
-              menuOpen || isMoreRouteActive
-                ? 'bg-emerald text-[#043927] font-semibold shadow-xs'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground font-medium',
-            )}
+            className={getBottomTabClass(menuOpen || isMoreRouteActive)}
           >
-            <span className="relative flex h-5 w-5 items-center justify-center">
+            <span
+              className={cn(
+                'relative flex h-5 w-5 items-center justify-center transition-transform duration-200',
+                (menuOpen || isMoreRouteActive) && 'scale-[1.06]',
+              )}
+            >
               <Menu
                 className={cn(
                   'h-5 w-5 transition-all duration-200',

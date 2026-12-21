@@ -16,6 +16,14 @@ export const profileUpdateSchema = z.object({
   username: usernameSchema,
   diet: dietSchema,
   timezone: z.string().trim().min(1).max(100),
+  avatarUrl: z
+    .string()
+    .trim()
+    .url('Invalid avatar URL.')
+    .max(2048)
+    .refine((value) => /^https?:\/\//i.test(value), 'Avatar URL must use HTTP or HTTPS.')
+    .nullable()
+    .optional(),
 });
 
 export const goalsUpdateSchema = z.object({

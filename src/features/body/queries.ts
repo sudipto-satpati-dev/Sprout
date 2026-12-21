@@ -10,6 +10,7 @@ import type { BodyPageData, ProgressPhotoView } from '@/features/body/types';
 import { enqueueMutation } from '@/lib/offline/queue';
 import { isLikelyNetworkError } from '@/lib/offline/sync';
 import { createClient } from '@/lib/supabase/client';
+import { resizeImageToJpeg } from '@/lib/utils/image';
 import { generateUuid } from '@/lib/utils/uuid';
 import type { BodyMeasurement, ProgressPhoto, WeightLog } from '@/types';
 
@@ -257,44 +258,7 @@ export async function resizeProgressPhoto(
   file: File,
   maxDimension = MAX_PROGRESS_PHOTO_DIMENSION_PX,
 ): Promise<Blob> {
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new Error('Could not read the selected image.'));
-      el.src = objectUrl;
-    });
-
-    const srcW = img.naturalWidth || img.width;
-    const srcH = img.naturalHeight || img.height;
-    if (!srcW || !srcH) {
-      throw new Error('Selected image has invalid dimensions.');
-    }
-
-    const scale = Math.min(1, maxDimension / Math.max(srcW, srcH));
-    const targetW = Math.max(1, Math.round(srcW * scale));
-    const targetH = Math.max(1, Math.round(srcH * scale));
-
-    const canvas = document.createElement('canvas');
-    canvas.width = targetW;
-    canvas.height = targetH;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      throw new Error('Canvas 2D context is unavailable.');
-    }
-    ctx.drawImage(img, 0, 0, targetW, targetH);
-
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/jpeg', 0.85),
-    );
-    if (!blob) {
-      throw new Error('Could not process image.');
-    }
-    return blob;
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
+  return resizeImageToJpeg(file, { maxDimension, quality: 0.85 });
 }
 
 export async function uploadProgressPhoto(

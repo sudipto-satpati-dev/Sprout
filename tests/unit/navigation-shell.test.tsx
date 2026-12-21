@@ -80,7 +80,10 @@ describe('Navigation shell (TopBar profile avatar & BottomNav More menu)', () =>
     mockPathname = '/today';
     render(<BottomNav isAdmin />);
 
-    expect(screen.getByRole('link', { name: 'Today' })).toHaveAttribute('href', '/today');
+    const todayLink = screen.getByRole('link', { name: 'Today' });
+    expect(todayLink).toHaveAttribute('href', '/today');
+    expect(todayLink).toHaveAttribute('aria-current', 'page');
+    expect(todayLink.className).toContain('glass-nav-pill-active');
     expect(screen.getByRole('link', { name: 'Food' })).toHaveAttribute('href', '/food');
     expect(screen.getByRole('link', { name: 'Workouts' })).toHaveAttribute(
       'href',

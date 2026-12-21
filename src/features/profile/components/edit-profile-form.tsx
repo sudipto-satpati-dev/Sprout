@@ -1,9 +1,9 @@
 'use client';
 
-import { ArrowLeft, Check, Globe, Loader2 } from 'lucide-react';
+import { ArrowLeft, Camera, Check, Globe, Loader2, Trash2, User } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,7 @@ import {
   UsernameField,
   type UsernameAvailabilityStatus,
 } from '@/features/auth/components/username-field';
+import { removeUserAvatar, uploadUserAvatar } from '@/features/profile/avatar';
 import { profileUpdateSchema } from '@/features/profile/schemas';
 import type { DietType } from '@/lib/nutrition';
 import { createClient } from '@/lib/supabase/client';
@@ -31,8 +32,24 @@ const DIET_OPTIONS: { value: DietType; label: string }[] = [
   { value: 'other', label: 'Other' },
 ];
 
+function getInitials(displayName?: string | null, username?: string | null): string {
+  const source = (displayName?.trim() || username?.trim() || '').trim();
+  if (!source) return '';
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0]?.[0] ?? ''}${parts[1]?.[0] ?? ''}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
 export function EditProfileForm({ profile }: EditProfileFormProps) {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatar_url ?? null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [avatarMessage, setAvatarMessage] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState(profile.display_name ?? '');
   const [username, setUsername] = useState(profile.username);
   const [diet, setDiet] = useState<DietType>(profile.diet ?? 'omnivore');
@@ -47,6 +64,62 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  async function handleAvatarChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || avatarBusy) return;
+
+    const localPreview = URL.createObjectURL(file);
+    setPreviewUrl(localPreview);
+    setAvatarBusy(true);
+    setAvatarError(null);
+    setAvatarMessage(null);
+
+    try {
+      const nextUrl = await uploadUserAvatar(profile.id, file, avatarUrl);
+      setAvatarUrl(nextUrl);
+      setAvatarMessage('Photo updated');
+      router.refresh();
+    } catch (err) {
+      setAvatarError(
+        err instanceof Error
+          ? err.message
+          : 'Could not upload profile photo. Please try again.',
+      );
+    } finally {
+      setPreviewUrl(null);
+      setAvatarBusy(false);
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    if (!avatarUrl || avatarBusy) return;
+    setAvatarBusy(true);
+    setAvatarError(null);
+    setAvatarMessage(null);
+
+    try {
+      await removeUserAvatar(profile.id, avatarUrl);
+      setAvatarUrl(null);
+      setAvatarMessage('Photo removed');
+      router.refresh();
+    } catch (err) {
+      setAvatarError(
+        err instanceof Error
+          ? err.message
+          : 'Could not remove profile photo. Please try again.',
+      );
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFieldErrors({});
@@ -58,6 +131,7 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
       username,
       diet,
       timezone,
+      avatarUrl,
     });
 
     if (!parsed.success) {
@@ -100,6 +174,7 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
           username: parsed.data.username,
           diet: parsed.data.diet,
           timezone: parsed.data.timezone,
+          avatar_url: parsed.data.avatarUrl ?? null,
         })
         .eq('id', profile.id);
 
@@ -149,6 +224,82 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
       ) : null}
 
       <Card className="space-y-4 p-4">
+        <div className="border-b border-border/60 pb-4">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="sr-only"
+            aria-label="Upload profile photo"
+            onChange={handleAvatarChange}
+          />
+          <div className="flex items-center gap-4">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full ring-1 ring-border/70">
+              {previewUrl || avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={previewUrl ?? avatarUrl ?? ''}
+                  alt={displayName.trim() || `@${username}`}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-primary-soft text-xl font-bold text-brand-text">
+                  {getInitials(displayName, username) || (
+                    <User className="h-7 w-7" strokeWidth={1.75} />
+                  )}
+                </div>
+              )}
+              {avatarBusy ? (
+                <div
+                  aria-label="Uploading photo"
+                  className="absolute inset-0 flex items-center justify-center bg-black/45"
+                >
+                  <Loader2 className="h-5 w-5 animate-spin text-white" />
+                </div>
+              ) : null}
+            </div>
+
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={avatarBusy || saving}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Camera className="h-4 w-4" />
+                  {avatarUrl ? 'Change photo' : 'Upload photo'}
+                </Button>
+                {avatarUrl ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={avatarBusy || saving}
+                    onClick={handleRemoveAvatar}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Remove
+                  </Button>
+                ) : null}
+              </div>
+
+              {avatarError ? (
+                <p role="alert" className="text-xs font-medium text-destructive">
+                  {avatarError}
+                </p>
+              ) : avatarMessage ? (
+                <p className="text-xs font-medium text-brand-text">{avatarMessage}</p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  JPG, PNG, or WebP · Cropped to a square avatar
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+
         <div>
           <label
             htmlFor="edit-display-name"
@@ -235,7 +386,7 @@ export function EditProfileForm({ profile }: EditProfileFormProps) {
         </div>
       </Card>
 
-      <Button type="submit" disabled={saving} className="w-full">
+      <Button type="submit" disabled={saving || avatarBusy} className="w-full">
         {saving ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
