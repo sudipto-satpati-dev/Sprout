@@ -31,6 +31,7 @@ const COPY_MAPPINGS = [
     'assets/public/logo/sprout-statusbar-icon.png',
     'public/icons/sprout-statusbar-icon.png',
   ],
+  ['assets/brand/sprout-splash-screen-bg.png', 'public/icons/sprout-splash-screen.png'],
   // Empty states
   ['assets/public/empty-states/empty-pantry.png', 'public/empty-states/empty-pantry.png'],
   [
@@ -147,20 +148,7 @@ await sharp(appIconSrc)
   .png()
   .toFile(resolve(ICONS_OUT, 'apple-touch-icon.png'));
 
-// Sample corner pixel of app-icon.png for seamless maskable background fill
-const corner = await sharp(appIconSrc)
-  .extract({ left: 8, top: 8, width: 1, height: 1 })
-  .raw()
-  .toBuffer();
-
-const bg = {
-  r: corner[0] ?? 16,
-  g: corner[1] ?? 185,
-  b: corner[2] ?? 129,
-  alpha: 1,
-};
-
-// Maskable 512x512: keep core symbol inside central ~60% (308x308) safe zone
+// Maskable 512x512: white background with core emblem inside central ~60% safe zone
 const innerMaskBuffer = await sharp(trimmedLogoBuffer)
   .resize(320, 320, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
   .png()
@@ -171,12 +159,32 @@ await sharp({
     width: 512,
     height: 512,
     channels: 4,
-    background: bg,
+    background: { r: 255, g: 255, b: 255, alpha: 1 },
   },
 })
   .composite([{ input: innerMaskBuffer, gravity: 'center' }])
   .png()
   .toFile(resolve(ICONS_OUT, 'icon-maskable-512x512.png'));
+
+// iOS PWA launch splash screens from assets/brand/sprout-splash-screen-bg.png
+const SPLASH_OUT = resolve(ROOT, 'public/splash');
+mkdirSync(SPLASH_OUT, { recursive: true });
+const splashSrc = resolve(ROOT, 'assets/brand/sprout-splash-screen-bg.png');
+const IOS_SPLASH_SIZES = [
+  { name: 'iphone-1290x2796.png', width: 1290, height: 2796 },
+  { name: 'iphone-1179x2556.png', width: 1179, height: 2556 },
+  { name: 'iphone-1170x2532.png', width: 1170, height: 2532 },
+  { name: 'iphone-1125x2436.png', width: 1125, height: 2436 },
+  { name: 'iphone-828x1792.png', width: 828, height: 1792 },
+  { name: 'iphone-750x1334.png', width: 750, height: 1334 },
+];
+
+for (const spec of IOS_SPLASH_SIZES) {
+  await sharp(splashSrc)
+    .resize(spec.width, spec.height, { fit: 'cover', position: 'center' })
+    .png()
+    .toFile(resolve(SPLASH_OUT, spec.name));
+}
 
 // Favicons (16, 32, and .ico)
 const fav16 = await sharp(faviconSrc).resize(16, 16).png().toBuffer();
