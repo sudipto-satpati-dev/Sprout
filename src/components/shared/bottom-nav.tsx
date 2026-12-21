@@ -322,7 +322,7 @@ export function BottomNav({ isAdmin = false }: BottomNavProps) {
 
       <nav
         aria-label="Primary navigation"
-        className="glass-nav-bar fixed bottom-0 left-0 right-0 z-50 safe-bottom"
+        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/60 bg-card safe-bottom"
       >
         <div className="mx-auto flex max-w-md items-center justify-around gap-1 px-2.5 py-1.5">
           {NAV_TABS.map(({ href, label, icon: Icon }) => {
