@@ -18,6 +18,7 @@ const ROUTE_TITLES: [string, { title: string; subtitle?: string }][] = [
   ['/settings/preferences', { title: 'Units & theme' }],
   ['/settings/sharing', { title: 'Privacy & sharing' }],
   ['/settings/reminders', { title: 'Reminders' }],
+  ['/settings/security', { title: 'Password & security' }],
   ['/settings/data', { title: 'Data & account' }],
   ['/settings', { title: 'Settings' }],
   ['/notifications', { title: 'Notifications' }],

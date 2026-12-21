@@ -3,6 +3,11 @@ import { USERNAME_REGEX, usernameSchema } from '@/lib/nutrition';
 
 const emailSchema = z.string().trim().email('Enter a valid email address.');
 
+export const passwordFieldSchema = z
+  .string()
+  .min(8, 'Password must be at least 8 characters.')
+  .max(128, 'Password is too long.');
+
 export function parseLoginIdentifier(
   raw: string,
 ): { kind: 'email'; value: string } | { kind: 'username'; value: string } | null {
@@ -36,10 +41,7 @@ export const loginSchema = z.object({
 
 export const signupSchema = z.object({
   email: emailSchema,
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters.')
-    .max(128, 'Password is too long.'),
+  password: passwordFieldSchema,
   username: usernameSchema,
   acceptTerms: z.boolean().refine((value) => value === true, {
     message: 'Please agree to the Terms and Privacy Policy to continue.',
@@ -52,10 +54,7 @@ export const forgotPasswordSchema = z.object({
 
 export const resetPasswordSchema = z
   .object({
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters.')
-      .max(128, 'Password is too long.'),
+    password: passwordFieldSchema,
     confirmPassword: z.string().min(1, 'Please confirm your password.'),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -63,7 +62,23 @@ export const resetPasswordSchema = z
     path: ['confirmPassword'],
   });
 
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Enter your current password.'),
+    password: passwordFieldSchema,
+    confirmPassword: z.string().min(1, 'Please confirm your new password.'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match.',
+    path: ['confirmPassword'],
+  })
+  .refine((data) => data.password !== data.currentPassword, {
+    message: 'New password must be different from your current password.',
+    path: ['password'],
+  });
+
 export type LoginValues = z.infer<typeof loginSchema>;
 export type SignupValues = z.infer<typeof signupSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;

@@ -44,6 +44,19 @@ function redirectWithCookies(
 }
 
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
+  const { pathname, searchParams } = request.nextUrl;
+
+  // If Supabase falls back to Site URL ('/') with auth callback params, forward to /auth/callback.
+  if (
+    pathname === '/' &&
+    (searchParams.has('code') ||
+      (searchParams.has('token_hash') && searchParams.has('type')))
+  ) {
+    const callbackUrl = request.nextUrl.clone();
+    callbackUrl.pathname = '/auth/callback';
+    return NextResponse.redirect(callbackUrl);
+  }
+
   const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY } = parseClientEnv();
   const supabaseResponse = NextResponse.next({ request });
 
@@ -79,7 +92,6 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
   const isAuthRoute = AUTH_ROUTES.has(pathname);
   const isOnboardingRoute =
     pathname === ONBOARDING_PREFIX || pathname.startsWith(`${ONBOARDING_PREFIX}/`);

@@ -2,6 +2,7 @@ import {
   Bell,
   ChevronRight,
   Download,
+  KeyRound,
   Shield,
   SlidersHorizontal,
   Target,
@@ -49,6 +50,12 @@ const SETTINGS_LINKS = [
     title: 'Privacy & sharing',
     subtitle: 'Control what each group can see',
     icon: Shield,
+  },
+  {
+    href: '/settings/security',
+    title: 'Password & security',
+    subtitle: 'Set, change, or reset your password',
+    icon: KeyRound,
   },
   {
     href: '/settings/data',

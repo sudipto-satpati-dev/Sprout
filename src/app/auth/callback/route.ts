@@ -30,11 +30,16 @@ export async function GET(request: NextRequest) {
   const next = sanitizeNextPath(searchParams.get('next'));
 
   const supabase = await createClient();
+  let isRecovery = next === '/reset-password' || type === 'recovery';
 
   if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
       return NextResponse.redirect(`${origin}/login?error=auth_callback_failed`);
+    }
+    const redirectType = (data as { redirectType?: string | null } | null)?.redirectType;
+    if (redirectType === 'recovery') {
+      isRecovery = true;
     }
   } else if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({
@@ -48,7 +53,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${origin}/login?error=missing_auth_code`);
   }
 
-  if (next === '/reset-password') {
+  if (isRecovery) {
     return NextResponse.redirect(`${origin}/reset-password`);
   }
 
